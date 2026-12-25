@@ -2,7 +2,9 @@
 
 Cập nhật 25/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm, 25 nhân vật quân cờ, ba bản sảnh), âm thanh, hiệu ứng nhỏ, nhạc nền và nút Cài đặt. Phần còn lại trong `docs/` vẫn là đề xuất.**
 
-**Đang chờ anh duyệt:** sáu đường đua mới (Phố Cổ Hà Nội, Tam Đảo, Sa Pa, Quy Nhơn, Nha Trang, Đà Lạt), mỗi đường ba version; Version 1 và 2 của ba xe, ba đường cũ, tám món đồ. Xem ở admin, mục Xích Lô.
+**Đang chờ anh duyệt:** không còn hình nào của Xích Lô.
+
+**Đã duyệt 25/12, cả ba version:** toàn bộ hình Xích Lô: ba xe, tám món đồ, ba đường của ba thế giới và sáu đường Việt Nam.
 
 ## Anh đã chốt (24/12/2026)
 - Giữ bản nháp, duyệt lại rồi mới làm tiếp.
@@ -47,6 +49,8 @@ Cập nhật 25/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm,
 | 8 | Xích Lô: mỗi thế giới một kiểu xe, chạy như nhau; món đồ dùng chung một hình cho cả ba đường; Vịnh Đảo Đá và Đèo Mây để đợt sau | games/xich-lo |
 | 20 | Hình Xích Lô duyệt đợt đầu ghi là V3; V1 và V2 là chính cảnh đó bớt chi tiết | games/xich-lo |
 | 21 | Sáu đường Việt Nam: danh thắng vẽ kiểu đồ chơi, không theo tỉ lệ và vị trí thật; mức khó, giờ trong ngày, mùa do em chọn | games/xich-lo |
+| 22 | VinWonders đặt trên đảo giữa vịnh cho dễ thấy, chữ thường, không dùng logo thật; đường Nha Trang nắn thêm một khúc cua để nhìn ra đảo | games/xich-lo |
+| 23 | Tam Đảo có cổng "Đỉnh đèo" và số phần trăm trên biển là độ dốc trong game, không phải đèo thật; vẫn để mức Vừa | games/xich-lo |
 | 9 | Máy tự chơi thêm khi thiếu người | 00 |
 | 10 | Bản đồ, vật phẩm đã duyệt ghi là V3 | 06 |
 | 11 | Sân thuộc thế giới nào thì vũ khí ném và bùa theo thế giới đó | games/non-bay |

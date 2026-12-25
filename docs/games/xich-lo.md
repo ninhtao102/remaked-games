@@ -49,11 +49,11 @@ Anh yêu cầu 25/12/2026. Hình chờ anh duyệt trong admin.
 
 | # | Đường | Mức | Lúc | Điểm riêng |
 |---|---|---|---|---|
-| 4 | **Phố Cổ Hà Nội** | Dễ | sáng mùa thu, lá vàng rơi | chạy qua cầu Thê Húc đỏ, Tháp Rùa giữa hồ, phố nhà ống, Nhà Thờ Lớn, cổng Ô Quan Chưởng, xe đạp chở hoa, cầu Long Biên phía xa |
-| 5 | **Tam Đảo** | Vừa | sáng sớm nhiều mây | xuống đèo rồi leo lên biển mây, rừng thông, nhà thờ đá, biệt thự cổ, thác Bạc, giàn su su, tháp truyền hình |
-| 6 | **Sa Pa** | Khó | trưa nắng mùa lúa chín | cầu treo qua thung lũng, ruộng bậc thang, nhà trình tường, cờ thổ cẩm, cáp treo, đỉnh Fansipan |
+| 4 | **Phố Cổ Hà Nội** | Dễ | sáng mùa thu, lá vàng rơi | chạy qua cầu Thê Húc đỏ, Tháp Rùa giữa hồ, tháp nước Hàng Đậu ngay khúc cua, phố nhà ống, Nhà Thờ Lớn, cổng Ô Quan Chưởng, xe đạp chở hoa, cầu Long Biên phía xa |
+| 5 | **Tam Đảo** | Vừa | sáng sớm nhiều mây | leo từ cầu thác Bạc (thấp nhất) lên cổng Đỉnh đèo (cao hơn khoảng 30) rồi lao xuống thị trấn, đoạn dốc nhất 36%; biển báo dốc lên, dốc xuống ghi phần trăm, vách đá phía núi, tường chắn phía vực; rừng thông, nhà thờ đá, biệt thự cổ, thác Bạc, giàn su su, tháp truyền hình |
+| 6 | **Sa Pa** | Khó | trưa nắng mùa lúa chín | cầu treo qua thung lũng, ruộng bậc thang, nhà trình tường, cờ thổ cẩm, cáp treo lên đỉnh Phan Xi Păng: chóp mốc 3.143 m, cột cờ, tượng Phật, chùa, bậc đá; chóp mốc thu nhỏ bên đường |
 | 7 | **Quy Nhơn** | Vừa | nắng biển | cầu vượt biển, đường vách đá Eo Gió, Tháp Đôi, cối xay gió, thuyền thúng, bãi đá trứng |
-| 8 | **Nha Trang** | Vừa | trưa hè | đại lộ dừa, Tháp Trầm Hương, hầm kính dưới đáy biển, cáp treo, vòng quay |
+| 8 | **Nha Trang** | Vừa | trưa hè | đại lộ dừa, Tháp Trầm Hương, VinWonders trên đảo giữa vịnh (lâu đài, vòng quay, tàu lượn, đu ngựa, cáp treo), hầm kính dưới đáy biển |
 | 9 | **Đà Lạt** | Dễ | sớm mai tím hồng | hồ Xuân Hương với thuyền thiên nga, ga cổ, nhà thờ Con Gà, nụ hoa kính, đồng hoa, nhà kính dâu tây, mai anh đào |
 
 Công trình có thật được vẽ lại theo kiểu đồ chơi, không đúng tỉ lệ. Vị trí trên đường do em sắp cho vui, không theo bản đồ thật.
@@ -87,3 +87,5 @@ Bản đã duyệt đợt đầu là **version 3**. Version nào chạy là theo
 - Sáu đường Việt Nam: đã quét lòng đường, chỉ còn giỏ quà và dốc nhảy; đá và lá dừa chạm mép ở Tam Đảo, Quy Nhơn đã đẩy ra. Vành cổng hầm kính Nha Trang cong sát mép đường ở độ cao hơn 4, không cản xe.
 - Số khối phải vẽ khi nhìn trên đường: Version 1 khoảng 0,14 đến 0,47 triệu tam giác, Version 2 0,3 đến 1,3 triệu, Version 3 0,45 đến 1,7 triệu. Hà Nội nặng nhất.
 - Đo trên máy Mac này, bóng đổ vẽ sẵn: Version 1 một người 3,2 đến 5,2 ms, bốn người 6,7 đến 9,2 ms; Version 3 một người 4,8 đến 6,1 ms, bốn người 11 đến 13,7 ms (chưa đo Đà Lạt Version 2, 3). **Chưa thử trên máy yếu thật.**
+- Đo lại sau khi thêm danh thắng cho bốn đường (một lần, tại một phần ba vòng đầu): một người 3,4 đến 10,2 ms, bốn người 7,4 đến 17,8 ms. Hà Nội Version 2 chia bốn màn hình là 17,8 ms, quá mốc 16,6 ms; lúc làm luật đua phải giảm bớt.
+- Đường Nha Trang đã nắn lại phía tây để từ trên xe nhìn thẳng ra VinWonders; đường Tam Đảo đổi độ cao. Cả bốn đường đã quét lại lòng đường.
