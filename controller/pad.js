@@ -96,7 +96,7 @@ function push(force) {
 setInterval(() => joined && push(false), 16);
 
 /* ---------- Nút và cần ---------- */
-const LOOK = { 'NÉM': 'throw', 'LƯỚT': 'dash', 'CHỌN': 'check', 'LẠI': 'back', 'VÀO': 'enter', 'NHẢY': 'jump' }; // chữ lạ thì nút chỉ có chữ
+const LOOK = { 'NÉM': 'throw', 'LƯỚT': 'dash', 'CHỌN': 'check', 'LẠI': 'back', 'VÀO': 'enter', 'NHẢY': 'jump', 'DÙNG ĐỒ': 'gift', 'DRIFT': 'drift' }; // chữ lạ thì nút chỉ có chữ
 const wave = (el) => { if (!matchMedia('(prefers-reduced-motion:reduce)').matches) el.querySelector('.wave')?.animate([{ scale: '.9', opacity: 0.9 }, { scale: '1.35', opacity: 0 }], { duration: 320, easing: 'ease-out' }); };
 function setLayout(l) {
   layout = l;

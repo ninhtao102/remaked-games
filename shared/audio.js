@@ -126,6 +126,12 @@ const SFX = {
   rim: (t) => { tone(820, t, 0.06, { vol: 0.35, type: 'square' }); noise(t, 0.04, { f: 3200, vol: 0.3 }); },
   thunder: (t) => { noise(t, 1.1, { f: 900, to: 60, vol: 0.9, type: 'lowpass' }); noise(t, 0.08, { f: 5000, vol: 0.5 }); },
   boost: (t) => { noise(t, 0.6, { f: 400, to: 3000, vol: 0.4 }); tone(180, t, 0.5, { to: 640, vol: 0.18, type: 'sawtooth' }); },
+  /* xích lô */
+  bell: (t) => { for (const d of [0, 0.13]) { tone(2100, t + d, 0.34, { vol: 0.13, type: 'sine' }); tone(3150, t + d, 0.2, { vol: 0.07, type: 'sine' }); noise(t + d, 0.012, { f: 5200, vol: 0.14 }); } },
+  skid: (t) => { noise(t, 0.26, { f: 1500, to: 900, q: 5, vol: 0.3, attack: 0.03 }); tone(640, t, 0.2, { to: 520, vol: 0.05, type: 'sawtooth', lp: 1500 }); },
+  squelch: (t) => { noise(t, 0.2, { f: 700, to: 190, q: 2.6, vol: 0.5 }); tone(210, t, 0.17, { to: 88, vol: 0.32, type: 'sine' }); tone(120, t + 0.13, 0.1, { to: 260, vol: 0.18, type: 'sine' }); },
+  buzz: (t) => tone(185, t, 0.55, { mid: 250, to: 205, vol: 0.24, type: 'sawtooth', lp: 1500, trem: 27, vib: [24, 13], attack: 0.03 }),
+  rain: (t) => { noise(t, 0.7, { f: 3400, to: 2000, q: 0.6, vol: 0.3, attack: 0.08 }); for (let i = 0; i < 5; i++) tone(1500 + (i % 3) * 420, t + i * 0.1, 0.04, { to: 900, vol: 0.06, type: 'sine' }); },
   spin: (t) => { for (let i = 0; i < 4; i++) tone(700 - i * 110, t + i * 0.09, 0.09, { vol: 0.22, type: 'square' }); },
   count: (t) => tone(440, t, 0.2, { vol: 0.35, type: 'square' }),
   go: (t) => tone(880, t, 0.5, { vol: 0.35, type: 'square' }),

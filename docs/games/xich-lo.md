@@ -1,6 +1,6 @@
 # Xích Lô Thần Tốc
 
-> **Luật và toàn bộ hình đợt đầu (ba xe, ba đường, tám món đồ): đã duyệt 25/12/2026.** Chưa code luật đua.
+> **Luật và toàn bộ hình (ba xe, tám món đồ, chín đường, cả ba version): đã duyệt 25/12/2026.** Luật đua đã code 25/12/2026, **chờ anh chơi thử**. Phần em tự quyết khi code nằm ở mục "Em tự quyết khi code".
 
 Đua xích lô độ 3D, 8 xe, 3 vòng, chia màn hình 1–4 người. Thiếu người thì máy chạy cho đủ 8 xe.
 
@@ -45,7 +45,7 @@ Xe dẫn đầu không bao giờ nhận đồ mạnh. Máy chạy nhanh chậm n
 | 3 | **Dải Kẹo Ngân Hà** | Vũ trụ kẹo màu | Khó | đường kẹo lơ lửng, lên cao xuống thấp, cua nghiêng, chui qua bánh vòng |
 
 ### Đường đua khắp Việt Nam
-Anh yêu cầu 25/12/2026. Hình chờ anh duyệt trong admin.
+Anh yêu cầu và duyệt 25/12/2026.
 
 | # | Đường | Mức | Lúc | Điểm riêng |
 |---|---|---|---|---|
@@ -76,7 +76,41 @@ Bản đã duyệt đợt đầu là **version 3**. Version nào chạy là theo
 ## Chế độ
 Đua một đường, hoặc **Cúp Làng** (3 đường cộng điểm 10-8-6-5-4-3-2-1). Mức: Dễ, Vừa, Nhanh.
 
+| Mức | Tốc độ tối đa | Hỗ trợ lái | Máy đua |
+|---|---|---|---|
+| Dễ | 18,5 | nhiều: thả tay vẫn về tới đích | hiền |
+| Vừa | 22,5 | rất ít | khá |
+| Nhanh | 27 | gần như không | giỏi |
+
+**Cúp:** Cúp Ba Thế Giới (Phố Đèn Lồng, Phòng Ngủ Khổng Lồ, Dải Kẹo Ngân Hà), Cúp Phố Núi (Hà Nội, Tam Đảo, Sa Pa), Cúp Biển và Hoa (Quy Nhơn, Nha Trang, Đà Lạt).
+
+## Một cuộc đua diễn ra thế nào
+1. Chọn đua một đường hay cúp → mức → đường hoặc cúp.
+2. Máy quay bay quanh đường khoảng 3 giây, bấm A để bỏ qua.
+3. Tám xe đứng vạch: hai xe máy đứng đầu, người thật kế tiếp để có xe mà vượt.
+4. Đua ba vòng. Mỗi màn có: hạng, số vòng, ô món đồ, đồng hồ. Bản đồ nhỏ nằm giữa màn hình.
+5. Về đích: máy quay vòng ra trước mặt, hiện hạng. Đủ người thật về thì lên bục trao giải.
+
+Chia màn hình: 1 người cả màn, 2 người trái phải, 3 và 4 người chia bốn góc. Ba người thì ô thứ tư là bản đồ và bảng hạng.
+
+## Em tự quyết khi code
+- **Hơn bốn bạn** thì thay phiên, bạn nào đua ít hơn được vào trước.
+- Bạn đầu tiên về đích rồi mà bạn khác còn xa thì đợi tối đa **40 giây**, sau đó ghi "chưa về".
+- Điện thoại **mất kết nối** giữa cuộc thì máy lái giùm, nối lại là lái tiếp.
+- Vệt mũi tên cho tăng tốc ngắn; đáp xuống từ dốc nhảy cũng được một chút.
+- **Đường tắt** chỉ là cắt cua qua lề khi đang tăng tốc, vì cây và hàng rào đứng sát đường.
+- Trúng đòn xong được 1,6 giây an toàn. Vũng bùn tự khô sau 26 giây.
+- Thưởng sao cho sảnh: đua lẻ 3 sao, hết cúp 6 sao.
+- Xe khác chen đúng giữa máy quay và xe mình thì tạm ẩn ở màn của mình cho khỏi che đường.
+
+## Giữ cho mượt khi chia màn
+- Xe ở xa vẽ bằng một khối gộp nhẹ, viền mực của đồ ở xa không vẽ.
+- Tự chọn version: 2 người thì xe dùng Version 2; 3 và 4 người thì cả đường cũng Version 2. Chậm nữa thì giảm nét, rồi lần sau xuống version nhẹ hơn. Chọn tay trong admin thì game giữ đúng bản đã chọn.
+
 ## Trong code
+- `games/xich-lo/luat.js`: toàn bộ luật, không dùng three, chạy thử bằng node (`test/xich-lo.test.js`).
+- `games/xich-lo/main.js`: menu, diễn tiến cuộc đua, cúp, tiếng. `hinh.js`: xe, tia lửa, máy quay, chia màn. `hud.js`, `dua.css`: chữ và ô trên màn đua.
+- `shared/anh/`: ảnh nhỏ của chín đường và tám món cho menu, dựng lại bằng `node tools/anh-dua.mjs`.
 - `games/xich-lo/duong.js`: tim đường, bề rộng, độ cao, chỗ đặt giỏ quà, vệt tăng tốc, dốc nhảy. Hình và luật cùng đọc file này.
 - `shared/art/duong.js`, `shared/art/xe.js`, `shared/art/do-dua.js`: phần hình.
 
@@ -89,3 +123,11 @@ Bản đã duyệt đợt đầu là **version 3**. Version nào chạy là theo
 - Đo trên máy Mac này, bóng đổ vẽ sẵn: Version 1 một người 3,2 đến 5,2 ms, bốn người 6,7 đến 9,2 ms; Version 3 một người 4,8 đến 6,1 ms, bốn người 11 đến 13,7 ms (chưa đo Đà Lạt Version 2, 3). **Chưa thử trên máy yếu thật.**
 - Đo lại sau khi thêm danh thắng cho bốn đường (một lần, tại một phần ba vòng đầu): một người 3,4 đến 10,2 ms, bốn người 7,4 đến 17,8 ms. Hà Nội Version 2 chia bốn màn hình là 17,8 ms, quá mốc 16,6 ms; lúc làm luật đua phải giảm bớt.
 - Đường Nha Trang đã nắn lại phía tây để từ trên xe nhìn thẳng ra VinWonders; đường Tam Đảo đổi độ cao. Cả bốn đường đã quét lại lòng đường.
+
+## Đã kiểm (luật đua, 25/12/2026)
+- 18 bài thử tự động cho luật, gồm chạy trọn cuộc mức Dễ trên cả chín đường mà không ai lái: vẫn về tới đích.
+- Máy chạy mô phỏng cả ba mức trên chín đường: một cuộc 50 đến 93 giây, tám xe về cách nhau khoảng 3 giây.
+- Chia bốn màn, đủ tám xe, đo khung hình thật trên máy Mac này ở cỡ cửa sổ 1280 x 661: cả chín đường đạt 59 đến 60 hình mỗi giây. Một người ở Version 3 trên Phòng Ngủ Khổng Lồ: 60. **Chưa đo trên TV Full HD toàn màn hình và máy yếu.**
+- Quét lại lòng đường cả chín đường: phát hiện hai trụ cáp treo Sa Pa đứng giữa đường, đã dời ra ngoài lề. Còn lại chỉ có lá rơi, đom đóm và dốc nhảy.
+- Đi hết: sảnh, menu, đua lẻ, cúp ba đường, bục trao giải, tạm dừng, mất kết nối giữa cuộc, sáu bạn thay phiên. Người lái trong các lần thử phần lớn là máy.
+- Trang tay cầm và nghiêng máy: thử bằng trình duyệt với số liệu cảm biến giả, đúng chiều trái phải. **Chưa thử điện thoại thật.**

@@ -75,6 +75,22 @@ iPhone không cho trang web rung máy, nên trên iPhone chỉ thấy hình. iPh
 
 Tiếng nền theo sân: sông vỗ mạn thuyền, hang nhỏ giọt, gió tuyết, chim, hộp nhạc đồ chơi, tiếng ngân vũ trụ.
 
+## Xích Lô
+Làm 25/12/2026, **chưa duyệt**. Mỗi tiếng nghe từ xe người chơi gần nhất, càng xa càng nhỏ; chia màn hình thì lệch loa theo màn.
+
+| Lúc | Nghe | Thấy, rung |
+|---|---|---|
+| Xuất phát, qua mỗi vòng | chuông xe đạp | chữ "ĐI!", "Vòng 2", "Vòng cuối!" |
+| Bấm A đúng lúc "ĐI!" | tiếng vọt | "Xuất phát đẹp!", lửa sau xe |
+| Drift | tiếng rê bánh, mỗi lần tia lửa đổi màu kêu cao hơn | tia vàng, hồng, lam; rung mạnh dần |
+| Tăng tốc, vệt mũi tên | tiếng vọt | lửa sau xe, vệt gió, vòng sáng |
+| Dốc nhảy | tiếng nhảy, tiếng đáp | bụi, rung |
+| Chạm lề, chạm xe | gỗ, tiếng nảy | bụi, rung |
+| Nhặt giỏ | leng keng, tiếng nhận đồ | giỏ vỡ hoa giấy, điện thoại hiện tên món đồ |
+| Bảy món đồ | mỗi món một tiếng: lửa, ném, lép nhép, vo ve, giáp, sấm, gió | "Trúng mít!", "Trượt bùn!", "Ong đốt!", "Mưa rồi!", "Chắn được!" |
+| Vượt lên, dẫn đầu | tiếng cộng, vương miện | số hạng đổi, "Dẫn đầu!" |
+| Về đích | thắng hoặc sao, giọng nhân vật | số hạng to, pháo giấy, rung dài |
+
 ## Menu và kết quả
 - Menu mở: từng thẻ bật vào lần lượt. Gạt tới mép không đi được nữa thì "cộc" và thẻ lắc nhẹ.
 - Tạm dừng: nhạc và tiếng nền nhỏ hẳn đi, chơi tiếp thì to lại.

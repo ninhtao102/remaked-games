@@ -13,7 +13,8 @@ Web riêng ở `http://localhost:8090`, **chỉ mở được trên máy chạy 
 ## Mục Xích Lô
 Ba kiểu xe, chín đường đua (sáu đường khắp Việt Nam, ba đường của ba thế giới), giỏ quà và bảy món đồ của [Xích Lô Thần Tốc](games/xich-lo.md), gom vào một chỗ. Mỗi thứ có **ba version** đặt cạnh nhau, duyệt được **nhiều bản cùng lúc** như sảnh. Đường đua chụp cả toàn cảnh lẫn góc nhìn trên đường; khung xem lớn đổi version được.
 - Bấm vào hình xe rồi **Cho chạy** để xem xe lăn bánh, bẻ lái, tăng tốc.
-- Bấm vào hình đường đua rồi **Chạy thử một vòng** để ngồi sau xe chạy hết đường. Đây là xe tự chạy cho anh xem cảnh, chưa phải game.
+- Bấm vào hình đường đua rồi **Chạy thử một vòng** để ngồi sau xe chạy hết đường. Đây là xe tự chạy cho anh xem cảnh, không phải game.
+- Cấu hình riêng: version hình (tự chọn hoặc chọn tay) và **hỗ trợ lái** (chỉ mức Dễ, luôn bật, luôn tắt).
 
 ## Nghe và duyệt nhạc
 Mục **Nhạc nền**: ba chỗ (sảnh, khi chơi, kết quả), mỗi chỗ duyệt được nhiều bài, game phát lần lượt. Xem [12-nhac-nen.md](12-nhac-nen.md).

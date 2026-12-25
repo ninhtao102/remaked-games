@@ -2,7 +2,7 @@
 
 Cập nhật 25/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm, 25 nhân vật quân cờ, ba bản sảnh), âm thanh, hiệu ứng nhỏ, nhạc nền và nút Cài đặt. Phần còn lại trong `docs/` vẫn là đề xuất.**
 
-**Đang chờ anh duyệt:** không còn hình nào của Xích Lô.
+**Đang chờ anh chơi thử:** luật đua Xích Lô vừa code xong 25/12, kèm tiếng động riêng của game này.
 
 **Đã duyệt 25/12, cả ba version:** toàn bộ hình Xích Lô: ba xe, tám món đồ, ba đường của ba thế giới và sáu đường Việt Nam.
 
@@ -36,7 +36,7 @@ Cập nhật 25/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm,
 | Nhạc nền | xong, 7 bài đang dùng trong 12 bài đã tải, chọn lại được trong admin |
 | Nút Cài đặt | xong ở sảnh và Nón Bay, điều khiển được bằng điện thoại. Chưa thử điện thoại thật |
 | Nón Bay | 8 sân, vật phẩm V3, nhân vật quân cờ, bảng xếp hạng mới. Máy đấu với máy trọn trận ở cả ba chế độ. **Chưa thử với điện thoại thật** |
-| Xích Lô Thần Tốc | luật đã duyệt. Hình ba xe, ba đường, tám món đồ đã duyệt ở Version 3. Version 1, 2 và sáu đường mới đã dựng, chờ duyệt; chưa code luật đua |
+| Xích Lô Thần Tốc | hình đã duyệt hết. Đua một đường, Cúp Làng, chia màn 1 đến 4 người đã code, chín đường. **Chưa thử với điện thoại thật và máy yếu** |
 | Baby Mango: New World Adventure | cốt truyện đã duyệt, chưa làm |
 
 ## Những điều em tự quyết, cần anh chốt
@@ -51,6 +51,7 @@ Cập nhật 25/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm,
 | 21 | Sáu đường Việt Nam: danh thắng vẽ kiểu đồ chơi, không theo tỉ lệ và vị trí thật; mức khó, giờ trong ngày, mùa do em chọn | games/xich-lo |
 | 22 | VinWonders đặt trên đảo giữa vịnh cho dễ thấy, chữ thường, không dùng logo thật; đường Nha Trang nắn thêm một khúc cua để nhìn ra đảo | games/xich-lo |
 | 23 | Tam Đảo có cổng "Đỉnh đèo" và số phần trăm trên biển là độ dốc trong game, không phải đèo thật; vẫn để mức Vừa | games/xich-lo |
+| 24 | Xích Lô khi code: ba cúp, thay phiên khi hơn bốn bạn, đợi tối đa 40 giây, máy lái giùm khi mất kết nối, tốc độ từng mức | games/xich-lo |
 | 9 | Máy tự chơi thêm khi thiếu người | 00 |
 | 10 | Bản đồ, vật phẩm đã duyệt ghi là V3 | 06 |
 | 11 | Sân thuộc thế giới nào thì vũ khí ném và bùa theo thế giới đó | games/non-bay |

@@ -1,6 +1,6 @@
 # Lộ trình
 
-> Anh chốt 25/12: làm **Xích Lô trước, Baby Mango sau**. Các đợt sau vẫn là đề xuất.
+> Anh chốt 25/12: làm **Xích Lô trước, Baby Mango sau**. Xích Lô đã code xong 25/12 với chín đường (ba thế giới và sáu đường Việt Nam). Các đợt sau vẫn là đề xuất.
 
 - **Đợt 1:** nền tảng, sảnh, tay cầm, 10 minigame, Nón Bay đủ 8 sân 3 chế độ, 3 đường đua (mỗi thế giới một đường) và Cúp Làng.
 - **Đợt 2:** chỉnh độ khó sau khi trẻ chơi thật; thêm minigame 11–17; thêm giọng đọc luật chơi cho bé chưa biết chữ.
