@@ -57,6 +57,16 @@ body{background:var(--giay);color:var(--than);-webkit-user-select:none;user-sele
 #pad .pbtn[hidden]{display:none}
 @media (orientation:portrait){#a{right:13%}#b{right:24%;bottom:calc(18% + min(48vw,196px))}#pad header .sm{font-size:0;gap:0;padding:9px 10px 10px}}
 @media (prefers-reduced-motion:reduce){.pbtn{transition:none}}
+/* trò chỉ có một cần gạt: cần chiếm cả màn, tim nằm phía trên */
+#pad.mot #stick{grid-column:1/-1;border-radius:34px 34px 0 0}
+#pad.mot #btns{display:none}
+#pad.mot #base{scale:1.25}
+#tim{position:absolute;left:0;right:0;top:calc(66px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:none}
+#so{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fff6df;color:var(--than);font:800 31px/1 var(--display);box-shadow:0 0 0 4px var(--than)}
+#tim[data-so="1"] #so{border-radius:12px 12px 50% 50%}#tim[data-so="3"] #so{border-radius:0;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}#tim[data-so="4"] #so{border-radius:38% 62% 38% 62%/62% 38% 62% 38%}
+#mang{display:flex;gap:5px}#mang i{width:clamp(34px,9.5vmin,46px)}#mang svg{display:block;width:100%;fill:#ff4d3d}#mang .het svg{fill:#0005}
+#tim.loai{opacity:.75}
+@media (orientation:landscape) and (max-height:480px){#tim{left:auto;right:4%;top:calc(50% - 60px);flex-direction:column}#pad.mot #base{scale:1}}
 /* hiệu ứng nhỏ, docs/11-am-thanh-hieu-ung.md */
 #base path{transition:fill .1s}
 #base path.sang{fill:var(--vang)}

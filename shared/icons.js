@@ -2,6 +2,7 @@
 const INK = '#2b2118', S = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
 const p = (d, f = '#fff', x = '') => `<path d="${d}" fill="${f}" ${S} ${x}/>`, c = (x, y, r, f = '#fff') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${S}/>`;
 /** Nét rỗng: viền mực dày ở dưới, nét màu ở trên. */
+const cham = (x, y) => `<circle cx="${x}" cy="${y}" r="3.6" fill="#ff5a4a"/>`;
 const l = (d, f = '#fff', w = 5) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 5}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${f}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 const spin = (n, f, x = 24, y = 24) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${(i * 360) / n} ${x} ${y})">${f}</g>`).join('');
 const star = (x, y, r, f = '#ffd640', r2 = r * 0.5) => p('M' + Array.from({ length: 10 }, (_, i) => { const a = (i * Math.PI) / 5 - Math.PI / 2, q = i % 2 ? r2 : r; return `${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)}`; }).join('L') + 'Z', f);
@@ -56,6 +57,7 @@ const ART = {
   center: () => c(24, 24, 15) + c(24, 24, 7.5, '#ff6a4a') + l('M24 3 V11 M24 37 V45 M3 24 H11 M37 24 H45', '#fff', 2.6),
   flag: () => p('M9 5 H14 V44 H9Z', '#c8743a') + p('M14 7 H42 V29 H14Z') + `<path d="M15.500 8.500 H22.500 V14.500 H15.500Z M29.500 8.500 H36 V14.500 H29.500Z M22.500 14.500 H29.500 V21 H22.500Z M36 14.500 H40.500 V21 H36Z M15.500 21 H22.500 V27.500 H15.500Z M29.500 21 H36 V27.500 H29.500Z" fill="${INK}"/>`,
   map: () => p('M5 11 L17 6 L31 11 L43 6 V37 L31 42 L17 37 L5 42Z', '#ffeec2') + p('M17 6 L31 11 V42 L17 37Z', '#bfe39a') + p('M24 13 A7 7 0 0 1 31 20 C31 25 24 31 24 31 C24 31 17 25 17 20 A7 7 0 0 1 24 13Z', '#ff5a4a') + `<circle cx="24" cy="20" r="2.4" fill="#fff"/>`,
+  trung: () => p('M24 4 C35 4 43 15 43 26 A19 18 0 0 1 5 26 C5 15 13 4 24 4Z', '#ff6a4a') + p('M15 21 L20 15 L26 17 L32 15 L35 23 L32 31 L25 33 L17 30Z', '#fff3d9') + c(21, 24, 1.6, INK) + c(29, 24, 1.6, INK),
   users: () => c(16, 17, 7, '#ffd3a8') + p('M4 41 Q4 27 16 27 Q28 27 28 41Z', '#ff6a4a') + c(33, 20, 6, '#ffd3a8') + p('M23 41 Q23 29 33 29 Q44 29 44 41Z', '#4db4ff'),
   enter: () => p('M20 5 H42 V43 H20Z', '#ffd98a') + p('M20 5 L34 11 V43 L20 43Z', '#c8743a') + p('M3 19 H12 V12 L24 24 L12 36 V29 H3Z', '#7be05a'),
   jump: () => p('M24 4 L39 20 H31 V31 H17 V20 H9Z', '#fff') + l('M10 41 Q24 34 38 41', '#ffd640', 3.6),
@@ -68,6 +70,11 @@ const ART = {
   // ba game ở sảnh
   'em-be-xoai': () => p('M25 12 C12 8 4 20 7 31 C10 42 24 46 33 40 C43 33 44 17 35 13 C32 11 28 12 25 12Z', '#ffb52e') + `<path d="M35 15 C42 20 41 32 33 38 C38 30 38 21 33 15Z" fill="#ff7a4a"/>` + p('M26 12 C25 6 30 2 40 4 C38 11 32 13 26 12Z', '#6cc24a') + `<g fill="${INK}"><ellipse cx="17" cy="26" rx="2.3" ry="3.2"/><ellipse cx="28" cy="26" rx="2.3" ry="3.2"/></g><path d="M18.500 32 Q22.500 37 26.500 32Z" fill="#c8321f" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`,
   'non-bay': () => l('M5 21 Q3 9 15 5 M43 38 Q37 45 26 45', '#c4f0ff', 2.6) + `<g transform="rotate(-13 24 26)">${p('M2.500 31 Q24 43 45.500 31 L27 9.500 Q24 6.500 21 9.500Z', '#f7d98c')}<path d="M36 20 L45.500 31 Q35 37 24 37 Q33 32 36 20Z" fill="#e0a848"/><path d="M8 25 Q24 33 40 25 M13.500 19 Q24 25 34.500 19 M18.500 13.500 Q24 17 29.500 13.500" fill="none" stroke="#b9792a" stroke-width="1.7" stroke-linecap="round"/><path d="M2.500 31 Q24 43 45.500 31 L27 9.500 Q24 6.500 21 9.500Z" fill="none" ${S}/>${p('M30 36 Q35 40 33 46 L28 43 L25 46 Q24 40 27 37Z', '#ff5a4a')}</g>` + star(41, 9, 6),
+  ao: () => p('M17 6 L31 6 L44 15 L38 25 L34 22 V43 H14 V22 L10 25 L4 15Z', '#ffd640') + p('M17 6 L24 18 L31 6 L28 5 H20Z', '#ff5a4a') + p('M14 29 H34 V35 H14Z', '#ff5a4a'),
+  sach: () => p('M24 12 C18 7 10 7 5 9 V39 C11 37 18 37 24 42 C30 37 37 37 43 39 V9 C38 7 30 7 24 12Z', '#fff3d9') + l('M24 12 V41', '#d89a4a', 2.4) + l('M10 17 H19 M10 23 H19 M10 29 H18 M29 17 H38 M29 23 H38 M30 29 H38', '#d89a4a', 1.8),
+  xucxac: () => p('M10 12 L34 7 Q38 6 39 10 L43 33 Q44 37 40 38 L16 43 Q12 44 11 40 L6 17 Q6 13 10 12Z', '#fff6e2') + cham(17, 18) + cham(33, 15) + cham(25, 25) + cham(18, 35) + cham(34, 31),
+  gio: () => c(24, 26, 18, '#ffd640') + c(24, 26, 13, '#fff') + p('M20 3 H28 V9 H20Z', '#ffb52e') + l('M24 26 V17 M24 26 L31 29', INK, 3),
+  may: () => p('M9 14 H39 Q42 14 42 17 V36 Q42 40 38 40 H10 Q6 40 6 36 V17 Q6 14 9 14Z', '#8fd0ff') + l('M24 13 V7', INK, 3) + c(24, 6, 3, '#ff5a4a') + c(17, 25, 3.4, INK) + c(31, 25, 3.4, INK) + l('M17 33 H31', INK, 3),
   cup: () => l('M13 11 Q4 11 6 19 Q8 26 16 26 M35 11 Q44 11 42 19 Q40 26 32 26', '#ffb52e', 3.4) + p('M12 6 H36 Q37 27 24 31 Q11 27 12 6Z', '#ffd640') + p('M21 30 H27 V37 H21Z', '#ffb52e') + p('M14 37 H34 V43 H14Z', '#c8743a') + star(24, 17, 7.5, '#fff'),
   gift: () => p('M8 22 H40 L36 43 H12Z', '#ffd98a') + p('M5 16 H43 V24 H5Z', '#ff5a4a') + l('M12 30 H36 M13.500 36 H34.500', '#d89a4a', 1.6) + p('M24 16 C14 17 10 6 17 5 C22 5 24 11 24 16 C24 11 26 5 31 5 C38 6 34 17 24 16Z', '#ffd640'),
   drift: () => l('M8 42 C12 24 22 14 41 12', '#fff', 5) + p('M35 4 L46 12 L35 20Z') + star(12, 14, 7, '#ff7ab0') + star(35, 34, 8.5, '#ffd640'),

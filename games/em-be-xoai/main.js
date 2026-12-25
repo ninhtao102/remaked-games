@@ -1,0 +1,123 @@
+// Baby Mango: New World Adventure. Hai chế độ của game gốc (Phiêu lưu, Tiệc), mở sẵn hết. Mỗi trò là một file trong tro/.
+import { THREE, createStage } from '/shared/stage.js';
+import { Input } from '/shared/input.js';
+import { UI, esc, lineup, goHome, addStars } from '/shared/ui.js';
+import { sfx, music, ambient } from '/shared/audio.js';
+import { OPT, ART, versionMac } from '/shared/who.js';
+import { icon } from '/shared/icons.js';
+import { calm } from '/shared/fx.js';
+import { atDetail } from '/shared/art/ve.js';
+import { makeHero } from '/shared/art/heroes.js';
+import { CHO_NGOI } from '/shared/art/trung-da.js';
+import { NANG, NHIN, makeCanh, makeVach } from '/shared/art/vach-nui.js';
+import { O_THE, theBonBan, theTroChoi } from '/shared/art/bang-tay-du.js';
+import { makeTheBai, denNhanVat } from '/shared/art/the-bai.js';
+import { Khung } from './khung.js';
+import { phoiDo, boBua, boCu, boDau } from './phoi-do.js';
+import { TRO, CHUONG, LAM_ROI, cong, xep, tuiTro } from './danh-sach.js';
+
+document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/games/em-be-xoai/bm.css' }));
+const input = new Input(), stage = createStage({ fov: 38, far: 500 }), { scene, camera: cam, renderer, sun, hemi } = stage, ui = new UI(input, stage), khung = new Khung();
+Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 50 }); sun.shadow.radius = 3;
+const PAD = { menu: { kind: 'stick', a: 'CHỌN', b: 'LẠI' }, phoi: { kind: 'stick', a: 'XONG', b: 'BỪA', hint: 'Lên xuống chọn chỗ mặc, trái phải đổi đồ' }, qua: { kind: 'stick', a: 'TIẾP', b: '' } };
+const MUC = [['de', 'Dễ', 'Máy chậm, hay quên. Hợp với bé nhỏ', '#43b649'], ['thuong', 'Thường', 'Máy chơi vừa sức', '#ff9f1c'], ['ac', 'Ác mộng', 'Máy nhanh, né giỏi, không nhường', '#ee4b33']];
+
+/* ---------- Bản hình nào chạy: ?v= để thử > cấu hình admin > tự chọn theo sức máy ---------- */
+const ep = Number(new URLSearchParams(location.search).get('v')), AUTO = !OPT['bm.v'] || OPT['bm.v'] === 'auto', ngay = () => new Date().toDateString(); let autoV = 3;
+try { const m = JSON.parse(localStorage.getItem('bm.may')); if (m?.day === ngay()) autoV = m.v; } catch { /* chưa đo lần nào */ }
+const gan = (list, v) => { const l = list?.length ? list : [3]; return l.filter((k) => k <= v).at(-1) ?? l[0]; }, muon = () => (ep >= 1 && ep <= 3 ? ep : AUTO ? autoV : Number(OPT['bm.v'])), banHinh = () => gan(ART.vach?.['vach-nui'], muon());
+const do_ = { t: 0, n: 0, cu: 0, ratio: Math.min(devicePixelRatio, 1.6), fps: 0 };
+/** Máy yếu dần thì bớt điểm ảnh trước, vẫn chậm thì trò sau dùng bản nhẹ hơn. Nhớ tới hết ngày. */
+function doSuc() {
+  const now = performance.now(), g = do_, hut = now - g.cu; g.cu = now; if (hut > 500 || document.hidden || !M.dang) { g.t = now + 1500; g.n = 0; return; } if (now < g.t) return; g.n++; if (now - g.t < 3000) return; g.fps = g.n / (now - g.t) * 1000; g.t = now; g.n = 0;
+  if (g.fps >= 45) return; if (g.ratio > 0.8) { g.ratio = Math.max(0.75, g.ratio * 0.8); renderer.setPixelRatio(g.ratio); renderer.setSize(innerWidth, innerHeight, false); g.t = now + 600; return; }
+  if (AUTO && !ep && g.fps < 38 && autoV > 1 && !g.thap) { g.thap = true; autoV--; try { localStorage.setItem('bm.may', JSON.stringify({ day: ngay(), v: autoV })); } catch { /* bộ nhớ đầy */ } }
+}
+
+/* ---------- Dùng chung cho mọi trò ---------- */
+const M = { stage, khung, input, ui, ghe: [], nen: null, man: null, v: 3, muc: 'thuong', dang: false, sang, veGhe, tim: (p, so, con, loai) => { if (p?.key?.startsWith('pad:')) input.send({ t: 'tim', id: p.key.slice(4), so, con, loai }); } };
+function sang(kieu) { hemi.color.set(NANG.tren); hemi.groundColor.set(NANG.duoi); sun.color.set(NANG.color); sun.position.set(...NANG.pos); hemi.intensity = kieu === 'dung' ? 1.25 : NANG.nen; sun.intensity = kieu === 'dung' ? 1.5 : NANG.power; }
+function dungNen() { const v = banHinh(); if (M.nen?.v === v) return; M.v = v; const root = new THREE.Group(), [vach, canh] = atDetail(v, () => [makeVach(v), makeCanh(v)]); root.add(vach, canh); scene.add(root); M.nen = { v, root, vach, canh, tick(dt, t) { vach.tick(dt, t); canh.tick(dt, t); } }; }
+
+/* ---------- Bốn chỗ ngồi: người thật trước, máy cho đủ ---------- */
+const daChoi = new Map(); let luot = 0, may = [], cho = [];
+function veGhe(i) { const g = M.ghe[i], cu = g.h; g.h = makeHero(g.id, { v: g.hv, color: g.color, bo: g.bo }); if (cu) { cu.removeFromParent(); bo(cu); } }
+const bo = (root) => root.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) { if (m.map && !m.map.userData?.shared) m.map.dispose(); m.dispose(); } } });
+/** Xếp chỗ. Hơn bốn bạn thì ai chơi ít hơn được vào trước, bạn còn lại chờ lượt sau. `giu` là chưa tính một lượt chơi. */
+function xepGhe(giu = false) {
+  const on = input.players.filter((p) => p.online), vao = [...on].sort((a, b) => (daChoi.get(a.key) ?? 0) - (daChoi.get(b.key) ?? 0) || a.idx - b.idx).slice(0, 4).sort((a, b) => a.idx - b.idx); if (!giu) vao.forEach((p) => daChoi.set(p.key, ++luot)); cho = on.filter((p) => !vao.includes(p));
+  const trung = new Set(vao.map((p) => p.animal)); may = may.filter((b) => !trung.has(b.animal)); if (may.length < 4 - vao.length) { const co = new Set([...trung, ...may.map((b) => b.animal)]); for (const b of lineup({ players: vao }, 8).filter((q) => q.bot && !co.has(q.animal))) { if (may.length >= 4 - vao.length) break; may.push(Object.assign(b, { key: 'may:' + b.animal, boMay: boBua() })); } }
+  const cu = M.ghe; M.ghe = [...vao, ...may.slice(0, 4 - vao.length)].map((p, i) => { const color = CHO_NGOI[i].color, hv = versionMac(p.animal), g = { i, p, may: !!p.bot, id: p.animal, ten: p.name, color, hv, bo: p.bot ? p.boMay : boCu(p.key) ?? p.boTam ?? (p.boTam = boDau(i)) }; const s = cu.find((q) => q.p.key === p.key && q.id === g.id && q.color === color && JSON.stringify(q.bo) === JSON.stringify(g.bo)); if (s?.h) { g.h = s.h; s.h = null; } return g; });
+  cu.forEach((g) => { if (g.h) { g.h.removeFromParent(); bo(g.h); } }); M.ghe.forEach((g, i) => { if (!g.h) veGhe(i); }); for (const g of M.ghe) if (!g.may) { g.p.color = g.color; if (g.p.key.startsWith('pad:')) input.send({ t: 'color', id: g.p.key.slice(4), color: g.color }); }
+}
+const laNguoi = () => input.players.filter((p) => p.online).length;
+
+/* ---------- Khung hình ---------- */
+function ve() { const m = M.man; if (m?.ve3d) m.ve3d(); else { renderer.setViewport(0, 0, innerWidth, innerHeight); m?.cam(); renderer.render(scene, cam); } khung.ve(); }
+let boQua = null; stage.loop((dt) => { input.poll(); ui.update(dt); if (boQua && !ui.paused && !ui.menu && input.players.some((p) => p.aHit)) boQua(); if (!ui.paused && stage.render === ve) { M.man?.tick(dt); doSuc(); } });
+/** Đợi `s` giây, bấm A thì qua luôn. */
+const doi = (s) => new Promise((r) => { let x = false; const het = () => { if (x) return; x = true; boQua = null; r(); }; ui.sleep(0.5).then(() => { if (!x) boQua = het; }); ui.sleep(s).then(het); });
+/** Chuyển màn: mây tím khép vào, đổi cảnh, rồi mở ra. */
+const man = document.createElement('div'); man.className = 'bm-man'; document.querySelector('#ui').append(man);
+const khep = async (f) => { const nhanh = calm(); man.classList.add('dong'); await new Promise((r) => setTimeout(r, nhanh ? 60 : 260)); await f(); ve(); await new Promise((r) => setTimeout(r, 40)); man.classList.remove('dong'); };
+
+const nenMenu = () => { sang('san'); M.nen.vach.lai(); khung.dat(null); let t = 0; M.man = { tick(dt) { t += dt; M.nen.tick(dt, t); }, cam() { cam.fov = 44; const a = Math.sin(t * 0.09) * 0.5; cam.position.set(Math.sin(a) * 25, 8 + Math.sin(t * 0.13), Math.cos(a) * 25); cam.lookAt(0, 0.4, -2); khung.ong(cam); } }; stage.render = ve; };
+
+/* ---------- Một trò, từ thẻ trò chơi tới lúc có hạng ---------- */
+async function choiTro(tro) {
+  let g, the, sc; input.layout(PAD.qua); xepGhe();
+  await khep(async () => { const mod = await tro.nap(); dungNen(); sang('san'); g = mod.tao(M); let t = 0; M.man = { tick(dt) { t += dt; g.the.tick(dt); }, cam: g.the.cam }; khung.dat((c) => theTroChoi(c, { t, ten: tro.ten, cau: tro.cau, so: tro.so, tong: TRO.length })); stage.render = ve; await renderer.compileAsync?.(scene, cam).catch(() => {}); });
+  music('hub'); sfx('whoosh'); sfx('gate', { vol: 0.8 }); await doi(3.2);
+  await khep(() => { sc = new THREE.Scene(); denNhanVat(sc); the = makeTheBai(M.ghe.map((q) => q.h)); sc.add(the); let t = 0; const con = new THREE.PerspectiveCamera(13, 1, 0.1, 60); M.man = { tick(dt) { t += dt; M.ghe.forEach((q, i) => q.h.pose(dt, { cheer: t > 0.5 + i * 0.55 && t < 1.5 + i * 0.55 })); }, ve3d() { the.ve(renderer, sc, con, (i) => khung.o(O_THE[i])); renderer.setViewport(0, 0, innerWidth, innerHeight); } }; khung.dat((c) => theBonBan(c, { ten: M.ghe.map((q) => q.ten), may: M.ghe.map((q) => q.may), t, tieu: cho.length ? `Lượt sau: ${cho.map((p) => p.name).join(', ')}` : tro.ten })); });
+  sfx('swipe'); await doi(3.4);
+  // hướng dẫn: ai cũng gạt thử, đủ bốn dấu tích thì vào trận; bỏ máy đi chỗ khác thì 25 giây sau tự vào
+  const xong = [0, 0, 0, 0], thu = M.ghe.map((q) => ({ cho: q.may ? 0.9 + Math.random() * 1.5 : 25 })); let t = 0, du; input.layout(g.pad); M.ghe.forEach((q, i) => { if (!q.may) M.tim(q.p, i + 1, g.pad.tim ?? 0, false); }); if (g.pad.tim) cho.forEach((p) => M.tim(p, 0, 0, false));
+  await khep(() => { M.ghe.forEach((q) => q.h.removeFromParent()); the.children.forEach((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map.dispose(); o.material.dispose(); } }); sc.traverse((o) => { if (o.isLight) o.dispose(); }); M.man = { cam: g.hd.cam, tick(dt) { t += dt; g.hd.tick(dt); M.ghe.forEach((q, i) => { const s = thu[i]; if (s.xong) { xong[i] = Math.min(1, xong[i] + dt * 5); return; } s.cho -= dt; if (s.cho <= 0 || q.p.online === false || (!q.may && g.thu(q.p, s))) { s.xong = true; sfx('ok', { x: (i - 1.5) * 0.4, rate: 1 + i * 0.12 }); if (!q.may) input.buzz(q.p, 60, { fx: 'point', text: 'Được rồi!' }); if (thu.every((k) => k.xong)) ui.sleep(1).then(() => du()); } }); } }; khung.dat((c) => g.hd.ve(c, { t, xong })); });
+  await new Promise((r) => { du = r; if (thu.every((k) => k.xong)) ui.sleep(1).then(r); });
+  await khep(() => {}); const hang = await g.choi(M.muc); M.dang = false; g.ket = () => { g.dong(); }; qua(tro.so); return { hang, dong: g.ket };
+}
+const daQua = () => { try { return new Set(JSON.parse(localStorage.getItem('bm.qua')) ?? []); } catch { return new Set(); } }, qua = (so) => { try { localStorage.setItem('bm.qua', JSON.stringify([...daQua().add(so)])); } catch { /* bộ nhớ đầy */ } };
+
+/** Bảng hạng. `rows`: [{ i, hang, diem }]. */
+async function bang({ title, rows, stars = 0, options, dong }) {
+  khung.dat(null); dong?.(); music('win'); ambient([]); input.layout(PAD.menu); if (stars) addStars(stars);
+  const k = await ui.results({ title, unit: 'kinh thư', stars, options, rows: rows.map((r) => { const g = M.ghe[r.i]; return { p: { name: g.ten, animal: g.id, color: g.color, bot: g.may, bo: g.bo }, place: r.hang, value: r.diem }; }) }); nenMenu(); return k;
+}
+const ten = (l) => l.map((i) => esc(M.ghe[i].ten)).join(', '), nhat = (rows) => { const l = rows.filter((r) => r.hang === 1).map((r) => r.i); return l.length > 1 ? `${ten(l)} cùng về nhất!` : `${ten(l)} về nhất!`; };
+const HOME = { icon: 'home', title: 'Về sảnh', color: 'var(--do)' }, LAI = { icon: 'retry', title: 'Chơi lại', color: 'var(--la)' };
+/** Chơi lẻ một trò, chơi lại bao nhiêu lần cũng được. Trả về 'chon' hoặc 'ke'. */
+async function mot(tro, ke = null) {
+  for (;;) { const r = await choiTro(tro), rows = r.hang.map((h) => ({ i: h.i, hang: h.hang, diem: h.thuong })), o = [...(ke ? [{ icon: 'play', title: 'Trò tiếp theo', color: 'var(--la)', k: 'ke' }] : []), { ...LAI, k: 'lai', color: ke ? 'var(--lam)' : 'var(--la)' }, { icon: 'may', title: `Máy: ${MUC.find((m) => m[0] === M.muc)[1]}`, color: 'var(--tim)', k: 'muc' }, { icon: 'map', title: 'Chọn trò khác', color: 'var(--vang)', k: 'chon' }, { ...HOME, k: 've' }].filter((q) => q.k !== 'muc' || M.ghe.some((g) => g.may));
+    let k = o[await bang({ title: nhat(rows), rows, stars: 2, options: o, dong: r.dong })].k; if (k === 'muc') { await chonMuc(); k = 'lai'; } if (k === 've') { goHome(); return 've'; } if (k !== 'lai') return k; }
+}
+/** Tiệc: chơi nhiều trò liền nhau, gom kinh thư. `lay(n)` trả về trò thứ n, null là hết. */
+async function tiec(lay, nhan) {
+  let tong = null; for (let n = 0; ; n++) { const tro = lay(n); if (!tro) return; const r = await choiTro(tro); tong = cong(tong, r.hang); const het = lay(n + 1, true) == null, rows = xep(tong).map((q) => ({ i: q.i, hang: q.hang, diem: q.tong }));
+    const k = await bang({ title: het ? `${ten(rows.filter((q) => q.hang === 1).map((q) => q.i))} vô địch bữa tiệc!` : `Sau trò ${n + 1}${nhan(n)}`, rows, stars: het ? 4 : 1, dong: r.dong, options: het ? [{ icon: 'cup', title: 'Mở tiệc khác', color: 'var(--la)' }, HOME] : [{ icon: 'play', title: 'Trò tiếp theo', color: 'var(--la)' }, { icon: 'cup', title: 'Nghỉ tiệc', color: 'var(--vang)' }, HOME] }); if (k === (het ? 1 : 2)) { goHome(); return 've'; } if (het || k === 1) return; }
+}
+
+/* ---------- Các màn chọn ---------- */
+async function chonMuc() { if (laNguoi() >= 4) return true; const k = await ui.choose({ title: 'Máy chơi giỏi cỡ nào?', start: Math.max(0, MUC.findIndex((m) => m[0] === M.muc)), options: MUC.map(([, title, text, color], i) => ({ art: `<span class="bm-may">${icon('may').repeat(i + 1)}</span>`, title, text, color })) }); if (k < 0) return false; M.muc = MUC[k][0]; try { localStorage.setItem('bm.muc', M.muc); } catch { /* bộ nhớ đầy */ } return true; }
+const the = (t, xong) => ({ art: t.nap ? `<img alt="" src="/games/em-be-xoai/anh/${t.so}.webp">` : `<b class="bm-so">${t.so}</b>`, title: t.ten, text: t.nap ? (xong.has(t.so) ? 'Đã chơi' : t.cau) : 'Chưa làm', color: t.trum ? '#ee4b33' : '#2f9be6', off: !t.nap });
+async function phieuLuu() {
+  for (;;) { const xong = daQua(), c = await ui.choose({ title: 'Phiêu lưu', sub: 'Xoài và Be chui qua hốc cây rồi lạc vào thế giới Tây Du Ký', options: CHUONG.map((q) => ({ art: `<b class="bm-so">${q.so}</b>`, title: q.ten, text: `${q.tro.length} trò, đã làm xong ${q.tro.filter((t) => t.nap).length}`, color: q.color })) }); if (c < 0) return;
+    for (;;) { const q = CHUONG[c], k = await ui.choose({ title: `Chương ${q.so}: ${q.ten}`, dense: true, options: q.tro.map((t) => the(t, xong)) }); if (k < 0) break; let tro = q.tro[k]; for (;;) { const ke = TRO.slice(tro.so, 36).find((t) => t.nap) ?? null, r = await mot(tro, ke); if (r === 've') return 've'; if (r !== 'ke') break; tro = ke; } } }
+}
+async function choiTiec() {
+  for (;;) { const k = await ui.choose({ title: 'Tiệc', sub: 'Chơi nhiều trò liền nhau, ai gom nhiều kinh thư nhất thì thắng', options: [{ art: icon('gio'), title: 'Chơi theo giờ', text: 'Máy bốc trò, hết giờ thì tổng kết', color: '#ff9f1c' }, { art: icon('sach'), title: 'Tự chọn danh sách', text: 'Mình xếp những trò muốn chơi', color: '#9a5be0' }, { art: icon('trung'), title: 'Chơi một trò', text: 'Chọn một trò rồi vào luôn', color: '#43b649' }] }); if (k < 0) return;
+    if (k === 0) { const P = [5, 10, 15, 30], p = await ui.choose({ title: 'Chơi bao lâu?', options: P.map((n, i) => ({ art: `<b class="bm-so">${n}</b>`, title: `${n} phút`, color: ['#43b649', '#2f9be6', '#ff9f1c', '#ee4b33'][i] })) }); if (p < 0) continue; const het = performance.now() + P[p] * 60000, boc = tuiTro(LAM_ROI); if (await tiec((n, hoi) => (n && performance.now() > het ? null : hoi ? true : boc()), () => `, còn ${Math.max(0, Math.ceil((het - performance.now()) / 60000))} phút`) === 've') return 've'; continue; }
+    if (k === 1) { const ds = []; let o = 0; for (;;) { const l = LAM_ROI, p = await ui.choose({ title: 'Xếp danh sách trò', sub: ds.length ? ds.map((t, i) => `${i + 1}. ${t.ten}`).slice(-4).join(' &nbsp; ') : 'Chọn trò nào thì trò đó vào cuối danh sách, chọn lại được nhiều lần', dense: true, start: Math.min(o, l.length - 1), options: [...l.map((t) => ({ ...the(t, new Set()), text: ds.filter((q) => q === t).length ? `Có ${ds.filter((q) => q === t).length} lượt` : 'Chưa chọn' })), { icon: 'play', title: `Chơi ${ds.length} trò`, color: 'var(--la)', off: !ds.length }, { icon: 'back', title: 'Bỏ trò cuối', color: 'var(--do)', off: !ds.length }] }); if (p < 0) break; if (p < l.length) { if (ds.length < 20) ds.push(l[p]); o = p; continue; } if (p === l.length + 1) { ds.pop(); continue; } if (await tiec((n) => ds[n] ?? null, (n) => `/${ds.length}`) === 've') return 've'; break; } continue; }
+    const p = await ui.choose({ title: 'Chơi một trò', sub: `Đã làm xong ${LAM_ROI.length} trong ${TRO.length} trò`, dense: LAM_ROI.length > 4, options: LAM_ROI.map((t) => the(t, new Set())) }); if (p >= 0 && await mot(LAM_ROI[p]) === 've') return 've'; }
+}
+const thayDo = async () => { input.layout(PAD.phoi); xepGhe(true); await khep(() => { let r; r = phoiDo(M); M.cho = r; stage.render = ve; }); ui.canPause = true; await M.cho; ui.canPause = false; await khep(nenMenu); };
+
+async function main() {
+  await Promise.allSettled(['800 40px Baloo', '700 20px BVN', '500 20px BVN'].map((f) => document.fonts.load(f, '1ấđA'))); try { const m = localStorage.getItem('bm.muc'); if (MUC.some((q) => q[0] === m)) M.muc = m; } catch { /* chế độ riêng tư */ }
+  dungNen(); nenMenu(); music('hub'); ambient(['breeze', 'bird']); await thayDo();
+  for (;;) {
+    input.layout(PAD.menu); music('hub'); ambient(['breeze', 'bird']); const k = await ui.choose({ title: 'Baby Mango', sub: 'New World Adventure', options: [{ art: icon('map'), title: 'Phiêu lưu', text: `${TRO.length - 7} trò theo truyện, bốn chương`, color: '#43b649' }, { art: icon('cup'), title: 'Tiệc', text: 'Đấu với cả nhà, gom kinh thư', color: '#ff9f1c' }, { art: icon('ao'), title: 'Thay đồ', text: 'Phối lại đồ thầy trò', color: '#9a5be0' }] });
+    if (k < 0) { goHome(); return; } if (k === 2) { await thayDo(); continue; } if (!await chonMuc()) continue; if (await (k === 0 ? phieuLuu() : choiTiec()) === 've') return;
+  }
+}
+window.__game = { M, ui, input, stage, khung, suc: do_, choiTro, mot, tiec, TRO, xepGhe, get may() { return may; } };
+main();

@@ -3,9 +3,11 @@
 import { THREE, Kit, Face, Cape, PI, TAU, ball, box, tube, ring, lathe, patch, halo, warpGeo } from './ve.js';
 import { H, BODY, headExtras } from './heroes2.js';
 import { damp, textSprite } from '../stage.js';
+import { mac, doDau } from './trang-phuc.js';
+import { ROBE } from './ao.js';
 
 const CREAM = '#fff3d6';
-const ROBE = [[0, 0.1], [0.49, 0.1], [0.505, 0.15], [0.475, 0.3], [0.425, 0.46], [0.365, 0.62], [0.295, 0.76], [0.215, 0.87], [0, 0.9]];
+export { ROBE };
 const at = (l, y) => { for (let i = 1; i < l.length; i++) if (y <= l[i][1] && l[i][1] > l[i - 1][1]) return l[i - 1][0] + (l[i][0] - l[i - 1][0]) * Math.max(0, (y - l[i - 1][1]) / (l[i][1] - l[i - 1][1])); return 0.2; };
 const TRUNK = BODY();
 /** Đồ mặc trên thân cũ được đẩy ra vừa khít thân áo xòe. */
@@ -19,9 +21,12 @@ const toBlock = ([, ry], cy = 0, cz = 0) => (p) => {
 /** Tay là một quả cầu tròn, không ngón, không cổ găng. */
 const HAND = 0.19;
 
-export function makePiece(id, { color = '#e23d28', label } = {}) {
+/** `bo`: trang phục Tây Du { dau, than, deo, cam }, mỗi chỗ là dt | nk | bg | st, bỏ trống thì giữ đồ gốc. */
+export function makePiece(id, { color = '#e23d28', label, bo } = {}) {
+  const M = mac(bo), dressed = !!(M.dau || M.than || M.deo || M.cam);
   const b = new Kit(3), h = new Kit(3), p = H[id](3, Object.assign(b, { piece: {} }), h), gloss = Math.round((p.gloss ?? 0.25) * 70) / 100;
-  const r = p.cape ?? { bg: color, edge: '#ffd873', pat: 'may', inner: CREAM }, trim = r.edge, robe = b.piece.c ?? p.arm, belly = b.piece.belly ?? (!b.piece.c ? p.hand : null);
+  const own = p.cape ?? { bg: color, edge: '#ffd873', pat: 'may', inner: CREAM }, r = M.deo?.cape ?? M.than?.cape ?? own, trim = M.than ? '#ffd873' : own.edge, robe = M.than?.robe ?? b.piece.c ?? p.arm, belly = M.than ? null : b.piece.belly ?? (!b.piece.c ? p.hand : null);
+  if (M.than) for (const l of [b.b, b.i, b.g]) { const keep = l.filter((x) => { x.computeBoundingBox(); return x.boundingBox.max.z < 0 && x.boundingBox.min.z < -0.42; }); l.filter((x) => !keep.includes(x)).forEach((x) => x.dispose()); l.length = 0; l.push(...keep); } // thay áo thì chỉ giữ đuôi, mai, vật đeo sau lưng
   const plain = !b.piece.c; // thân lạ (cuộn len, đầu tàu, khối gỗ) thì mặc áo quân cờ thay cho thân cũ
   const root = new THREE.Group(), rig = new THREE.Group(), up = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group(), headY = (p.headY ?? 1.21) + 0.03; root.add(rig); rig.add(up); up.add(body, head);
 
@@ -32,20 +37,20 @@ export function makePiece(id, { color = '#e23d28', label } = {}) {
   const g = new Kit(3, { gloss, ink: 0.018 }); g.add(lathe(ROBE, 44), robe); if (!plain) { b.warp(toRobe); g.b.push(...b.b); g.i.push(...b.i); g.g.push(...b.g); } else for (const l of [b.b, b.i, b.g]) l.forEach((x) => x.dispose());
   if (belly) g.add(patch(ROBE, 0.53, 0.25, 0.68), belly, 0, 0, 0, { ink: 0, even: 1 });
   g.add(tube(0.482, 0.505, 0.075, 44), trim, 0, 0.17, 0, { ink: 0.012 }); for (let i = 0; i < 16; i++) { const a = i * TAU / 16; g.add(ball(0.024, 8), i % 2 ? CREAM : r.bg, Math.sin(a) * 0.502, 0.172, Math.cos(a) * 0.502, { ink: 0 }); }
-  if (plain) { g.add(tube(at(ROBE, 0.5) + 0.012, at(ROBE, 0.44) + 0.014, 0.07, 36), r.bg, 0, 0.47, 0).add(ball(0.07, 16), trim, 0, 0.47, 0.42, { sz: 0.5 }); }
-  g.add(ring(0.235, 0.062, 30), color, 0, 0.87, 0, { rx: PI / 2, sz: 1.1 }).add(ball(0.07, 14), color, 0, 0.84, 0.29); body.add(g.done());
+  if (plain && !M.than) { g.add(tube(at(ROBE, 0.5) + 0.012, at(ROBE, 0.44) + 0.014, 0.07, 36), r.bg, 0, 0.47, 0).add(ball(0.07, 16), trim, 0, 0.47, 0.42, { sz: 0.5 }); }
+  g.add(ring(0.235, 0.062, 30), color, 0, 0.87, 0, { rx: PI / 2, sz: 1.1 }).add(ball(0.07, 14), color, 0, 0.84, 0.29); M.than?.ve(g, ROBE, body); M.deo?.ve(g, ROBE, body); body.add(g.done());
 
   // đầu
-  h.o.gloss = gloss; const flat = !p.on.r, f = flat ? null : toBlock(p.on.r, p.on.y ?? 0, 0), face = new Face(p.face, p.on); if (f) { h.warp(f); warpGeo(face.mesh.geometry, f); }
+  h.o.gloss = gloss; const flat = !p.on.r, f = flat ? null : toBlock(p.on.r, p.on.y ?? 0, 0), face = new Face(p.face, p.on); if (f) { h.warp(f); warpGeo(face.mesh.geometry, f); } if (M.dau) M.dau(h, doDau([...h.b], p.on));
   head.add(h.done(), face.mesh); head.position.y = headY; if (p.noShade) head.traverse((o) => { o.receiveShadow = false; }); headExtras(head, p, true);
 
   // tay
   const hand = () => { const o = new THREE.Group(), k = new Kit(3, { gloss: Math.max(0.35, gloss), ink: 0.018 }); k.add(ball(HAND, 30), p.hand); o.add(k.done()); rig.add(o); return o; }, armL = hand(), armR = hand(); let held = null;
-  if (p.hold) { const q = new Kit(3, { gloss, ink: 0.012 }); p.hold(q); held = q.done(); if (p.holdGlow) { const [c, s, a, y = 0.3, z = 0.1, x = 0] = p.holdGlow, l = halo(c, s, a); l.position.set(x, y, z); held.add(l); } held.position.set(0, 0, 0.02); armR.add(held); }
+  const hold = M.cam ?? p.hold; if (hold) { const q = new Kit(3, { gloss: M.cam ? 0.55 : gloss, ink: 0.012 }); hold(q); held = q.done(); if (p.holdGlow && !M.cam) { const [c, s, a, y = 0.3, z = 0.1, x = 0] = p.holdGlow, l = halo(c, s, a); l.position.set(x, y, z); held.add(l); } held.position.set(0, 0, 0.02); armR.add(held); }
 
-  const cape = new Cape({ ...r, top: 0.31, hem: 0.665, yTop: 0.87, yHem: 0.15, arc: PI * 1.06 }); up.add(cape.group); const bay = p.fly ? p.fly() : []; bay.forEach((q) => root.add(q.o));
+  const cape = new Cape({ ...r, top: 0.31, hem: 0.665, yTop: 0.87, yHem: 0.15, arc: PI * 1.06 }); up.add(cape.group); cape.group.visible = !M.than || !!(M.deo?.cape ?? M.than.cape); const bay = p.fly && !dressed ? p.fly() : []; bay.forEach((q) => root.add(q.o));
   if (label) { const t = textSprite(label, '#fff', { size: 0.62, bg: color }); t.position.y = 2.3; root.add(t); root.label = t; }
-  const none = () => { const o = new THREE.Group(); rig.add(o); return o; }; root.rig = rig; root.parts = { body, head, armL, armR, legL: none(), legR: none() }; let mood = 'thuong'; root.mood = (m) => { mood = m; };
+  const none = () => { const o = new THREE.Group(); rig.add(o); return o; }; root.rig = rig; root.mau = { hand: p.hand, foot: p.foot ?? p.hand }; root.face = face; root.parts = { body, head, armL, armR, legL: none(), legR: none() }; let mood = 'thuong'; root.mood = (m) => { mood = m; };
 
   let ph = Math.random() * 6, t = Math.random() * 9, spd = 0, lift = 0, first = true; const goal = new THREE.Vector3();
   const move = (o, x, y, z, k, dt, sharp = 16) => { goal.set(x, y, z); if (first) o.position.copy(goal); else o.position.lerp(goal, 1 - Math.exp(-sharp * dt)); o.scale.setScalar(damp(o.scale.x, k, 20, first ? 9 : dt)); };

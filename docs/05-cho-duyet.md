@@ -2,6 +2,14 @@
 
 Cập nhật 25/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm, 25 nhân vật quân cờ, ba bản sảnh), âm thanh, hiệu ứng nhỏ, nhạc nền và nút Cài đặt. Phần còn lại trong `docs/` vẫn là đề xuất.**
 
+**Đã duyệt 25/12:** trò 1 của Baby Mango, [Chui ra từ trứng đá](games/em-be-xoai-01-trung-da.md), gồm cả áo rêu đã bỏ giáp vai.
+
+**Anh chốt 25/12:** Baby Mango có đủ hai chế độ Phiêu lưu và Tiệc, mở sẵn hết.
+
+**Đã duyệt 25/12:** kế hoạch trò 1 và 28 hình của trò này. Xem [games/em-be-xoai-01-trung-da.md](games/em-be-xoai-01-trung-da.md).
+
+**Cấu hình nhân vật anh chỉnh 25/12:** tắt Vọc và Trăng. Quân cờ: Xoài, Vù, Len, Bíp, Vành, Mây, Thạch, Chổi. Còn lại 15 nhân vật dùng V3.
+
 **Đang chờ anh chơi thử:** luật đua Xích Lô vừa code xong 25/12, kèm tiếng động riêng của game này.
 
 **Đã duyệt 25/12, cả ba version:** toàn bộ hình Xích Lô: ba xe, tám món đồ, ba đường của ba thế giới và sáu đường Việt Nam.
@@ -37,7 +45,7 @@ Cập nhật 25/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm,
 | Nút Cài đặt | xong ở sảnh và Nón Bay, điều khiển được bằng điện thoại. Chưa thử điện thoại thật |
 | Nón Bay | 8 sân, vật phẩm V3, nhân vật quân cờ, bảng xếp hạng mới. Máy đấu với máy trọn trận ở cả ba chế độ. **Chưa thử với điện thoại thật** |
 | Xích Lô Thần Tốc | hình đã duyệt hết. Đua một đường, Cúp Làng, chia màn 1 đến 4 người đã code, chín đường. **Chưa thử với điện thoại thật và máy yếu** |
-| Baby Mango: New World Adventure | cốt truyện đã duyệt, chưa làm |
+| Baby Mango: New World Adventure | 43 trò theo game gốc, làm từng trò. Trò 1 đã duyệt. **Chưa thử với điện thoại thật** |
 
 ## Những điều em tự quyết, cần anh chốt
 | # | Điều tự quyết | Ở đâu |
@@ -45,7 +53,7 @@ Cập nhật 25/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm,
 | 2 | Giao diện kiểu tranh khắc gỗ dân gian, cảnh 3D dạng đất nặn | 00 |
 | 3 | Sảnh là hòn đảo, trẻ điều khiển con vật đi tới cổng game | 03 |
 | 4 | Thời tiết mô phỏng theo mùa, muốn thật thì khai tọa độ | 03 |
-| 6 | Baby Mango: 10 trò đợt 1 xếp lại theo ba nơi, đổi hổ thành gấu bông, mây thành kẹo; 14 trò đợt sau | games/em-be-xoai |
+| 6 | ~~Baby Mango: 10 trò tự xếp~~ Bỏ 25/12, anh muốn đúng mini game của game gốc | games/em-be-xoai |
 | 8 | Xích Lô: mỗi thế giới một kiểu xe, chạy như nhau; món đồ dùng chung một hình cho cả ba đường; Vịnh Đảo Đá và Đèo Mây để đợt sau | games/xich-lo |
 | 20 | Hình Xích Lô duyệt đợt đầu ghi là V3; V1 và V2 là chính cảnh đó bớt chi tiết | games/xich-lo |
 | 21 | Sáu đường Việt Nam: danh thắng vẽ kiểu đồ chơi, không theo tỉ lệ và vị trí thật; mức khó, giờ trong ngày, mùa do em chọn | games/xich-lo |

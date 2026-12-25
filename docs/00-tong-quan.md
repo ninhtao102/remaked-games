@@ -13,7 +13,7 @@ Bộ web game chạy trong mạng nhà. TV/máy tính là màn hình chung, đi�
 ## Ba game
 | Game | Thể loại | Người chơi | Đặc tả |
 |---|---|---|---|
-| Baby Mango: New World Adventure | Party nhiều minigame | 1–8 | [em-be-xoai](games/em-be-xoai.md) |
+| Baby Mango: New World Adventure | 43 mini game Tây Du, phối đồ | 1–4 | [em-be-xoai](games/em-be-xoai.md) |
 | Nón Bay | Đấu trường một chạm | 1–8 | [non-bay](games/non-bay.md) |
 | Xích Lô Thần Tốc | Đua 3D chia màn hình | 1–4 | [xich-lo](games/xich-lo.md) |
 

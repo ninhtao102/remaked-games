@@ -59,6 +59,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--cham);outline-o
 #ui .opt.sel .key{scale:1}
 #ui .opt.sel .art .ico{animation:wiggle 1s ease-in-out infinite}
 @keyframes wiggle{0%,100%{transform:rotate(-5deg) scale(1.07)}50%{transform:rotate(5deg) scale(1.13)}}
+#ui .opt.khoa{filter:saturate(.25) brightness(.86)}#ui .opt.khoa .key{display:none}
 #ui .opts.dense{gap:24px 22px}
 #ui .opts.dense .opt{width:clamp(160px,17vw,236px);font-size:13.5px;line-height:1.3;--r:20px}
 #ui .opts.dense .art{height:clamp(60px,13.5vh,124px)}

@@ -22,17 +22,23 @@ test('duyệt hình: chỉ nhận mã và trạng thái hợp lệ', () => {
   assert.equal(s.setReview('__proto__', { status: 'duyet', on: true, v: 1 }), false); assert.equal(s.setReview('hero:de', { status: 'xong', on: true, v: 1 }), false); assert.equal(s.setReview('hero:de', { status: 'duyet', on: true, v: 5 }), false); assert.equal(s.setReview('map:dinh', { status: 'duyet', on: true, v: 4 }), false); assert.equal(s.data.review['hero:de'].v, 3);
   // art(): chỉ gồm hình đã duyệt và đang bật
   assert.equal(s.setReview('hero:de', { status: 'duyet', on: true, v: 4 }), true); assert.equal(s.setReview('hub:dao', { status: 'duyet', on: true, v: 2 }), true); assert.equal(s.setReview('map:dinh', { status: 'duyet', on: false, v: 3 }), true); assert.equal(s.setReview('map:cho', { status: 'sua', on: true, v: 3 }), true);
-  assert.deepEqual(s.art(), { hero: { de: 4 }, map: {}, item: {}, hub: { dao: [2] }, music: {}, xe: {}, duong: {}, do: {}, off: ['map:dinh'] });
+  assert.deepEqual(s.art(), { hero: { de: 4 }, map: {}, item: {}, hub: { dao: [2] }, music: {}, xe: {}, duong: {}, do: {}, phuc: {}, trung: {}, vach: {}, canh: {}, man: {}, off: ['map:dinh'] });
   // sảnh duyệt được nhiều version
   assert.equal(s.setReview('hub:dao', { status: 'duyet', on: true, v: 3, vs: [3, 1, 9] }), true); assert.deepEqual(s.art().hub, { dao: [1, 3] }); assert.equal(s.setReview('hub:dao', { status: 'duyet', on: true, v: 3, vs: [] }), false);
+});
+test('duyệt hình Baby Mango: năm loại, nhiều version', () => {
+  const s = new Store(file()), r = { status: 'duyet', on: true, v: 3 };
+  for (const id of ['phuc:dau-dt', 'man:the-bon-ban', 'canh:khung-canh', 'vach:vach-nui']) assert.equal(s.setReview(id, { ...r, vs: [3] }), true, id);
+  assert.equal(s.setReview('trung:trung-da', { ...r, vs: [3, 1, 9] }), true); assert.deepEqual(s.art().trung, { 'trung-da': [1, 3] }); assert.deepEqual(s.art().phuc, { 'dau-dt': [3] }); assert.equal(s.setReview('trung:trung-da', { ...r, vs: [] }), false);
 });
 test('duyệt nhạc: ba chỗ, bài 0 đến 4, không lẫn vào hình', () => {
   const s = new Store(file()), r = { status: 'duyet', on: true };
   assert.equal(s.setReview('nhac:sanh', { ...r, v: 0 }), true); assert.equal(s.setReview('nhac:choi', { ...r, v: 4 }), true); assert.equal(s.setReview('nhac:choi', { ...r, v: 5 }), false); assert.equal(s.setReview('nhac:la', { ...r, v: 1 }), false); assert.equal(s.setReview('map:dinh', { ...r, v: 0 }), false);
-  assert.deepEqual(s.art(), { hero: {}, map: {}, item: {}, hub: {}, music: { choi: [4] }, xe: {}, duong: {}, do: {}, off: [] });
+  assert.deepEqual(s.art(), { hero: {}, map: {}, item: {}, hub: {}, music: { choi: [4] }, xe: {}, duong: {}, do: {}, phuc: {}, trung: {}, vach: {}, canh: {}, man: {}, off: [] });
   assert.equal(s.setReview('nhac:sanh', { ...r, v: 4, vs: [4, 1, 9, 2, 0] }), true); assert.deepEqual(s.art().music.sanh, [1, 2, 4]); assert.equal(s.setReview('nhac:sanh', { ...r, v: 4, vs: [] }), false);
   assert.equal(s.setReview('nhac:sanh', { ...r, status: 'sua', v: 1 }), true); assert.equal(s.art().music.sanh, undefined);
-  for (const [k, l] of Object.entries(TRACKS)) for (const t of l) { assert.ok(fs.statSync('.' + t.src).size > 1e6, k + ' ' + t.name); assert.ok(t.to - t.from > 30); }
+  const tep = Object.values(TRACKS).flat().map((t) => '.' + t.src), coNhac = tep.some((f) => fs.existsSync(f)); // file nhạc không có trong kho code, bản mới tải về thì bỏ qua phần này
+  for (const [k, l] of Object.entries(TRACKS)) for (const t of l) { if (coNhac) assert.ok(fs.statSync('.' + t.src).size > 1e6, k + ' ' + t.name); assert.ok(t.to - t.from > 30); }
 });
 test('nhân vật được chơi: phải duyệt và đang bật, tám con vật cũ luôn có', () => {
   assert.equal(HEROES.length, 25); assert.equal(playable().length, 8); assert.ok(!playable().includes('xoai')); assert.ok(playable({ hero: { xoai: 4 }, off: [] }).includes('xoai'));

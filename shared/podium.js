@@ -69,7 +69,7 @@ class Confetti extends THREE.InstancedMesh {
   tick(dt) { this.l.forEach((p, i) => { if (p.y > -2) { p.vy = Math.max(-1.9, p.vy - 9 * dt); p.vx *= 1 - dt * 1.6; p.vz *= 1 - dt * 1.6; p.x += (p.vx + Math.sin(p.r) * 0.5) * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.r += p.w * dt; } this.o.position.set(p.x ?? 0, p.y, p.z ?? 0); this.o.rotation.set(p.r ?? 0, (p.r ?? 0) * 0.7, (p.r ?? 0) * 0.4); this.o.updateMatrix(); this.setMatrixAt(i, this.o.matrix); }); this.instanceMatrix.needsUpdate = true; }
 }
 
-/** Dựng bục và chiếm khung hình của `stage` tới khi gọi `close()`. `who`: [{ animal, color, place }]. `team`: cả phe đứng chung bậc nhất. */
+/** Dựng bục và chiếm khung hình của `stage` tới khi gọi `close()`. `who`: [{ animal, color, place, bo }], `bo` là trang phục nếu có. `team`: cả phe đứng chung bậc nhất. */
 export function openPodium(stage, { who, team = false, world = 'lang' }) {
   const L = LOOK[world] ?? LOOK.lang, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 80), root = new THREE.Group(); scene.add(root); scene.background = new THREE.Color(L.edge);
   const hemi = new THREE.HemisphereLight('#ffffff', '#dcaea0', 1.55), key = new THREE.DirectionalLight('#fff3dc', 1.75); key.position.set(-4, 9, 8); key.castShadow = stage.renderer.shadowMap.enabled; key.shadow.mapSize.set(1024, 1024); key.shadow.normalBias = 0.03; Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -4, far: 26 }); scene.add(hemi, key);
@@ -87,7 +87,7 @@ export function openPodium(stage, { who, team = false, world = 'lang' }) {
     const n = Math.min(who.length, 3), xs = n > 2 ? [0, -2.05, 2.05] : n > 1 ? [-1.02, 1.02] : [0];
     for (let i = 0; i < n; i++) { const p = Math.min(who[i].place, 3), b = step(p, 1.9, L); b.position.x = xs[i]; root.add(b); seats.push({ x: xs[i], y: HIGH[p], z: 0, at: 0.35 + (n - 1 - i) * 0.6 }); }
   }
-  const stars = seats.map((s, i) => { const m = makeHero(who[i].animal, { v: versionOf(who[i].animal), color: who[i].color }); m.position.set(s.x, 99, s.z); m.visible = false; m.rotation.y = -s.x * 0.05; root.add(m); return { m, s, y: 6.5, vy: 0, down: false, sq: 0, first: team || i === 0 }; });
+  const stars = seats.map((s, i) => { const m = makeHero(who[i].animal, { v: versionOf(who[i].animal), color: who[i].color, bo: who[i].bo }); m.position.set(s.x, 99, s.z); m.visible = false; m.rotation.y = -s.x * 0.05; root.add(m); return { m, s, y: 6.5, vy: 0, down: false, sq: 0, first: team || i === 0 }; });
   const hat = crown(), glow = halo('#ffe9a0', 5.2, 0.55), last = Math.max(...seats.map((s) => s.at)); hat.visible = glow.visible = false; root.add(hat, glow);
   let top = 2.2; if (!team) { const q = stars[0].m; q.position.y = 0; q.updateMatrixWorld(true); top = new THREE.Box3().setFromObject(q.parts.head).max.y; }
 

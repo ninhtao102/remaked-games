@@ -29,10 +29,10 @@ export class UI {
       if (p.bHit && m.back && performance.now() > m.ready) { sfx('back'); m.choose(-1); return; }
     }
   }
-  /** options: [{art,icon,title,text,color}], trả về vị trí được chọn, -1 là quay lại. Không có art thì thành nút dài. */
+  /** options: [{art,icon,title,text,color,off}], `off` là chưa chọn được. Trả về vị trí được chọn, -1 là quay lại. Không có art thì thành nút dài. */
   choose({ title, sub = '', options, dense = false, back = true, start = 0, keys = true }) {
     return new Promise((done) => {
-      const s = el(`<div class="screen"><h1 class="title">${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}<div class="opts ${dense ? 'dense' : ''}">${options.map((o, i) => `<button class="gb opt quiet ${o.art ? '' : 'bar'}" style="--c:${o.color ?? 'var(--la)'};--i:${i}">${o.art ? `<div class="art">${o.art}</div>` : icon(o.icon)}<strong>${o.title}</strong>${o.text ? `<span>${o.text}</span>` : ''}<b class="key">A</b></button>`).join('')}</div>${keys ? `<p class="keys"><span>Cần để chọn</span><span><b class="key">A</b>đồng ý</span>${back ? '<span><b class="key b">B</b>quay lại</span>' : ''}</p>` : ''}</div>`);
+      const s = el(`<div class="screen"><h1 class="title">${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}<div class="opts ${dense ? 'dense' : ''}">${options.map((o, i) => `<button class="gb opt quiet ${o.art ? '' : 'bar'} ${o.off ? 'khoa' : ''}" style="--c:${o.color ?? 'var(--la)'};--i:${i}">${o.art ? `<div class="art">${o.art}</div>` : icon(o.icon)}<strong>${o.title}</strong>${o.text ? `<span>${o.text}</span>` : ''}<b class="key">A</b></button>`).join('')}</div>${keys ? `<p class="keys"><span>Cần để chọn</span><span><b class="key">A</b>đồng ý</span>${back ? '<span><b class="key b">B</b>quay lại</span>' : ''}</p>` : ''}</div>`);
       root.append(s); sfx('open'); const btns = [...s.querySelectorAll('.opt')], prev = this.menu;
       const menu = this.menu = { i: start, back, ready: performance.now() + 250,
         paint: () => btns.forEach((b, i) => b.classList.toggle('sel', i === menu.i)),
@@ -42,7 +42,7 @@ export class UI {
           if (d === 'up' || d === 'down') { const c = btns.map((b, i) => ({ i, dy: top(b) - top(cur), dx: Math.abs(b.offsetLeft - cur.offsetLeft) })).filter((o) => (d === 'up' ? o.dy < -5 : o.dy > 5)).sort((a, b) => Math.abs(a.dy) - Math.abs(b.dy) || a.dx - b.dx)[0]; if (c) n = c.i; }
           if (n !== menu.i) { menu.i = n; sfx('move'); menu.paint(); } else if (!menu.stuck) { menu.stuck = true; sfx('edge'); shake(cur, 5); } // hết đường: kêu một lần cho tới khi thả cần
         },
-        choose: (i) => { if (i >= 0) { sfx('ok'); spark(btns[i], 16); } s.remove(); this.menu = prev; done(i); } };
+        choose: (i) => { if (options[i]?.off) { sfx('edge'); shake(btns[i], 6); menu.ready = performance.now() + 250; return; } if (i >= 0) { sfx('ok'); spark(btns[i], 16); } s.remove(); this.menu = prev; done(i); } };
       btns.forEach((b, i) => { b.onclick = () => menu.choose(i); b.onpointerenter = () => { if (menu.i !== i) sfx('move'); menu.i = i; menu.paint(); }; });
       menu.paint();
     });

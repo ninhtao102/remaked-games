@@ -13,7 +13,7 @@ import * as S from '/shared/season.js';
 
 const $ = (s) => document.querySelector(s);
 const ALL_GAMES = [
-  { id: 'em-be-xoai', name: 'Baby Mango', text: 'New World Adventure', num: '1–8 bạn' },
+  { id: 'em-be-xoai', name: 'Baby Mango', text: 'New World Adventure', num: '1–4 bạn' },
   { id: 'non-bay', name: 'Nón Bay', text: 'Ném nón vèo vèo, né cho khéo', num: '1–8 bạn' },
   { id: 'xich-lo', name: 'Xích Lô Thần Tốc', text: 'Đua xích lô, drift tóe lửa', num: '1–4 bạn' },
 ].map((g, i) => ({ ...GATES[i], ...g }));
@@ -102,7 +102,8 @@ addEventListener('message', async (e) => {
   const f = $('#game'); f.onload = null; f.src = 'about:blank'; f.hidden = true; $('#hub').hidden = false; window.focus();
   // người mới vào giữa game đã được ghi trong sessionStorage
   for (const r of JSON.parse(sessionStorage.getItem('roster') || '[]')) if (!input.find(r.key)) input.add(r.key, r.name, r.animal, true);
-  playing = false; input.join = true; input.layout(LAYOUT); music('hub'); refresh(); ambience(); iris(true);
+  playing = false; input.join = true; input.layout(LAYOUT); for (const p of input.players) if (p.key.startsWith('pad:')) input.send({ t: 'color', id: p.key.slice(4), color: p.color }); // game có thể đã đổi màu tay cầm theo chỗ ngồi
+  music('hub'); refresh(); ambience(); iris(true);
 });
 
 /* ---------- Người chơi trên đảo ---------- */

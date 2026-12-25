@@ -4,6 +4,7 @@ import { SMALL, calm, floatText, paper, shake } from '/shared/fx.js';
 import { HERO, WORLDS } from '/shared/roster.js';
 import { icon } from '/shared/icons.js';
 import { juice, boing } from '/shared/juice.js';
+import { truc, nghieng } from './nghieng.js';
 const $ = (s) => document.querySelector(s);
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* chế độ riêng tư */ } } };
 const uid = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -74,6 +75,7 @@ function onMessage(m) {
     $('#state').textContent = ''; setLayout(m.layout); push(true);
   } else if (m.t === 'layout') setLayout(m.layout);
   else if (m.t === 'color') $('#pad').style.setProperty('--me', `color-mix(in srgb,${m.color},#1c1020 14%)`);
+  else if (m.t === 'tim') veTim(m);
   else if (m.t === 'buzz') { rung(m.ms); react(m); }
   else if (m.t === 'full') $('#state').textContent = 'Phòng đã đủ 8 bạn';
 }
@@ -84,6 +86,14 @@ function react({ fx, text }) {
   else if (fx === 'point') floatText(x, y, text || '+1', '#ffd640', 2.4);
   else if (fx === 'charm') floatText(x, y, text, '#8ff0c8', 1.5);
   else if (fx === 'win') { paper(); boing($('#me')); }
+}
+/** Trò nào có tim thì tay cầm hiện số chỗ ngồi và số tim còn lại (Baby Mango). */
+const TIM = '<svg viewBox="0 0 48 46" aria-hidden="true"><path d="M24 43C2 28 3 5 15 4c5 0 8 4 9 8 1-4 4-8 9-8 12 1 13 24-9 39Z" stroke="#2b2118" stroke-width="4" stroke-linejoin="round"/></svg>';
+let timCu = null;
+function veTim({ so, con, loai }) {
+  const e = $('#tim'); if (!layout.tim) return; if (!so) { $('#hint').textContent = 'Lượt sau tới bạn nhé'; return; } e.hidden = false; const mat = timCu != null && con < timCu; timCu = con; $('#so').textContent = so; e.dataset.so = so;
+  const l = $('#mang'); if (l.children.length !== layout.tim) l.innerHTML = Array.from({ length: layout.tim }, () => `<i>${TIM}</i>`).join(''); [...l.children].forEach((q, i) => q.classList.toggle('het', i >= con)); e.classList.toggle('loai', loai);
+  if (mat && !calm()) l.children[con]?.animate([{ scale: '1' }, { scale: '1.7', rotate: '14deg' }, { scale: '1' }], { duration: 420, easing: 'ease-out' }); $('#hint').textContent = loai ? 'Hết tim rồi! Gạt trái, phải để thả con vật bay ra trêu các bạn' : motionOn && layout.motion ? MOVES[layout.motion] : layout.hint ?? '';
 }
 let lastSent = '', lastAt = 0;
 function push(force) {
@@ -96,16 +106,17 @@ function push(force) {
 setInterval(() => joined && push(false), 16);
 
 /* ---------- Nút và cần ---------- */
-const LOOK = { 'NÉM': 'throw', 'LƯỚT': 'dash', 'CHỌN': 'check', 'LẠI': 'back', 'VÀO': 'enter', 'NHẢY': 'jump', 'DÙNG ĐỒ': 'gift', 'DRIFT': 'drift' }; // chữ lạ thì nút chỉ có chữ
+const LOOK = { 'NÉM': 'throw', 'LƯỚT': 'dash', 'CHỌN': 'check', 'LẠI': 'back', 'VÀO': 'enter', 'NHẢY': 'jump', 'DÙNG ĐỒ': 'gift', 'DRIFT': 'drift', 'XONG': 'check', 'BỪA': 'xucxac', 'TIẾP': 'play' }; // chữ lạ thì nút chỉ có chữ
 const wave = (el) => { if (!matchMedia('(prefers-reduced-motion:reduce)').matches) el.querySelector('.wave')?.animate([{ scale: '.9', opacity: 0.9 }, { scale: '1.35', opacity: 0 }], { duration: 320, easing: 'ease-out' }); };
 function setLayout(l) {
   layout = l;
   const pad = $('#pad');
   pad.classList.toggle('tap', l.kind === 'tap'); pad.classList.toggle('solo', l.kind === 'tap' && !l.b);
   for (const k of ['a', 'b']) { const e = $('#' + k), t = l[k] ?? ''; e.innerHTML = `${icon(LOOK[t])}<span class="t"></span><i class="wave"></i>`; e.querySelector('.t').textContent = t; e.hidden = !t; }
+  pad.classList.toggle('mot', !!l.tim); $('#tim').hidden = true; timCu = null; if (l.motion === 'tilt' || typeof neutral === 'object') neutral = null;
   release(); hint();
 }
-const MOVES = { steer: 'Nghiêng máy như vô lăng', swing: 'Vung tay để đánh', shake: 'Lắc thật nhanh', jump: 'Nhún người để nhảy' };
+const MOVES = { tilt: 'Nghiêng máy về hướng nào thì lăn về hướng đó', steer: 'Nghiêng máy như vô lăng', swing: 'Vung tay để đánh', shake: 'Lắc thật nhanh', jump: 'Nhún người để nhảy' };
 function hint() { $('#hint').textContent = motionOn && layout.motion ? `${MOVES[layout.motion]}. Cầm chắc máy nhé!` : layout.hint ?? ''; }
 function release() { st.a = st.b = false; st.x = st.y = 0; stickId = null; $('#a').classList.remove('on'); $('#b').classList.remove('on'); $('#knob').style.transform = ''; aim(0, 0); push(true); }
 /** Mũi tên quanh cần gạt sáng theo hướng đang đẩy. */
@@ -141,9 +152,10 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('visibilitychange', () => { if (document.hidden) release(); else if (joined) { navigator.wakeLock?.request('screen').catch(() => {}); if (!link) connect(); } });
 
 /* ---------- Vận động ---------- */
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let neutral = null, angle = 0, gAvg = 9.8, quiet = 0, flip = false;
 $('#motion').onclick = async () => {
-  if (motionOn) { motionOn = false; removeEventListener('devicemotion', onMotion); $('#motion').classList.remove('on'); $('#center').hidden = true; st.x = 0; hint(); push(true); return; }
+  if (motionOn) { motionOn = false; removeEventListener('devicemotion', onMotion); $('#motion').classList.remove('on'); $('#center').hidden = true; st.x = st.y = 0; hint(); push(true); return; }
   if (!window.isSecureContext) {
     const info = await (await fetch('/api/info')).json();
     if (info.https && confirm('Chế độ vận động cần mở trang bảo mật. Điện thoại sẽ cảnh báo một lần, bạn chọn "Tiếp tục" nhé.')) location.href = info.https;
@@ -167,6 +179,7 @@ function onMotion(e) {
     let d = raw - neutral; d = Math.atan2(Math.sin(d), Math.cos(d)); angle += (d - angle) * 0.35;
     if (stickId == null) st.x = Math.max(-1, Math.min(1, angle / 0.6));
   }
+  if (layout.motion === 'tilt') { const q = truc(g, screen.orientation?.angle ?? window.orientation ?? 0, IOS); neutral ??= q; if (stickId == null && typeof neutral === 'object') { const s = nghieng(q, neutral); st.x += (s.x - st.x) * 0.4; st.y += (s.y - st.y) * 0.4; } }
   const pulse = (k) => { st[k] = true; st[k + 'n']++; push(true); setTimeout(() => { st[k] = false; push(true); }, 70); };
   if (layout.motion === 'swing' && force > 15 && now > quiet) { quiet = now + 380; pulse('a'); }
   if (layout.motion === 'jump' && force > 10 && now > quiet) { quiet = now + 500; pulse('a'); }

@@ -1,34 +1,110 @@
 # Baby Mango: New World Adventure
 
-Tên tiếng Việt: **Em bé Xoài: Phiêu lưu thế giới mới**. Anh đặt ngày 24/12/2026, thay tên tạm "Dê Gọi Mưa".
+Tên tiếng Việt: **Em bé Xoài: Phiêu lưu thế giới mới**. Anh đặt ngày 24/12/2026.
 
-> **Cốt truyện: đã duyệt 25/12/2026.** Bảng 10 trò chia theo ba nơi bên dưới là bản em xếp lại, chờ anh xem. Làm sau Xích Lô.
+> **Anh chốt 25/12/2026: chơi đúng các mini game của `Rabbids: Party of Legends`, không tự nghĩ trò mới; giao diện cũng làm giống.** Bảng mười trò em tự nghĩ trước đây đã bỏ. File này là bảng theo dõi: xong trò nào đánh dấu trò đó.
 
-Em bé **Xoài** chui qua hốc cây xoài sau nhà và lạc sang thế giới mới, dê **Be** đi cùng. Ba hành trình: Làng quê → Đồ chơi → Vũ trụ kẹo màu. Qua hết ba nơi thì hốc cây mở lại, cả nhóm về nhà.
+## Số lượng: 43 trò
+- **36 trò trong phần kể chuyện + 7 trò chỉ có ở phần chơi tiệc.** Trong đó 5 trò là bài nhảy theo nhịp, 5 trò là đấu trùm.
+- Hai nguồn độc lập cùng ra 43 và khớp tên từng trò: trang wiki của người hâm mộ, và video quay đủ mọi trò.
+- Ubisoft quảng cáo "50 mini game". Em chưa tìm được bảng 50 tên nào. Có trò chơi được cả hai kiểu (bốn người đấu nhau, hai đấu hai), có thể họ đếm cả hai.
+- Cách chơi ghi theo thẻ luật hiện trong game, ảnh trong game và bài hướng dẫn. Số liệu nhỏ (tốc độ, thời gian, điểm) phải xem kỹ lại video khi làm từng trò.
+- Cột "Kiểu" là kiểu gặp trong nguồn; trò khác có thể cũng có kiểu thứ hai.
 
-## Chế độ
-- **Kể chuyện:** 3 hành trình, 10 minigame, cộng sao từ đầu tới cuối.
-- **Chơi nhanh:** 5 minigame ngẫu nhiên.
-- **Tự chọn:** chơi một minigame bất kỳ.
+Ô trống là chưa làm.
 
-Điểm: hạng 1 được 3 sao, hạng 2 được 2, hạng 3 được 1. Bằng điểm thì cùng hạng.
+## 36 trò trong phần kể chuyện, theo đúng thứ tự
+| # | Tên Việt (tạm) | Tên gốc | Cách chơi | Kiểu | Nút bản gốc | Kế hoạch | Luật | Hình | Hướng dẫn | Màn chơi | Test | Đẩy code |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | **Chui ra từ trứng đá** | Hatched From Stone Eggs | Mỗi bạn trong một quả trứng đá, lăn húc nhau khỏi vách núi. 5 mạng | 4 người đấu nhau | cần | [duyệt 25/12](em-be-xoai-01-trung-da.md) | [đã viết](em-be-xoai-01-trung-da.md#luật-chơi) | duyệt 25/12 | xong 25/12 | xong 25/12 | anh duyệt 25/12 | 25/12 |
+| 2 | **Bắn ná lên ngôi vua** | Catapult To Kinghood | Đồng hồ đếm lùi rồi biến mất, nhấc cây thụt bồn cầu đúng lúc gần 0,000 nhất thì được ná bắn đi | 4 người đấu nhau | 1 nút |  |  |  |  |  |  |  |
+| 3 | **Không sợ cay** | Ain't Scared Of Spicy Food | Một bạn ném ớt cho đồng đội và ném đá sang đối thủ, bạn kia chạy ăn ớt, né đá. Ăn nhiều thì bốc lửa | 2 đấu 2 | cần + 1 nút |  |  |  |  |  |  |  |
+| 4 | **Nhổ cột vàng** | Pulling The "Gold Pillar" | Dưới long cung, giữ nút rồi đẩy cần lên, ai nhổ cột ra nhanh nhất | 4 người đấu nhau | cần + giữ nút |  |  |  |  |  |  |  |
+| 5 | **Nhảy bên bờ biển** | Dance Battle By The Sea | Mũi tên chạy tới vòng thì gạt cần đúng hướng, đúng nhịp. Cuối bài xoay cần lấy thêm điểm | 2 đấu 2 | hai cần |  |  |  |  |  |  |  |
+| 6 | **Lẻn vào âm phủ** | Sneak Your Way Into The Underworld | Đang rơi, vẽ đúng hình cái lỗ trên tường trước khi đâm vào | 4 người đấu nhau | giữ nút + vẽ |  |  |  |  |  |  |  |
+| 7 | **Bắn sổ sinh tử** | Painting The Book of Destiny | Đưa tâm ngắm, bắn rơi nhiều trang sách nhất | 4 người đấu nhau | cần + 1 nút |  |  |  |  |  |  |  |
+| 8 | **Người giữ ngựa trời** | The Horse Master | Bê cỏ khô qua sân băng trơn cho ngựa ăn, lao vào đẩy đối thủ | 2 đấu 2 | cần + 1 nút |  |  |  |  |  |  |  |
+| 9 | **Hội bàn đào** | The Peach Festival | Bê chồng đào ngày càng cao tới bàn Vương Mẫu, giữ thăng bằng. Gần hết giờ thì lan can biến mất | 4 người đấu nhau | cần |  |  |  |  |  |  |  |
+| 10 | **Nhị Lang ra lệnh** | Erlang Commands All | Gạt cần theo đúng hướng mũi tên Nhị Lang chỉ | 4 người đấu nhau | cần |  |  |  |  |  |  |  |
+| 11 | **Bàn tay trừng phạt (trùm)** | Punishing Palms | Bàn tay khổng lồ đập xuống các ô có dấu X, né và xô bạn khác vào. 5 mạng | trùm | cần + 1 nút |  |  |  |  |  |  |  |
+| 12 | **Lời thầy dạy** | The Monk's Instructions | Nhớ chuỗi nút sáng trên mũ thầy rồi bấm lại, chuỗi dài dần | 4 người đấu nhau | 4 nút |  |  |  |  |  |  |  |
+| 13 | **Phá bùa Ngũ Hành Sơn** | Breaking the Seal | Xoay cần chậm dò mã tới khi tay cầm rung mạnh thì giữ yên, mở đủ 5 khóa | 4 người đấu nhau | cần + rung |  |  |  |  |  |  |  |
+| 14 | **Đội vòng kim cô** | The Gold Crown-Fitting Ceremony | Trò nhảy theo nhịp, bài thứ hai | 4 người hoặc 2 đấu 2 | hai cần |  |  |  |  |  |  |  |
+| 15 | **Cướp tú cầu** | Bridal Ball Rumble | Giữ quả cầu càng lâu càng nhiều điểm, xoạc để cướp. Xoạc trượt thì khựng lại | 4 người đấu nhau | cần + 1 nút |  |  |  |  |  |  |  |
+| 16 | **Gió Hoàng Phong** | Where The Foul Winds Blow | Như trò 2: ném cây thụt đúng lúc gần 0,000 nhất, 5 vòng | 4 người đấu nhau | 1 nút |  |  |  |  |  |  |  |
+| 17 | **Vượt sông Lưu Sa** | Danger At Flowing Sands River | Đua thuyền: một bạn lái, một bạn chèo | 2 đấu 2 | người lái một cần, người chèo hai cần |  |  |  |  |  |  |  |
+| 18 | **Rung cây nhân sâm** | The Ginseng Fruit Shake | Bấm nhanh để rung cây lấy quả, đại tiên ló ra thì dừng ngay, bị bắt là mất điểm và choáng | 4 người đấu nhau | 1 nút |  |  |  |  |  |  |  |
+| 19 | **Nhảy bên ngôi đền** | Dance Battle By The Temple | Trò nhảy theo nhịp, bài thứ ba | 2 đấu 2 | hai cần |  |  |  |  |  |  |  |
+| 20 | **Lột mặt yêu quái** | Unmasking The Monster | Tô theo đường viền hình trước khi hết giờ | 4 người đấu nhau | giữ nút + vẽ |  |  |  |  |  |  |  |
+| 21 | **Ai là yêu quái thật? (trùm)** | Who Is The Real Monster? | Bạch Cốt Tinh trốn trong đám đông, né khi nó hiện hình, xô bạn khác vào. 5 mạng | trùm | cần + 1 nút |  |  |  |  |  |  |  |
+| 22 | **Kim Giác, Ngân Giác** | Gold and Silver-Horned Monsters | Vua sừng vàng nói hướng nào chỉ đúng hướng đó, vua sừng bạc thì chỉ ngược lại | 4 người đấu nhau | cần |  |  |  |  |  |  |  |
+| 23 | **Xe đụng Hỏa Vân động** | Fiery Bumper Karts | Lái xe húc nhau xuống dung nham | 4 người hoặc 2 đấu 2 | cần + 1 nút |  |  |  |  |  |  |  |
+| 24 | **Đấu hộ pháp Linh Cát** | Battling The Eik Guardian | Nhớ chuỗi hướng hộ pháp chỉ rồi gạt lại nhanh nhất | 4 người đấu nhau | cần |  |  |  |  |  |  |  |
+| 25 | **Chạy trốn nọc độc** | The Venomous Escape | Mỗi đội có một bạn trúng độc, mất điểm từng giây, xoạc trúng đối thủ thì truyền độc sang | 2 đấu 2 | cần + 1 nút |  |  |  |  |  |  |  |
+| 26 | **Nhảy ở động Tỳ Bà** | Dance Battle At The Pipa Cave | Trò nhảy theo nhịp, bài thứ tư | 4 người đấu nhau | hai cần |  |  |  |  |  |  |  |
+| 27 | **Lén tới sau Thiết Phiến** | Sneaking Up on Lady Iron Fan | Chạy khi công chúa quay lưng, đứng yên trong chậu cây khi bà quay lại. Ba chiếc quạt báo trước | 4 người đấu nhau | 1 nút |  |  |  |  |  |  |  |
+| 28 | **Đấu Ngưu Ma Vương (trùm)** | The Bull Fight | Ngưu Ma Vương lăn khắp sàn treo, né và xô bạn khác vào. Có quạt để đẩy ông sang chỗ khác. 5 mạng | trùm | cần + 1 nút |  |  |  |  |  |  |  |
+| 29 | **Cho Hoàng My ăn dưa** | Feeding King Yellow Brows | Bê chồng dưa hấu qua cầu sang bàn bên kia, càng chồng cao càng dễ đổ | 2 đấu 2 | cần |  |  |  |  |  |  |  |
+| 30 | **Mắc tơ động nhện** | Tied Up At Silk Cave | Xoay kén tới chỗ dây sáng xanh để gỡ dây, sai thì dây đỏ | 4 người đấu nhau | cần xoay |  |  |  |  |  |  |  |
+| 31 | **Trong miệng sư tử** | Out Of The Lion's Mouth | Trong giờ đếm lùi, bấm một nút không trùng với ai. 5 vòng | 4 người đấu nhau | 4 nút |  |  |  |  |  |  |  |
+| 32 | **Ba vua Lạnh, Nóng, Bụi** | Kings Of Cold, Heat, and Dust | Ngồi phao trượt trên băng, dừng gần tâm bia nhất, húc văng phao đối thủ | 2 đấu 2 | cần |  |  |  |  |  |  |  |
+| 33 | **Đếm thỏ** | Counting Rabbids | Nhân vật chạy qua sân khấu, mỗi con bấm một cái. Thỏ thường là mồi nhử, không đếm | 4 người đấu nhau | 1 nút |  |  |  |  |  |  |  |
+| 34 | **Nhặt kinh Phật** | Sacred books From the Awakened One | Chạy nhặt nhiều quyển kinh nhất, đánh bạn khác thì kinh rơi ra | 4 người đấu nhau | cần + 1 nút |  |  |  |  |  |  |  |
+| 35 | **Nhảy bên sông** | Dance Battle By The River | Trò nhảy theo nhịp, bài thứ năm | 4 người hoặc 2 đấu 2 | hai cần |  |  |  |  |  |  |  |
+| 36 | **Rùa trắng nổi giận (trùm)** | Angry Great White Turtle | Đứng trên lưng rùa, né chỗ sắp nguy hiểm, xô bạn khác xuống nước. 5 mạng | trùm | cần + 1 nút |  |  |  |  |  |  |  |
 
-## Đợt 1: 10 minigame
-| # | Nơi | Tên | Cách chơi | Nút | Vận động | Thắng |
-|---|---|---|---|---|---|---|
-| 1 | Làng quê | Gánh Nước | Múc ở giếng, đổ vào chum của mình. Bị húc thì đổ nước | cần, A húc | vung | nhiều gánh nhất |
-| 2 | Làng quê | Đập Niêu | Niêu đu đưa trên đầu, đập đúng lúc. Niêu đỏ bị trừ | A | vung | nhiều điểm nhất |
-| 3 | Làng quê | Hứng Mưa Trái | Hứng trái chín, tránh đá | cần | cần | nhiều điểm nhất |
-| 4 | Đồ chơi | Nhảy Dây Cót | Thanh gạt đồ chơi quét vòng, nhanh dần | A nhảy | nhún | trụ lâu nhất |
-| 5 | Đồ chơi | Suỵt! Gấu Ngủ | Gấu bông ngủ thì đi, gấu mở mắt thì đứng im | cần | cần | tới đích trước |
-| 6 | Đồ chơi | Đua Thuyền Giấy | Chèo trái, phải luân phiên trong bồn tắm, đều nhịp nhanh hơn | A, B | lắc | tới đích trước |
-| 7 | Vũ trụ kẹo màu | Kẹo Vỡ | Ô kẹo giẫm vào sẽ tan | cần, A nhảy | nhún | trụ lâu nhất |
-| 8 | Vũ trụ kẹo màu | Né Sao Băng | Tránh vòng sáng trước khi sao rơi | cần | cần | trụ lâu nhất |
-| 9 | Vũ trụ kẹo màu | Húc Khỏi Bánh | Húc bạn rơi khỏi chiếc bánh đang nhỏ lại | cần, A húc | vung | trụ lâu nhất |
-| 10 | Vũ trụ kẹo màu | Đánh Trống Sao | Gõ A hoặc B đúng lúc nốt chạm vạch | A, B | lắc | nhiều điểm nhất |
+## 7 trò chỉ có ở phần chơi tiệc
+| # | Tên Việt (tạm) | Tên gốc | Cách chơi | Kiểu | Nút bản gốc | Kế hoạch | Luật | Hình | Hướng dẫn | Màn chơi | Test | Đẩy code |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 37 | **Thi ăn ớt** | Spicy Mash Madness | Bốn nút quanh đĩa ớt, nút nào sáng thì bấm thật nhanh nút đó | 4 người đấu nhau | 4 nút |  |  |  |  |  |  |  |
+| 38 | **Nhà trâu đá bóng** | Bull Family Plays Ball | Dùng quạt lá đẩy quả bóng lớn vào khung thành đối thủ | 2 đấu 2 | cần + 1 nút |  |  |  |  |  |  |  |
+| 39 | **Trò biến hình** | The Transformation Game | Nhớ mặt nhân vật được chỉ, cả đám biến thành giống nhau rồi đổi chỗ, chọn đúng con đó | 4 người đấu nhau | cần + 1 nút |  |  |  |  |  |  |  |
+| 40 | **Ghép tranh** | Putting The Pieces Together | Bê mảnh tranh, xoay và đặt đúng ô, đánh bạn khác để giành mảnh | 4 người đấu nhau | cần + 2 nút |  |  |  |  |  |  |  |
+| 41 | **Đấu súng với Hồ Ly** | Face-off With The Fox | Trái tim hiện ra thì bấm trước mọi người, bấm sớm là hỏng | 4 người đấu nhau | 1 nút |  |  |  |  |  |  |  |
+| 42 | **Thi bơi** | Vigorous Swimming Workout | Bơi nhiều kiểu (sải, ngửa, ếch), gạt hai cần theo kiểu đang hiện | 4 người đấu nhau | hai cần |  |  |  |  |  |  |  |
+| 43 | **Đuổi theo Ngưu Ma Vương (trùm)** | The Bull Chase | Chạy, nhảy qua chướng ngại và ném cây thụt vào Ngưu Ma Vương cho tới khi hết máu | trùm | cần + 2 nút |  |  |  |  |  |  |  |
 
-## Đợt sau
-11 Bắt Đom Đóm · 12 Kéo Co · 13 Ô Ăn Quan Chạy · 14 Thả Diều · 15 Nặn Tò He (nhớ hình) · 16 Bịt Mắt Bắt Dê · 17 Xếp Bánh Chưng · 18 Cà Kheo · 19 Lật Nón Tìm Đôi · 20 Đi Cầu Khỉ · 21 Bắn Bi · 22 Rước Đèn (nối đuôi) · 23 Múa Lân (2 người một con) · 24 Hứng Mưa Về Làng (cả nhà cùng phe)
+## Tay cầm điện thoại cần thêm
+Tay cầm hiện có một cần và hai nút, đủ cho phần lớn trò. Còn thiếu:
+- **Bốn nút:** trò 12, 31, 37.
+- **Hai cần:** năm bài nhảy (5, 14, 19, 26, 35), chèo thuyền (17), bơi (42).
+- **Vẽ bằng ngón tay:** trò 6, 20.
+- **Xoay tròn:** trò 13, 30. Trò 13 dò bằng độ rung, mà iPhone không cho trang web rung, nên phải có thêm hình báo trên màn điện thoại.
 
-## Thêm minigame
-Một file trong `minigames/`, xuất `{ id, chapter, title, how, layout, time, create(ctx) }`. `create` trả về `{ update(dt), scores() }`, tùy chọn `done()`.
+## Giống tới đâu
+- **Làm giống:** luật, nút bấm, bố cục sân, góc máy, thẻ luật có hình tay cầm, màn chờ mọi người bấm sẵn sàng, đếm ngược, thanh điểm dưới màn hình, thứ tự màn, bối cảnh Tây Du Ký.
+- **Vẽ riêng:** nhân vật, hình, chữ, nhạc. Không chép con thỏ Rabbids, logo, file hình hay bài hát của Ubisoft, vì đó là tài sản của họ và kho code trên GitHub đang để công khai. Nhân vật chơi lấy theo cấu hình trong admin: ai đang bật, ai là quân cờ, ai là V3.
+
+## Anh chốt thêm 25/12/2026
+- Làm **từng trò một**, bắt đầu từ trò 1: [kế hoạch và luật](em-be-xoai-01-trung-da.md).
+- **Tối đa 4 người chơi.**
+- Nhân vật của hệ thống dùng được. Vào Baby Mango thì được phối đồ theo thầy trò Đường Tăng.
+- Luồng mỗi trò: kế hoạch → **duyệt** → luật chơi → nhân vật, vật phẩm, bản đồ, khung cảnh → **duyệt** → màn hướng dẫn → màn chơi → test → **duyệt** → đẩy code.
+
+## Chế độ chơi (anh chốt 25/12: đủ hai chế độ, mở sẵn hết)
+Game gốc có **hai chế độ**: Adventure và Party.
+
+| | Adventure (Phiêu lưu) | Party (Tiệc) |
+|---|---|---|
+| Chơi gì | 36 trò theo thứ tự truyện, chia 4 chương | cả 43 trò, gồm 7 trò chỉ có ở đây |
+| Cách chọn | đi lần lượt | ba cách: chơi theo giờ 5 đến 30 phút (máy tự chọn trò), tự lập danh sách, chơi lẻ một trò |
+| Đấu | tùy trò: bốn người đấu nhau, hai đấu hai, đấu trùm | như bên trái |
+| Thắng | chưa tìm được nguồn nói rõ | gom kinh thư qua số lượt đã định, ai nhiều hơn thì thắng (một nguồn) |
+
+Dùng chung cho cả hai:
+- Thiếu người thì máy chơi thay, luôn đủ bốn nhân vật.
+- Ba mức khó cho máy: Easy, Normal, Nightmare. Chọn một lần cho cả bàn, đổi được giữa hai trò, không đổi được giữa trò.
+- Chơi xong được điểm "Enlightenment". Lên cấp thì mở thêm trò cho Party và thêm nhân vật: có sẵn 22, mở thêm 23. Nhiều bài chê mở quá chậm.
+
+**Đã làm 25/12:** hai chế độ, ba cách chơi tiệc, ba mức khó (Dễ, Thường, Ác mộng), mở sẵn hết. Trò chưa làm vẫn hiện trong danh sách nhưng xám và ghi "Chưa làm". Chia chương theo bốn trận trùm: 1 đến 11, 12 đến 21, 22 đến 28, 29 đến 36; tên chương em tự đặt.
+
+Nguồn: [Simple Game Reviews](https://simplegamereviews.com/rabbids-party-of-legends/), [SuperParent](https://www.superparent.com/rabbids-party-of-legends-a-superparent-first-look/), [Best Buy](https://blog.bestbuy.ca/video-games/rabbids-party-of-legends-review), [Xbox Wire](https://news.xbox.com/en-us/2022/07/01/go-wild-with-rabbids-party-of-legends-today/). Bốn chương: Xbox Wire. Bài của Nintendo Life và PSNProfiles chặn đọc tự động nên chưa đối chiếu được.
+
+## Cốt truyện (duyệt cùng kế hoạch trò 1, 25/12)
+Xoài và Be chui qua hốc cây rồi lạc vào thế giới Tây Du Ký, thay cho ba nơi Làng quê, Đồ chơi, Vũ trụ kẹo màu.
+
+## Nguồn
+- [Danh sách trên wiki Rabbids](https://rabbids.fandom.com/wiki/Rabbids:_Party_of_Legends)
+- [Video đủ mọi trò, có mốc thời gian](https://www.youtube.com/watch?v=G2yg4iM1Hjs)
+- [Hướng dẫn lấy cúp, tiếng Đức](https://www.trophies.de/forum/thema/181908-troph%C3%A4en-leitfaden-rabbids-party-of-legends/)
+- [Bài chơi thử, tiếng Trung](https://a9vg.com/article/51393)

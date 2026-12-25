@@ -26,11 +26,14 @@ Anh chốt 24/12: làm **cả hai**, cảm biến điện thoại trước, webc
 | `swing` | vung tay | nút A |
 | `shake` | lắc liên tục | A và B luân phiên |
 | `jump` | nhún người khi cầm máy | nút A |
+| `tilt` | nghiêng máy về phía nào | cần gạt cả hai trục |
 
 Trình duyệt chỉ cho đọc cảm biến qua **HTTPS**, nên chế độ này dùng cổng 8443 với chứng chỉ tự ký. Lần đầu điện thoại sẽ cảnh báo, chọn tiếp tục. iPhone còn hỏi quyền "Motion & Orientation".
 
 Tay lái dùng góc **chênh** so với lúc bấm "Cân lại", nên cầm dọc, ngang, iPhone hay Android đều đúng chiều.
 
-Game dùng vận động: Xích Lô Thần Tốc (`steer`).
+Game dùng vận động: Xích Lô Thần Tốc (`steer`), trò 1 của Baby Mango (`tilt`, phép tính ở `controller/nghieng.js`, có test cho cả Android và iPhone).
+
+**Tim trên tay cầm:** bố cục có `tim: 5` thì cần gạt chiếm cả màn, hai nút ẩn, phía trên hiện số chỗ ngồi và năm trái tim. Game gửi `{ t: 'tim', id, so, con, loai }`, máy chủ chuyển riêng cho đúng điện thoại đó.
 
 **An toàn:** nhắc trẻ cầm chắc máy, đứng cách nhau một sải tay.

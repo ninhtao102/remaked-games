@@ -16,6 +16,11 @@ Ba kiểu xe, chín đường đua (sáu đường khắp Việt Nam, ba đườ
 - Bấm vào hình đường đua rồi **Chạy thử một vòng** để ngồi sau xe chạy hết đường. Đây là xe tự chạy cho anh xem cảnh, không phải game.
 - Cấu hình riêng: version hình (tự chọn hoặc chọn tay) và **hỗ trợ lái** (chỉ mức Dễ, luôn bật, luôn tắt).
 
+## Tab Baby Mango
+Hình theo từng trò của [Baby Mango](games/em-be-xoai.md). Trò 1 có 29 hình: 16 món trang phục, 5 thứ về trứng đá, vách núi, khung cảnh và 6 màn, bảng. Trứng, vách và khung cảnh có **ba version**, duyệt được nhiều bản. Trang phục và các bảng chỉ có một bản vì nhân vật quân cờ cũng chỉ có một bản. Bấm vào hình để xem chuyển động: trứng lăn, vỏ vỡ, đá nứt rồi rơi.
+
+Cấu hình riêng `bm.v`: version hình của Baby Mango, tự chọn theo sức máy hoặc chọn tay.
+
 ## Nghe và duyệt nhạc
 Mục **Nhạc nền**: ba chỗ (sảnh, khi chơi, kết quả), mỗi chỗ duyệt được nhiều bài, game phát lần lượt. Xem [12-nhac-nen.md](12-nhac-nen.md).
 

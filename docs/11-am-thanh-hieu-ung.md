@@ -91,6 +91,9 @@ Làm 25/12/2026, **chưa duyệt**. Mỗi tiếng nghe từ xe người chơi g�
 | Vượt lên, dẫn đầu | tiếng cộng, vương miện | số hạng đổi, "Dẫn đầu!" |
 | Về đích | thắng hoặc sao, giọng nhân vật | số hạng to, pháo giấy, rung dài |
 
+## Baby Mango, trò 1
+`daHuc` húc mạnh, `daLan` lăn, `daNut` đá nứt, `daSap` vành đá rơi, `trungNo` trứng nở, `thaXuong` thả từ trên trời xuống. Còn lại dùng tiếng chung.
+
 ## Menu và kết quả
 - Menu mở: từng thẻ bật vào lần lượt. Gạt tới mép không đi được nữa thì "cộc" và thẻ lắc nhẹ.
 - Tạm dừng: nhạc và tiếng nền nhỏ hẳn đi, chơi tiếp thì to lại.
