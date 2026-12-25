@@ -27,6 +27,9 @@ export class Input {
   /** Rung tay cầm. fx: hit, point, charm, win; text: chữ bay trên điện thoại. */
   buzz(p, ms = 80, { fx, text } = {}) { if (p?.key?.startsWith('pad:')) this.send({ t: 'buzz', id: p.key.slice(4), ms, fx, text }); }
 
+  /** Đo độ trễ từng điện thoại. `p.tre` là số mili giây một chiều, `p.anAt` là lúc ngón tay chạm nút A. */
+  doTre() { for (const p of this.players) if (p.online && p.key.startsWith('pad:')) this.send({ t: 'ping', id: p.key.slice(4), k: Math.round(performance.now()) }); }
+
   message(m) {
     if (m.t === 'pads') {
       const seen = new Set();
@@ -43,7 +46,11 @@ export class Input {
       if (!p) return;
       p.x = m.x; p.y = m.y; p.a = m.a; p.b = m.b;
       if (p.an0 == null || m.an < p.an0) { p.an0 = m.an; p.bn0 = m.bn; }   // tay cầm vừa tải lại trang
+      if (m.an > p.an0) p.anAt = performance.now() - (p.tre ?? 0);
       p.an += m.an - p.an0; p.bn += Math.max(0, m.bn - p.bn0); p.an0 = m.an; p.bn0 = m.bn;
+    } else if (m.t === 'pong') {
+      const p = this.find('pad:' + m.id); if (!p) return;
+      p.tres = [...(p.tres ?? []), Math.max(0, performance.now() - m.k)].slice(-7); p.tre = Math.min(150, [...p.tres].sort((a, b) => a - b)[p.tres.length >> 1] / 2);
     } else if (m.t === 'menu') this.onMenu?.(this.find('pad:' + m.id));
   }
   find(key) { return this.players.find((p) => p.key === key); }
@@ -74,7 +81,7 @@ export class Input {
       let p = this.find(key);
       if (!p && on && this.join) { p = this.add(key); if (!p) return; }
       if (!p) return;
-      if (e.code === k.a) { p.a = on; if (on) p.an++; }
+      if (e.code === k.a) { p.a = on; if (on) { p.an++; p.anAt = Math.min(performance.now(), e.timeStamp || Infinity); } }
       if (e.code === k.b) { p.b = on; if (on) p.bn++; }
     }
   }
@@ -93,7 +100,7 @@ export class Input {
       if (!p) { if (!this.join || !(a || start)) continue; p = this.add(key, `Tay cầm ${g.index + 1}`); if (!p) continue; p.a = a; p.an++; p.start = start; continue; }
       const dx = (g.buttons[15]?.pressed ? 1 : 0) - (g.buttons[14]?.pressed ? 1 : 0), dy = (g.buttons[12]?.pressed ? 1 : 0) - (g.buttons[13]?.pressed ? 1 : 0);
       p.x = dx || g.axes[0] || 0; p.y = dy || -(g.axes[1] || 0);
-      if (a && !p.a) p.an++; if (b && !p.b) p.bn++; if (start && !p.start) this.onMenu?.(p);
+      if (a && !p.a) { p.an++; p.anAt = performance.now(); } if (b && !p.b) p.bn++; if (start && !p.start) this.onMenu?.(p);
       p.a = a; p.b = b; p.start = start;
     }
     const now = performance.now();

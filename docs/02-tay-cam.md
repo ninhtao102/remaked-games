@@ -36,4 +36,8 @@ Game dùng vận động: Xích Lô Thần Tốc (`steer`), trò 1 của Baby Ma
 
 **Tim trên tay cầm:** bố cục có `tim: 5` thì cần gạt chiếm cả màn, hai nút ẩn, phía trên hiện số chỗ ngồi và năm trái tim. Game gửi `{ t: 'tim', id, so, con, loai }`, máy chủ chuyển riêng cho đúng điện thoại đó.
 
+**Trò chỉ có một nút:** bố cục có `nut: 'thut'` thì cả màn là một nút tròn lớn vẽ cây thụt đúng màu của bạn đó. Dùng chung gói `tim`: `con: 1` là còn bấm được, `con: 0` thì nút xám tới lượt sau.
+
+**Đo độ trễ:** màn hình lớn gửi `{ t: 'ping', id, k }`, điện thoại trả `{ t: 'pong', k }`. `input.js` tính ra `p.tre` (mili giây một chiều) và `p.anAt` (lúc ngón tay chạm nút A), trò nào cần bấm chính xác thì dùng.
+
 **An toàn:** nhắc trẻ cầm chắc máy, đứng cách nhau một sải tay.

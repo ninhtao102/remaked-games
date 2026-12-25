@@ -1,14 +1,14 @@
 // 43 trò của Baby Mango theo đúng thứ tự game gốc (docs/games/em-be-xoai.md). Trò có `man` là đã làm xong màn chơi.
 // Bốn chương: mỗi chương khép lại bằng một trận trùm.
 const L = [
-  ['Chui ra từ trứng đá', 'Đừng rơi khỏi vách núi'], ['Bắn ná lên ngôi vua', 'Bấm gần số không nhất'], ['Không sợ cay', 'Ăn ớt, né đá'], ['Nhổ cột vàng', 'Nhổ cột thật nhanh'], ['Nhảy bên bờ biển', 'Gạt đúng nhịp'], ['Lẻn vào âm phủ', 'Vẽ đúng hình cái lỗ'], ['Bắn sổ sinh tử', 'Bắn rơi nhiều trang nhất'], ['Người giữ ngựa trời', 'Bê cỏ cho ngựa ăn'], ['Hội bàn đào', 'Giữ thăng bằng chồng đào'], ['Nhị Lang ra lệnh', 'Gạt theo hướng mũi tên'], ['Bàn tay trừng phạt', 'Né bàn tay khổng lồ'],
+  ['Chui ra từ trứng đá', 'Đừng rơi khỏi vách núi'], ['Bắn ná lên ngôi vua', 'Nhấc cây thụt gần số 0 nhất'], ['Không sợ cay', 'Ăn ớt, né đá'], ['Nhổ cột vàng', 'Nhổ cột thật nhanh'], ['Nhảy bên bờ biển', 'Gạt đúng nhịp'], ['Lẻn vào âm phủ', 'Vẽ đúng hình cái lỗ'], ['Bắn sổ sinh tử', 'Bắn rơi nhiều trang nhất'], ['Người giữ ngựa trời', 'Bê cỏ cho ngựa ăn'], ['Hội bàn đào', 'Giữ thăng bằng chồng đào'], ['Nhị Lang ra lệnh', 'Gạt theo hướng mũi tên'], ['Bàn tay trừng phạt', 'Né bàn tay khổng lồ'],
   ['Lời thầy dạy', 'Nhớ chuỗi nút sáng'], ['Phá bùa Ngũ Hành Sơn', 'Dò mã mở khóa'], ['Đội vòng kim cô', 'Gạt đúng nhịp'], ['Cướp tú cầu', 'Giữ cầu thật lâu'], ['Gió Hoàng Phong', 'Bấm gần số không nhất'], ['Vượt sông Lưu Sa', 'Người lái, người chèo'], ['Rung cây nhân sâm', 'Đại tiên ló ra thì dừng'], ['Nhảy bên ngôi đền', 'Gạt đúng nhịp'], ['Lột mặt yêu quái', 'Tô theo đường viền'], ['Ai là yêu quái thật?', 'Né khi yêu quái hiện hình'],
   ['Kim Giác, Ngân Giác', 'Nghe vua nào thì theo vua nấy'], ['Xe đụng Hỏa Vân động', 'Húc nhau xuống dung nham'], ['Đấu hộ pháp Linh Cát', 'Nhớ chuỗi hướng'], ['Chạy trốn nọc độc', 'Truyền độc sang đội kia'], ['Nhảy ở động Tỳ Bà', 'Gạt đúng nhịp'], ['Lén tới sau Thiết Phiến', 'Bà quay lại thì đứng yên'], ['Đấu Ngưu Ma Vương', 'Né khi Ngưu Ma Vương lăn'],
   ['Cho Hoàng My ăn dưa', 'Giữ thăng bằng chồng dưa'], ['Mắc tơ động nhện', 'Xoay kén gỡ dây'], ['Trong miệng sư tử', 'Bấm nút không trùng ai'], ['Ba vua Lạnh, Nóng, Bụi', 'Trượt gần tâm bia nhất'], ['Đếm thỏ', 'Đếm cho đúng'], ['Nhặt kinh Phật', 'Nhặt nhiều kinh nhất'], ['Nhảy bên sông', 'Gạt đúng nhịp'], ['Rùa trắng nổi giận', 'Né trên lưng rùa'],
   ['Thi ăn ớt', 'Nút nào sáng thì bấm'], ['Nhà trâu đá bóng', 'Quạt bóng vào khung thành'], ['Trò biến hình', 'Nhớ mặt nhân vật'], ['Ghép tranh', 'Đặt mảnh đúng ô'], ['Đấu súng với Hồ Ly', 'Thấy trái tim thì bấm'], ['Thi bơi', 'Bơi đúng kiểu'], ['Đuổi theo Ngưu Ma Vương', 'Ném cho tới khi hết máu'],
 ];
 /** Màn chơi của trò đã làm: số thứ tự → hàm nạp file. */
-const MAN = { 1: () => import('./tro/trung-da.js') };
+const MAN = { 1: () => import('./tro/trung-da.js'), 2: () => import('./tro/ban-na.js') };
 const TRUM = [11, 21, 28, 36, 43];
 export const TRO = L.map(([ten, cau], i) => ({ so: i + 1, ten, cau, trum: TRUM.includes(i + 1), nap: MAN[i + 1] ?? null }));
 export const CHUONG = [['Từ trứng đá tới bàn tay Phật', 1, 11, '#43b649'], ['Lên đường thỉnh kinh', 12, 21, '#ff9f1c'], ['Hỏa Diệm Sơn', 22, 28, '#ee4b33'], ['Tới Tây Thiên', 29, 36, '#9a5be0']].map(([ten, tu, den, color], i) => ({ so: i + 1, ten, color, tro: TRO.slice(tu - 1, den) }));

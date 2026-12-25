@@ -8,7 +8,7 @@ Bộ web game chơi chung trong nhà cho trẻ con. TV hoặc máy tính là mà
 |---|---|---|---|
 | [Nón Bay](#nón-bay) | Đấu trường ném nón | 1 đến 8 | Chơi được trọn vẹn |
 | [Xích Lô Thần Tốc](#xích-lô-thần-tốc) | Đua xích lô, chia màn hình | 1 đến 4 | Chơi được trọn vẹn |
-| [Baby Mango: New World Adventure](#baby-mango-new-world-adventure) | 43 mini game theo chuyện Tây Du | 1 đến 4 | Xong trò 1, đang làm từng trò |
+| [Baby Mango: New World Adventure](#baby-mango-new-world-adventure) | 43 mini game theo chuyện Tây Du | 1 đến 4 | Xong trò 1 và 2, đang làm từng trò |
 
 Thiếu người thì máy vào chơi cùng.
 
@@ -85,7 +85,7 @@ Em bé Xoài và các bạn đi thỉnh kinh qua 43 mini game. Trước khi chơ
 - **Phiêu lưu:** đi theo chuyện, 36 trò chia bốn chương.
 - **Tiệc:** chơi theo giờ, tự xếp danh sách trò, hoặc chọn đúng một trò.
 
-Trò nào làm xong thì sáng lên trong menu. Hiện có trò 1.
+Trò nào làm xong thì sáng lên trong menu. Hiện có trò 1 và trò 2.
 
 ### Trò 1: Chui ra từ trứng đá
 
@@ -96,6 +96,20 @@ Mỗi bạn ở trong một quả trứng đá, lăn húc nhau khỏi vách núi
 | Thẻ bài giới thiệu | Màn hướng dẫn |
 |---|---|
 | ![Thẻ bài bốn người chơi](docs/anh/baby-mango-the-bai.webp) | ![Cách chơi trò 1](docs/anh/baby-mango-cach-choi.webp) |
+
+### Trò 2: Bắn ná lên ngôi vua
+
+Bốn bạn nằm trong bốn cái ná, tay ôm cây thụt cắm xuống đất. Đồng hồ chạy từ 5,000 về 0,000, nhấc cây thụt càng sát số 0 càng nhiều điểm. Nhấc xong thì ná bắn nhân vật bay lên trời rồi rơi tõm xuống hồ. Chơi năm lượt, ai nhiều điểm nhất thì thắng.
+
+![Bốn bạn nằm ná, đồng hồ đang đếm về 0](docs/anh/baby-mango-ban-na.webp)
+
+- Chỉ dùng **nút A**, mỗi lượt được bấm một lần. Trên điện thoại cả màn hình là một nút tròn lớn.
+- Bấm muộn thì lượt đó không có điểm.
+- Game đo độ trễ Wi-Fi của từng điện thoại rồi trừ đi, nên bấm bằng điện thoại hay bàn phím đều công bằng.
+
+| Màn hướng dẫn | Vừa nhấc cây thụt | Điểm từng lượt |
+|---|---|---|
+| ![Cách chơi trò 2](docs/anh/baby-mango-ban-na-cach-choi.webp) | ![Nhân vật lóe sáng rồi bay lên](docs/anh/baby-mango-ban-na-bay.webp) | ![Thời gian và điểm của bốn bạn](docs/anh/baby-mango-ban-na-diem.webp) |
 
 Danh sách 43 trò và tiến độ: [docs/games/em-be-xoai.md](docs/games/em-be-xoai.md).
 

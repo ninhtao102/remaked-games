@@ -1,0 +1,48 @@
+// Đồng hồ, ô thời gian, thanh điểm, giấy hướng dẫn của trò 2 (Bắn ná lên ngôi vua), vẽ trên khung 1280 x 720.
+import { CHO_NGOI, veHuyHieu } from './trung-da.js';
+import { W, H, TRAN, O_HD, chu, dong, giay, ruyBang, tich, vuong, goi, ngon, mo, lo, mix } from './bang-tay-du.js';
+
+const PI = Math.PI, TAU = PI * 2, MUC = '#2b1a22', KEM = '#fff6df', VANG = '#f6bf3a', FONT = 'Baloo,system-ui,sans-serif';
+export const O_NA = [360, 547, 733, 920]; // giữa từng cái ná trên màn hình lúc chơi
+/** Mili giây ra chữ kiểu Việt: 0,274. */
+export const gio = (ms) => { const n = Math.max(0, Math.round(ms)); return `${Math.floor(n / 1000)},${String(n % 1000).padStart(3, '0')}`; };
+/** Chữ số cùng bề rộng để đồng hồ chạy không giật ngang. */
+function so(c, s, x, y, size, { mau = '#ffffff', mau2 = '#e9f1ff', vien = MUC, bong = 0.075, nghieng = 0.13, day = 0.13 } = {}) {
+  c.save(); c.translate(x, y); c.transform(1, 0, -nghieng, 1, 0, 0); c.font = `800 ${size}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; const w = c.measureText('0').width * 1.04, n = w * 0.52, L = [...s].map((k) => (/\d/.test(k) ? w : n)), T = L.reduce((a, b) => a + b, 0), g = c.createLinearGradient(0, -size * 0.4, 0, size * 0.4); g.addColorStop(0, mau); g.addColorStop(1, mau2);
+  const moi = (f) => { let X = -T / 2; [...s].forEach((k, i) => { f(k, X + L[i] / 2); X += L[i]; }); }; c.strokeStyle = c.fillStyle = vien; c.lineWidth = size * day; moi((k, X) => { c.strokeText(k, X - size * bong, size * bong * 1.1); c.fillText(k, X - size * bong, size * bong * 1.1); }); c.lineWidth = size * day * 0.7; moi((k, X) => c.strokeText(k, X, 0)); c.fillStyle = g; moi((k, X) => c.fillText(k, X, 0)); c.restore(); return T;
+}
+/** Đồng hồ lớn giữa màn. Hiện suốt từ 5,000 tới 0,000. */
+export function dongHo(c, ms, { x = W / 2, y = 138, size = 128 } = {}) { so(c, gio(ms), x, y, size); }
+const mieng = (c, x, y, w, h, vien = MUC, r = h / 2) => { c.fillStyle = 'rgba(20,10,20,.35)'; goi(c, x - w / 2 - 4, y - h / 2 + 3, w + 8, h + 8, r + 4); c.fill(); c.fillStyle = vien; goi(c, x - w / 2 - 4, y - h / 2 - 4, w + 8, h + 8, r + 4); c.fill(); const g = c.createLinearGradient(0, y - h / 2, 0, y + h / 2); g.addColorStop(0, '#4a3444'); g.addColorStop(1, '#2d1d2b'); c.fillStyle = g; goi(c, x - w / 2, y - h / 2, w, h, r); c.fill(); c.fillStyle = 'rgba(255,255,255,.09)'; goi(c, x - w / 2 + 4, y - h / 2 + 3, w - 8, h * 0.4, r * 0.7); c.fill(); };
+function dongHoNho(c, x, y, r, mau) { c.fillStyle = MUC; c.beginPath(); c.arc(x, y, r + 3, 0, 7); c.fill(); c.fillStyle = mau; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = KEM; c.beginPath(); c.arc(x, y, r * 0.74, 0, 7); c.fill(); c.strokeStyle = MUC; c.lineCap = 'round'; c.lineWidth = r * 0.2; c.beginPath(); c.moveTo(x, y - r * 0.46); c.lineTo(x, y); c.lineTo(x + r * 0.36, y + r * 0.14); c.stroke(); }
+/** Ô thời gian trên đầu ná, điểm vàng bật ra phía trên. `ms` null là nhấc muộn. `kd` 0..1 điểm bật ra. */
+export function oGio(c, i, { ms, diem = 0, nhat = false, kd = 1, x = O_NA[i], y = 300 } = {}) {
+  mieng(c, x, y, 158, 42, nhat ? VANG : MUC); dongHoNho(c, x - 55, y, 15, CHO_NGOI[i].color); if (ms === null) chu(c, 'Muộn', x + 18, y + 2, 26, { kem: false, mau: '#ffb3a3' }); else so(c, gio(ms), x + 20, y + 2, 30, { bong: 0, nghieng: 0.08, day: 0.14 });
+  if (kd > 0) { const q = kd < 1 ? 0.4 + 0.6 * (1 - (1 - kd) ** 3) + Math.sin(kd * PI) * 0.25 : 1, Y = y - 52; c.save(); c.translate(x, Y); c.scale(q, q); c.globalAlpha = Math.min(1, kd * 2.5); chu(c, `+${diem}`, 0, 0, nhat ? 50 : 42, { mau: ms === null ? '#ffffff' : '#fff3b0', mau2: ms === null ? '#c9bcc4' : '#ffae1a', kem: false, day: 0.17, nghieng: 0.1 }); c.restore(); }
+}
+/** Thanh điểm một bạn. `dan`: đang dẫn đầu. `nay` 0..1: số vừa cộng thì nảy lên. */
+export function thanhDiem(c, x, y, { so: n, diem = 0, dan = false, nay = 0 }) {
+  const o = CHO_NGOI[n - 1]; c.save(); c.translate(x, y); const P = (d) => goi(c, -d, -25 - d, 214 + d * 2, 50 + d * 2, 25 + d); c.fillStyle = 'rgba(20,10,20,.35)'; c.save(); c.translate(0, 6); P(5); c.fill(); c.restore(); if (dan) { c.save(); c.shadowColor = '#ffd45a'; c.shadowBlur = 22; c.fillStyle = VANG; P(9); c.fill(); c.restore(); } c.fillStyle = MUC; P(4); c.fill(); const g = c.createLinearGradient(0, -25, 0, 25); g.addColorStop(0, dan ? '#7a4a1c' : '#4a3444'); g.addColorStop(1, dan ? '#4a2a14' : '#2d1d2b'); c.fillStyle = g; P(0); c.fill(); c.save(); P(0); c.clip(); const q = c.createLinearGradient(0, 0, 96, 0); q.addColorStop(0, o.color); q.addColorStop(1, o.color + '00'); c.globalAlpha = 0.75; c.fillStyle = q; c.fillRect(0, -25, 96, 50); c.globalAlpha = 1; c.fillStyle = 'rgba(255,255,255,.09)'; c.fillRect(0, -25, 214, 19); c.restore();
+  const s = 1 + Math.sin(nay * PI) * 0.35; c.save(); c.translate(126, 2); c.scale(s, s); chu(c, String(diem), 0, 0, 34, { kem: false, mau: dan || nay ? '#fff3b0' : '#ffffff', mau2: dan || nay ? '#ffc23a' : '#e6dce4' }); c.restore(); veHuyHieu(c, 8, 0, 33, o); if (dan) vuong(c, 8, -40, 0.62); c.restore();
+}
+export function thanhDiemHet(c, { ds }) { const w = 292, x0 = W / 2 - (ds.length - 1) * w / 2 - 100; ds.forEach((d, i) => thanhDiem(c, x0 + i * w, 672, { so: i + 1, ...d })); }
+/** Chữ báo lượt, trên dải lụa. `k` 0..1 là lúc bay vào. */
+export function luot(c, n, tong = 5, { x = W / 2, y = 300, k = 1 } = {}) { c.save(); c.translate(x, y); const q = k < 1 ? 1 + (1 - k) ** 2 * 0.5 : 1; c.scale(q, q); c.globalAlpha = Math.min(1, k * 2.5); ruyBang(c, 0, 0, 520, 112, `Lượt ${n} / ${tong}`); c.restore(); }
+/** Cây thụt vẽ phẳng, dùng trên nút điện thoại. Tâm ở giữa cây. */
+export function veThut(c, x, y, s, mau, rot = 0) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s); c.lineJoin = c.lineCap = 'round'; for (const [m, w] of [[MUC, 17], ['#c4ced5', 9], ['#ffffff', 2.5]]) { c.strokeStyle = m; c.lineWidth = w; c.beginPath(); c.moveTo(w < 3 ? -2 : 0, -52); c.lineTo(w < 3 ? -2 : 0, 14); c.stroke(); } const P = () => { c.beginPath(); c.moveTo(-8, 6); c.quadraticCurveTo(-9, 18, -18, 22); c.quadraticCurveTo(-36, 30, -37, 50); c.quadraticCurveTo(0, 60, 37, 50); c.quadraticCurveTo(36, 30, 18, 22); c.quadraticCurveTo(9, 18, 8, 6); c.closePath(); }; c.strokeStyle = MUC; c.lineWidth = 9; P(); c.stroke(); const g = c.createLinearGradient(-36, 0, 36, 0); g.addColorStop(0, mix(mau, '#ffffff', 0.35)); g.addColorStop(0.45, mau); g.addColorStop(1, mix(mau, '#1a1020', 0.35)); c.fillStyle = g; P(); c.fill(); c.strokeStyle = mix(mau, '#1a1020', 0.4); c.lineWidth = 4; c.beginPath(); c.moveTo(-35, 45); c.quadraticCurveTo(0, 55, 35, 45); c.stroke(); c.restore();
+}
+/** Điện thoại lúc chơi trò này: một nút lớn. `bam` 0..1 là nút đang lún. */
+export function dienThoaiNut(c, x, y, s, { mau = CHO_NGOI[0].color, bam = 0 } = {}) {
+  c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = 'rgba(60,30,10,.28)'; goi(c, -158, -76, 316, 168, 30); c.fill(); c.fillStyle = MUC; goi(c, -164, -88, 328, 168, 32); c.fill(); c.fillStyle = '#55424f'; goi(c, -158, -82, 316, 156, 27); c.fill(); const g = c.createLinearGradient(0, -70, 0, 66); g.addColorStop(0, mix(mau, '#ffffff', 0.55)); g.addColorStop(1, mix(mau, '#ffffff', 0.15)); c.fillStyle = g; goi(c, -142, -72, 284, 136, 16); c.fill();
+  const Y = -5 + bam * 7; c.fillStyle = MUC; c.beginPath(); c.arc(0, 4, 62, 0, 7); c.fill(); c.fillStyle = mix(mau, '#1a1020', 0.4); c.beginPath(); c.arc(0, 4, 56, 0, 7); c.fill(); const q = c.createRadialGradient(-14, Y - 18, 6, 0, Y, 56); q.addColorStop(0, '#ffffff'); q.addColorStop(1, bam > 0.5 ? '#ffd98a' : '#f6e2b8'); c.fillStyle = q; c.beginPath(); c.arc(0, Y, 53, 0, 7); c.fill(); c.strokeStyle = 'rgba(43,26,34,.35)'; c.lineWidth = 2.5; c.stroke(); veThut(c, 0, Y - 3, 0.72, mau, 0.14); veHuyHieu(c, -108, -40, 20, CHO_NGOI.find((n) => n.color === mau) ?? CHO_NGOI[0]); c.restore();
+}
+/** Giấy hướng dẫn. Ô bên phải để trống cho cảnh 3D chạy thật. `t` chạy vòng 4 giây, bấm ở giây 2,5. */
+export const VONG = 4.6, LUC_BAM = 2.5;
+export function giayHuongDan(c, { t = 0, xong = [1, 1, 0, 0] } = {}) {
+  const o = O_HD, s = t % VONG; c.save(); lo(c, () => { c.moveTo(o.x + 26, o.y); c.roundRect(o.x, o.y, o.w, o.h, 26); }); c.clip('evenodd'); mo(c, 0.62); giay(c, 140, 66, 1000, 560, 4); c.restore(); for (const [k, w] of [[MUC, 18], [VANG, 9], ['#fff0b4', 3]]) { c.strokeStyle = k; c.lineWidth = w; goi(c, o.x, o.y, o.w, o.h, 26); c.stroke(); }
+  ruyBang(c, W / 2, 72, 420, 80, 'Cách chơi'); const bam = Math.max(0, 1 - Math.abs(s - LUC_BAM - 0.06) / 0.16); dienThoaiNut(c, 396, 254, 1.18, { bam }); ngon(c, 396 + 24, 254 + 14 + (1 - bam) * 16, 0.68);
+  dongHo(c, Math.max(0, LUC_BAM + 0.004 - s) * 1000, { x: o.x + o.w / 2, y: o.y + 50, size: 58 }); if (s >= LUC_BAM + 0.55) { c.save(); c.translate(o.x + o.w / 2, o.y + 112); const k = Math.min(1, (s - LUC_BAM - 0.55) * 5); c.scale(k, k); chu(c, '+4124', 0, 0, 44, { mau: '#fff3b0', mau2: '#ffae1a', kem: false, nghieng: 0.1 }); c.restore(); }
+  dong(c, 'Bấm A để nhấc cây thụt', 396, 408, 34, { al: 'center', dam: 800, mau: '#8a2a18' }); dong(c, 'Mỗi lượt chỉ được bấm một lần', 396, 446, 25, { al: 'center', mau: '#6a4426' }); dong(c, 'Càng sát số 0 càng nhiều điểm', o.x + o.w / 2, 484, 28, { al: 'center', dam: 800, mau: '#8a2a18' });
+  c.strokeStyle = '#b9833f'; c.lineWidth = 3; c.setLineDash([10, 9]); c.beginPath(); c.moveTo(200, 514); c.lineTo(1080, 514); c.stroke(); c.setLineDash([]); dong(c, 'Ai cũng bấm thử một cái nhé', 214, 560, 27, { dam: 800 }); CHO_NGOI.forEach((n, i) => { const X = 716 + i * 104; veHuyHieu(c, X, 560, 34, n); if (xong[i]) tich(c, X + 26, 580, 0.62, Math.min(1, xong[i])); });
+}

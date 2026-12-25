@@ -5,4 +5,4 @@
 - **Đợt 1:** nền tảng, sảnh, tay cầm, Baby Mango, Nón Bay đủ 8 sân 3 chế độ, 3 đường đua (mỗi thế giới một đường) và Cúp Làng.
 - **Đợt 2:** chỉnh độ khó sau khi trẻ chơi thật; thêm giọng đọc luật chơi cho bé chưa biết chữ.
 - **Đợt 3:** thêm 2 đường đua (Vịnh Đảo Đá, Đèo Mây), đua tính giờ; thêm sân và chế độ săn trùm cho Nón Bay.
-- **Đợt 4:** vận động toàn thân bằng webcam (nhận dáng người chạy ngay trên máy, không gửi hình đi đâu).
+- **Đợt 4:** vận động toàn thân bằng webcam (nhận dáng người chạy ngay trên máy, không gửi hình đi đâu). Thiết kế động tác đã ghi ở [trò 2 của Baby Mango](games/em-be-xoai-02-ban-na.md); 25/12 anh chốt làm bấm nút trước, vận động để sau.

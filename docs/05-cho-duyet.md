@@ -2,6 +2,8 @@
 
 Cập nhật 25/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm, 25 nhân vật quân cờ, ba bản sảnh), âm thanh, hiệu ứng nhỏ, nhạc nền và nút Cài đặt. Phần còn lại trong `docs/` vẫn là đề xuất.**
 
+**Đang chờ anh duyệt:** chưa có gì. Trò 2 của Baby Mango, [Bắn ná lên ngôi vua](games/em-be-xoai-02-ban-na.md), anh duyệt 25/12, phần vận động để sau. Trò kế tiếp là trò 3, Không sợ cay.
+
 **Đã duyệt 25/12:** trò 1 của Baby Mango, [Chui ra từ trứng đá](games/em-be-xoai-01-trung-da.md), gồm cả áo rêu đã bỏ giáp vai.
 
 **Anh chốt 25/12:** Baby Mango có đủ hai chế độ Phiêu lưu và Tiệc, mở sẵn hết.

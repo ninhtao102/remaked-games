@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TrungDa, SO, MUC, CHO, seeded } from '../games/em-be-xoai/tro/trung-da-luat.js';
+import { BanNa, diem, MUC as MUC_NA } from '../games/em-be-xoai/tro/ban-na-luat.js';
 import { mep, conDung } from '../shared/art/mep.js';
 import { TRO, CHUONG, LAM_ROI, cong, xep, tuiTro } from '../games/em-be-xoai/danh-sach.js';
 
@@ -58,4 +59,29 @@ test('tay cầm nghiêng: Android và iPhone cùng chiều, cầm dọc hay ngan
 test('phòng: số tim gửi riêng cho đúng tay cầm, chỉ màn hình lớn mới gửi được', async () => {
   const { Room } = await import('../server/room.js'), room = new Room(), hop = {}, noi = (n) => { hop[n] = []; return room.connect((o) => hop[n].push(o)); }, tv = noi('tv'), a = noi('a'), b = noi('b'); room.message(tv, { t: 'host' }); room.message(a, { t: 'hello', id: 'A1' }); room.message(b, { t: 'hello', id: 'B1' });
   room.message(tv, { t: 'tim', id: 'A1', so: 2, con: 4, loai: false }); assert.deepEqual(hop.a.at(-1), { t: 'tim', so: 2, con: 4, loai: false }); assert.ok(!hop.b.some((m) => m.t === 'tim')); room.message(b, { t: 'tim', id: 'A1', con: 0 }); assert.equal(hop.a.filter((m) => m.t === 'tim').length, 1);
+});
+
+/* ---------- Trò 2: Bắn ná lên ngôi vua ---------- */
+const chayNa = (g, s, f) => { const l = []; for (let t = 0; t < s - 1e-9 && !g.xong; t += DT) { f?.(g); g.buoc(DT); l.push(...g.lay()); } return l; };
+test('bắn ná: điểm khớp đủ các lần bắn đọc được trong video bản gốc', () => {
+  for (const [ms, d] of [[93, 4113], [274, 2090], [486, 1564], [1043, 894], [0, 4125], [5000, 400]]) assert.equal(diem(ms), d, String(ms)); assert.equal(diem(null), 0); let cu = Infinity; for (let ms = 0; ms <= 5000; ms++) { assert.ok(diem(ms) <= cu, 'càng xa số 0 càng ít điểm: ' + ms); cu = diem(ms); }
+});
+test('bắn ná: bấm trước khi đồng hồ chạy thì không tính, bấm lại được; bấm rồi thì không đổi được', () => {
+  const g = new BanNa(); chayNa(g, 1); assert.equal(g.bam(0), false); chayNa(g, 3.5); assert.equal(g.bam(0), true); const ms = g.nguoi[0].ms; assert.ok(Math.abs(ms - 2000) < 20, String(ms)); chayNa(g, 0.5); assert.equal(g.bam(0), false); assert.equal(g.nguoi[0].ms, ms);
+});
+test('bắn ná: bù độ trễ đường truyền, tới muộn trong 0,12 giây vẫn nhận nếu ngón tay chạm kịp giờ', () => {
+  const g = new BanNa(); while (g.t < 0.05) g.buoc(DT); assert.equal(g.bam(0, 0.01), false, 'chạm sau số 0 là muộn'); assert.equal(g.bam(0, -0.03), true); assert.equal(g.nguoi[0].ms, 30); g.lay(); const l = chayNa(g, 0.2); assert.deepEqual(l.filter((e) => e.t === 'muon').map((e) => e.i), [1, 2, 3]); assert.equal(g.bam(1, -0.01), false, 'hết giờ chờ');
+});
+test('bắn ná: đủ năm lượt, mỗi lượt đủ mốc, cộng điểm rồi xếp hạng 5 3 1 0', () => {
+  const g = new BanNa(), dat = [-0.093, -0.274, null, -1.043], l = chayNa(g, 80, (q) => dat.forEach((t, i) => { if (t != null && q.t >= t) q.bam(i, t); })), dem = (t) => l.filter((e) => e.t === t).length;
+  assert.ok(g.xong); assert.equal(g.n, 5); assert.deepEqual(['chay', 'khong', 'gio', 'diem', 'xong'].map(dem), [5, 5, 5, 5, 1]); assert.equal(dem('luot'), 5); assert.equal(dem('giay'), 25); assert.equal(dem('roi'), 15); assert.equal(dem('tom'), 15); assert.equal(dem('muon'), 5);
+  assert.deepEqual(g.hang().map((h) => [h.i, h.tong, h.hang, h.thuong]), [[0, 4113 * 5, 1, 5], [1, 2090 * 5, 2, 3], [3, 894 * 5, 3, 1], [2, 0, 4, 0]]); assert.deepEqual(g.nhat, [0]);
+  const h = new BanNa(); h.nguoi.forEach((e, i) => { e.tong = [500, 900, 900, 100][i]; }); assert.deepEqual(h.hang().map((q) => [q.i, q.hang, q.thuong]), [[1, 1, 5], [2, 1, 5], [0, 3, 1], [3, 4, 0]]);
+});
+test('bắn ná: máy bấm đúng khoảng của từng mức, mức càng khó càng sát số 0', () => {
+  const tb = {}; for (const m of ['de', 'thuong', 'ac']) { const g = new BanNa({ ban: [1, 1, 1, 1].map(() => ({ may: true })), muc: m, rnd: seeded(5) }), ds = []; for (let k = 0; k < 40; k++) { g.n = 0; g.moLuot(); chayNa(g, 7); ds.push(...g.nguoi.map((e) => e.ms)); } const l = ds.filter((v) => v != null), [a, b] = MUC_NA[m].lech; assert.ok(l.every((v) => v >= a * 1000 - 1 && v <= b * 1000 + 1), m); assert.equal(l.length < ds.length, m === 'de', 'chỉ mức Dễ mới quên bấm'); tb[m] = l.reduce((s, v) => s + v, 0) / l.length; } assert.ok(tb.de > tb.thuong && tb.thuong > tb.ac);
+});
+test('bắn ná: rớt mạng thì máy bấm hộ, nối lại kịp thì tự bấm', () => {
+  const g = new BanNa({ rnd: seeded(2) }); chayNa(g, 3); g.thay(0, true); assert.ok(g.nguoi[0].dinh > g.t); g.thay(1, true); g.thay(1, false); assert.equal(g.nguoi[1].dinh, null); chayNa(g, 4); assert.ok(g.nguoi[0].ms != null); assert.equal(g.nguoi[1].o, 'muon');
+  const h = new BanNa({ rnd: seeded(2) }); while (h.t < -0.1) h.buoc(DT); h.thay(0, true); chayNa(h, 0.4); assert.ok(['bay', 'muon'].includes(h.nguoi[0].o));
 });

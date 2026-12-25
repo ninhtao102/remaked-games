@@ -6,7 +6,7 @@ import { sfx, music, ambient } from '/shared/audio.js';
 import { OPT, ART, versionMac } from '/shared/who.js';
 import { icon } from '/shared/icons.js';
 import { calm } from '/shared/fx.js';
-import { atDetail } from '/shared/art/ve.js';
+import { atDetail, free } from '/shared/art/ve.js';
 import { makeHero } from '/shared/art/heroes.js';
 import { CHO_NGOI } from '/shared/art/trung-da.js';
 import { NANG, NHIN, makeCanh, makeVach } from '/shared/art/vach-nui.js';
@@ -25,19 +25,25 @@ const MUC = [['de', 'Dễ', 'Máy chậm, hay quên. Hợp với bé nhỏ', '#4
 /* ---------- Bản hình nào chạy: ?v= để thử > cấu hình admin > tự chọn theo sức máy ---------- */
 const ep = Number(new URLSearchParams(location.search).get('v')), AUTO = !OPT['bm.v'] || OPT['bm.v'] === 'auto', ngay = () => new Date().toDateString(); let autoV = 3;
 try { const m = JSON.parse(localStorage.getItem('bm.may')); if (m?.day === ngay()) autoV = m.v; } catch { /* chưa đo lần nào */ }
-const gan = (list, v) => { const l = list?.length ? list : [3]; return l.filter((k) => k <= v).at(-1) ?? l[0]; }, muon = () => (ep >= 1 && ep <= 3 ? ep : AUTO ? autoV : Number(OPT['bm.v'])), banHinh = () => gan(ART.vach?.['vach-nui'], muon());
-const do_ = { t: 0, n: 0, cu: 0, ratio: Math.min(devicePixelRatio, 1.6), fps: 0 };
+/** Nền mặc định: bãi đá trên đỉnh núi, dùng cho menu và trò 1. Trò nào có nền riêng thì file của trò xuất `nen` cùng dạng này. */
+const NUI = { ten: 'vach', nang: NANG, duyet: (art) => art.vach?.['vach-nui'], tao(v) { const root = new THREE.Group(), [vach, canh] = atDetail(v, () => [makeVach(v), makeCanh(v)]); root.add(vach, canh); return { root, vach, canh, tick(dt, t) { vach.tick(dt, t); canh.tick(dt, t); } }; } }, daDung = new Map();
+const gan = (list, v) => { const l = list?.length ? list : [3]; return l.filter((k) => k <= v).at(-1) ?? l[0]; }, muon = () => (ep >= 1 && ep <= 3 ? ep : AUTO ? autoV : Number(OPT['bm.v'])), banHinh = (n = NUI) => gan(n.duyet(ART), muon());
+const do_ = { t: 0, n: 0, cu: 0, ratio: Math.min(devicePixelRatio, 1.6), fps: 0, cpu: 0, truoc: 0, tran: false }, GOC = do_.ratio, datNet = (r) => { do_.ratio = r; renderer.setPixelRatio(r); renderer.setSize(innerWidth, innerHeight, false); };
 /** Máy yếu dần thì bớt điểm ảnh trước, vẫn chậm thì trò sau dùng bản nhẹ hơn. Nhớ tới hết ngày. */
 function doSuc() {
   const now = performance.now(), g = do_, hut = now - g.cu; g.cu = now; if (hut > 500 || document.hidden || !M.dang) { g.t = now + 1500; g.n = 0; return; } if (now < g.t) return; g.n++; if (now - g.t < 3000) return; g.fps = g.n / (now - g.t) * 1000; g.t = now; g.n = 0;
-  if (g.fps >= 45) return; if (g.ratio > 0.8) { g.ratio = Math.max(0.75, g.ratio * 0.8); renderer.setPixelRatio(g.ratio); renderer.setSize(innerWidth, innerHeight, false); g.t = now + 600; return; }
+  if (g.fps >= 45 || g.tran) return;
+  // bớt điểm ảnh rồi mà không nhanh hơn, máy thì đang rảnh: màn hình bị khóa 30 hình một giây (chế độ tiết kiệm pin), trả lại độ nét và giữ nguyên bản hình
+  if (g.truoc && g.fps < g.truoc * 1.12 && g.cpu < 9) { g.tran = true; datNet(GOC); return; }
+  if (g.ratio > 0.8) { g.truoc = g.fps; datNet(Math.max(0.75, g.ratio * 0.8)); g.t = now + 600; return; }
   if (AUTO && !ep && g.fps < 38 && autoV > 1 && !g.thap) { g.thap = true; autoV--; try { localStorage.setItem('bm.may', JSON.stringify({ day: ngay(), v: autoV })); } catch { /* bộ nhớ đầy */ } }
 }
 
 /* ---------- Dùng chung cho mọi trò ---------- */
 const M = { stage, khung, input, ui, ghe: [], nen: null, man: null, v: 3, muc: 'thuong', dang: false, sang, veGhe, tim: (p, so, con, loai) => { if (p?.key?.startsWith('pad:')) input.send({ t: 'tim', id: p.key.slice(4), so, con, loai }); } };
-function sang(kieu) { hemi.color.set(NANG.tren); hemi.groundColor.set(NANG.duoi); sun.color.set(NANG.color); sun.position.set(...NANG.pos); hemi.intensity = kieu === 'dung' ? 1.25 : NANG.nen; sun.intensity = kieu === 'dung' ? 1.5 : NANG.power; }
-function dungNen() { const v = banHinh(); if (M.nen?.v === v) return; M.v = v; const root = new THREE.Group(), [vach, canh] = atDetail(v, () => [makeVach(v), makeCanh(v)]); root.add(vach, canh); scene.add(root); M.nen = { v, root, vach, canh, tick(dt, t) { vach.tick(dt, t); canh.tick(dt, t); } }; }
+function sang(kieu) { const NANG = (M.nen?.loai ?? NUI).nang; hemi.color.set(NANG.tren); hemi.groundColor.set(NANG.duoi); sun.color.set(NANG.color); sun.position.set(...NANG.pos); hemi.intensity = kieu === 'dung' ? 1.25 : NANG.nen; sun.intensity = kieu === 'dung' ? 1.5 : NANG.power; }
+/** Đổi sang nền `loai`. Nền dựng rồi thì giữ lại dùng tiếp, đổi version thì dọn bản cũ. */
+function dungNen(loai = NUI) { const v = banHinh(loai); let n = daDung.get(loai.ten); M.v = v; if (M.nen && M.nen === n && n.v === v) return; M.nen?.root.removeFromParent(); if (n && n.v !== v) { free(n.root); n = null; } if (!n) { n = Object.assign(loai.tao(v), { v, loai }); daDung.set(loai.ten, n); } scene.add(n.root); M.nen = n; }
 
 /* ---------- Bốn chỗ ngồi: người thật trước, máy cho đủ ---------- */
 const daChoi = new Map(); let luot = 0, may = [], cho = [];
@@ -53,7 +59,7 @@ function xepGhe(giu = false) {
 const laNguoi = () => input.players.filter((p) => p.online).length;
 
 /* ---------- Khung hình ---------- */
-function ve() { const m = M.man; if (m?.ve3d) m.ve3d(); else { renderer.setViewport(0, 0, innerWidth, innerHeight); m?.cam(); renderer.render(scene, cam); } khung.ve(); }
+function ve() { const t0 = performance.now(), m = M.man; if (m?.ve3d) m.ve3d(); else { renderer.setViewport(0, 0, innerWidth, innerHeight); m?.cam(); renderer.render(scene, cam); } khung.ve(); do_.cpu += (performance.now() - t0 - do_.cpu) * 0.05; }
 let boQua = null; stage.loop((dt) => { input.poll(); ui.update(dt); if (boQua && !ui.paused && !ui.menu && input.players.some((p) => p.aHit)) boQua(); if (!ui.paused && stage.render === ve) { M.man?.tick(dt); doSuc(); } });
 /** Đợi `s` giây, bấm A thì qua luôn. */
 const doi = (s) => new Promise((r) => { let x = false; const het = () => { if (x) return; x = true; boQua = null; r(); }; ui.sleep(0.5).then(() => { if (!x) boQua = het; }); ui.sleep(s).then(het); });
@@ -61,17 +67,17 @@ const doi = (s) => new Promise((r) => { let x = false; const het = () => { if (x
 const man = document.createElement('div'); man.className = 'bm-man'; document.querySelector('#ui').append(man);
 const khep = async (f) => { const nhanh = calm(); man.classList.add('dong'); await new Promise((r) => setTimeout(r, nhanh ? 60 : 260)); await f(); ve(); await new Promise((r) => setTimeout(r, 40)); man.classList.remove('dong'); };
 
-const nenMenu = () => { sang('san'); M.nen.vach.lai(); khung.dat(null); let t = 0; M.man = { tick(dt) { t += dt; M.nen.tick(dt, t); }, cam() { cam.fov = 44; const a = Math.sin(t * 0.09) * 0.5; cam.position.set(Math.sin(a) * 25, 8 + Math.sin(t * 0.13), Math.cos(a) * 25); cam.lookAt(0, 0.4, -2); khung.ong(cam); } }; stage.render = ve; };
+const nenMenu = () => { dungNen(); sang('san'); M.nen.vach.lai(); khung.dat(null); let t = 0; M.man = { tick(dt) { t += dt; M.nen.tick(dt, t); }, cam() { cam.fov = 44; const a = Math.sin(t * 0.09) * 0.5; cam.position.set(Math.sin(a) * 25, 8 + Math.sin(t * 0.13), Math.cos(a) * 25); cam.lookAt(0, 0.4, -2); khung.ong(cam); } }; stage.render = ve; };
 
 /* ---------- Một trò, từ thẻ trò chơi tới lúc có hạng ---------- */
 async function choiTro(tro) {
   let g, the, sc; input.layout(PAD.qua); xepGhe();
-  await khep(async () => { const mod = await tro.nap(); dungNen(); sang('san'); g = mod.tao(M); let t = 0; M.man = { tick(dt) { t += dt; g.the.tick(dt); }, cam: g.the.cam }; khung.dat((c) => theTroChoi(c, { t, ten: tro.ten, cau: tro.cau, so: tro.so, tong: TRO.length })); stage.render = ve; await renderer.compileAsync?.(scene, cam).catch(() => {}); });
+  await khep(async () => { const mod = await tro.nap(); dungNen(mod.nen); sang('san'); g = M.tro = mod.tao(M); let t = 0; M.man = { tick(dt) { t += dt; g.the.tick(dt); }, cam: g.the.cam }; khung.dat((c) => theTroChoi(c, { t, ten: tro.ten, cau: tro.cau, so: tro.so, tong: TRO.length })); stage.render = ve; await renderer.compileAsync?.(scene, cam).catch(() => {}); });
   music('hub'); sfx('whoosh'); sfx('gate', { vol: 0.8 }); await doi(3.2);
   await khep(() => { sc = new THREE.Scene(); denNhanVat(sc); the = makeTheBai(M.ghe.map((q) => q.h)); sc.add(the); let t = 0; const con = new THREE.PerspectiveCamera(13, 1, 0.1, 60); M.man = { tick(dt) { t += dt; M.ghe.forEach((q, i) => q.h.pose(dt, { cheer: t > 0.5 + i * 0.55 && t < 1.5 + i * 0.55 })); }, ve3d() { the.ve(renderer, sc, con, (i) => khung.o(O_THE[i])); renderer.setViewport(0, 0, innerWidth, innerHeight); } }; khung.dat((c) => theBonBan(c, { ten: M.ghe.map((q) => q.ten), may: M.ghe.map((q) => q.may), t, tieu: cho.length ? `Lượt sau: ${cho.map((p) => p.name).join(', ')}` : tro.ten })); });
   sfx('swipe'); await doi(3.4);
   // hướng dẫn: ai cũng gạt thử, đủ bốn dấu tích thì vào trận; bỏ máy đi chỗ khác thì 25 giây sau tự vào
-  const xong = [0, 0, 0, 0], thu = M.ghe.map((q) => ({ cho: q.may ? 0.9 + Math.random() * 1.5 : 25 })); let t = 0, du; input.layout(g.pad); M.ghe.forEach((q, i) => { if (!q.may) M.tim(q.p, i + 1, g.pad.tim ?? 0, false); }); if (g.pad.tim) cho.forEach((p) => M.tim(p, 0, 0, false));
+  const xong = [0, 0, 0, 0], mo = g.pad.tim ?? (g.pad.nut ? 1 : 0), thu = M.ghe.map((q) => ({ cho: q.may ? 0.9 + Math.random() * 1.5 : 25 })); let t = 0, du; input.layout(g.pad); M.ghe.forEach((q, i) => { if (!q.may) M.tim(q.p, i + 1, mo, false); }); if (mo) cho.forEach((p) => M.tim(p, 0, 0, false));
   await khep(() => { M.ghe.forEach((q) => q.h.removeFromParent()); the.children.forEach((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map.dispose(); o.material.dispose(); } }); sc.traverse((o) => { if (o.isLight) o.dispose(); }); M.man = { cam: g.hd.cam, tick(dt) { t += dt; g.hd.tick(dt); M.ghe.forEach((q, i) => { const s = thu[i]; if (s.xong) { xong[i] = Math.min(1, xong[i] + dt * 5); return; } s.cho -= dt; if (s.cho <= 0 || q.p.online === false || (!q.may && g.thu(q.p, s))) { s.xong = true; sfx('ok', { x: (i - 1.5) * 0.4, rate: 1 + i * 0.12 }); if (!q.may) input.buzz(q.p, 60, { fx: 'point', text: 'Được rồi!' }); if (thu.every((k) => k.xong)) ui.sleep(1).then(() => du()); } }); } }; khung.dat((c) => g.hd.ve(c, { t, xong })); });
   await new Promise((r) => { du = r; if (thu.every((k) => k.xong)) ui.sleep(1).then(r); });
   await khep(() => {}); const hang = await g.choi(M.muc); M.dang = false; g.ket = () => { g.dong(); }; qua(tro.so); return { hang, dong: g.ket };

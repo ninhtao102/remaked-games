@@ -94,6 +94,9 @@ Làm 25/12/2026, **chưa duyệt**. Mỗi tiếng nghe từ xe người chơi g�
 ## Baby Mango, trò 1
 `daHuc` húc mạnh, `daLan` lăn, `daNut` đá nứt, `daSap` vành đá rơi, `trungNo` trứng nở, `thaXuong` thả từ trên trời xuống. Còn lại dùng tiếng chung.
 
+## Baby Mango, trò 2
+`keoNa` kéo căng dây, `thutBat` nhấc cây thụt, `naBat` ná bật, `tom` rơi xuống hồ. Đếm giây dùng `tick`, ba giây cuối dùng `count`, số 0 dùng `go`.
+
 ## Menu và kết quả
 - Menu mở: từng thẻ bật vào lần lượt. Gạt tới mép không đi được nữa thì "cộc" và thẻ lắc nhẹ.
 - Tạm dừng: nhạc và tiếng nền nhỏ hẳn đi, chơi tiếp thì to lại.

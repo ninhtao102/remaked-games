@@ -74,8 +74,9 @@ function onMessage(m) {
     if (cut) { cut = false; bar('noi-lai'); say(() => sfx('found')); setTimeout(() => cut || bar(''), 1100); }
     $('#state').textContent = ''; setLayout(m.layout); push(true);
   } else if (m.t === 'layout') setLayout(m.layout);
-  else if (m.t === 'color') $('#pad').style.setProperty('--me', `color-mix(in srgb,${m.color},#1c1020 14%)`);
-  else if (m.t === 'tim') veTim(m);
+  else if (m.t === 'color') { $('#pad').style.setProperty('--me', `color-mix(in srgb,${m.color},#1c1020 14%)`); $('#pad').style.setProperty('--mau', m.color); }
+  else if (m.t === 'ping') link?.send({ t: 'pong', k: m.k });
+  else if (m.t === 'tim') layout.nut ? veNut(m) : veTim(m);
   else if (m.t === 'buzz') { rung(m.ms); react(m); }
   else if (m.t === 'full') $('#state').textContent = 'Phòng đã đủ 8 bạn';
 }
@@ -95,6 +96,13 @@ function veTim({ so, con, loai }) {
   const l = $('#mang'); if (l.children.length !== layout.tim) l.innerHTML = Array.from({ length: layout.tim }, () => `<i>${TIM}</i>`).join(''); [...l.children].forEach((q, i) => q.classList.toggle('het', i >= con)); e.classList.toggle('loai', loai);
   if (mat && !calm()) l.children[con]?.animate([{ scale: '1' }, { scale: '1.7', rotate: '14deg' }, { scale: '1' }], { duration: 420, easing: 'ease-out' }); $('#hint').textContent = loai ? 'Hết tim rồi! Gạt trái, phải để thả con vật bay ra trêu các bạn' : motionOn && layout.motion ? MOVES[layout.motion] : layout.hint ?? '';
 }
+/** Trò chỉ có một nút (bắn ná): nút tròn lớn vẽ cây thụt đúng màu mình, bấm xong thì xám tới lượt sau. */
+const THUT = '<svg class="ico" viewBox="-46 -62 92 124" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M0-52V14" stroke="#2b2118" stroke-width="17"/><path d="M0-52V14" stroke="#c4ced5" stroke-width="9"/><path d="M-2-52V12" stroke="#fff" stroke-width="2.5"/><path d="M-8 6Q-9 18-18 22-36 30-37 50 0 60 37 50 36 30 18 22 9 18 8 6Z" fill="var(--mau,#2a86d8)" stroke="#2b2118" stroke-width="6"/><path d="M-22 32Q-28 38-29 45" stroke="#fff" stroke-opacity=".75" stroke-width="5"/></g></svg>';
+let khoa = false;
+function veNut({ so, con }) {
+  khoa = !con; $('#pad').classList.toggle('khoa', khoa); $('#tim').hidden = !so; if (so) { $('#so').textContent = so; $('#tim').dataset.so = so; }
+  $('#hint').textContent = !so ? 'Lượt sau tới bạn nhé' : khoa ? 'Bấm rồi! Nhìn lên màn hình lớn nhé' : layout.hint ?? '';
+}
 let lastSent = '', lastAt = 0;
 function push(force) {
   if (!link) return;
@@ -113,6 +121,7 @@ function setLayout(l) {
   const pad = $('#pad');
   pad.classList.toggle('tap', l.kind === 'tap'); pad.classList.toggle('solo', l.kind === 'tap' && !l.b);
   for (const k of ['a', 'b']) { const e = $('#' + k), t = l[k] ?? ''; e.innerHTML = `${icon(LOOK[t])}<span class="t"></span><i class="wave"></i>`; e.querySelector('.t').textContent = t; e.hidden = !t; }
+  khoa = false; pad.classList.remove('khoa'); pad.classList.toggle('nut', !!l.nut); if (l.nut) { $('#a').innerHTML = `${THUT}<i class="wave"></i>`; $('#a').setAttribute('aria-label', l.a); } else $('#a').removeAttribute('aria-label');
   pad.classList.toggle('mot', !!l.tim); $('#tim').hidden = true; timCu = null; if (l.motion === 'tilt' || typeof neutral === 'object') neutral = null;
   release(); hint();
 }
@@ -122,7 +131,7 @@ function release() { st.a = st.b = false; st.x = st.y = 0; stickId = null; $('#a
 /** Mũi tên quanh cần gạt sáng theo hướng đang đẩy. */
 function aim(x, y) { const k = Math.hypot(x, y) < 0.35 ? -1 : ((Math.round(Math.atan2(x, y) / (Math.PI / 2)) % 4) + 4) % 4; if (k !== aim.k) { aim.k = k; document.querySelectorAll('#base path').forEach((e, i) => e.classList.toggle('sang', i === k)); } }
 function press(k, on) {
-  if (st[k] === on) return;
+  if (st[k] === on || (on && khoa)) return;
   st[k] = on; if (on) { st[k + 'n']++; rung(12); wave($('#' + k)); }
   $('#' + k).classList.toggle('on', on); push(true);
 }

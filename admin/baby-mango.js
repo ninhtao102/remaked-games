@@ -1,4 +1,4 @@
-// Mục Baby Mango trong trang admin, trò 1: trang phục, trứng đá, vách núi, khung cảnh, các bảng.
+// Mục Baby Mango trong trang admin, trò 1: trang phục, trứng đá, vách núi, khung cảnh, các bảng. Trò 2 ở baby-mango-2.js.
 // `mot: true` là chỉ có một bản, không chia version. `over` là lớp vẽ phẳng phủ lên cảnh 3D.
 import { THREE } from '/shared/stage.js';
 import { atDetail } from '/shared/art/ve.js';
@@ -6,23 +6,23 @@ import { makeTheBai } from '/shared/art/the-bai.js';
 import { makeHero } from '/shared/art/heroes.js';
 import { ROBE } from '/shared/art/pieces.js';
 import { BO, DO, makeMon, tronBo } from '/shared/art/trang-phuc.js';
-import { CHO_NGOI, makeTrung, makeManh, makeBong, makeCot, makeBay } from '/shared/art/trung-da.js';
+import { makeTrung, makeManh, makeBong, makeCot, makeBay } from '/shared/art/trung-da.js';
 import { NANG, NHIN, makeCanh, makeVach } from '/shared/art/vach-nui.js';
-import { WHO, nameOf, versionMac } from '/shared/who.js';
+import { versionMac } from '/shared/who.js';
 import * as BANG from '/shared/art/bang-tay-du.js';
+import { AI, C, TEN, chon, it, man } from '/admin/bm-mau.js';
+import { KINDS as K2, studio as studio2 } from '/admin/baby-mango-2.js';
 
 await Promise.allSettled(['800 40px Baloo', '700 20px BVN'].map((f) => document.fonts.load(f, '1ấđA')));
-const it = (id, name, note, o = {}) => ({ id, name, note, world: 'chung', one: true, ...o }), man = (id, name, note) => it(id, name, note, { mot: true, from: 3 });
 export const KINDS = {
+  ...K2,
   phuc: { label: 'Trang phục', sets: Object.entries(BO).map(([set, l]) => ({ set, label: `Bộ ${l}`, note: 'Trái là món đồ để riêng, phải là lúc mặc. Từng món đổi riêng được, bộ này trộn với bộ kia được, vừa cả 25 nhân vật.' })), cams: ['Món đồ', 'Mặc lên'], so: [0, 1], move: ['Cho chạy', 'Đứng yên'], list: DO.map((d) => ({ ...it(d.id, d.name, d.note, { mot: true, from: 3 }), set: d.bo })) },
-  trung: { label: 'Trứng đá', note: 'Bốn màu là bốn bạn chơi. Lỗ thủng nhỏ chỉ lộ mặt, trứng giữ dáng tròn để lăn.', cams: [''], wide: true, move: ['Cho lăn', 'Đứng yên'], list: [it('trung-da', 'Trứng đá bốn màu', 'Hoa văn mây vàng, hai tay hai chân thò ra'), it('manh-vo', 'Trứng nở', 'Vỏ văng ra từng mảnh khi thắng'), it('bong-bong', 'Bong bóng che chở', 'Bọc 1,5 giây sau khi hồi sinh, theo màu bạn chơi'), it('cot-sang', 'Cột sáng hồi sinh', 'Báo chỗ trứng sắp rơi xuống'), it('bay-ngang', 'Con vật bay ngang', 'Chim sẻ mập và dưa hấu có cánh, bay qua trước ống kính để trêu')] },
-  vach: { label: 'Vách núi', note: 'Ba lớp đá. Vành ngoài rơi trước, vành trong rơi sau, cuối cùng chỉ còn lõi.', cams: ['Còn nguyên', 'Đang nứt', 'Đang rơi'], so: [0, 1, 2], wide: true, move: ['Cho nứt rồi rơi', 'Về lúc đầu'], list: [it('vach-nui', 'Mỏm đá', 'Góc nhìn này đúng là góc nhìn lúc chơi')] },
-  canh: { label: 'Khung cảnh', note: 'Cột đá trong mây, thác nước, đảo đá lơ lửng, cây lá vàng, tia nắng.', cams: ['Nhìn rộng', 'Nhìn thấp'], so: [0, 1], wide: true, list: [it('khung-canh', 'Trời mây quanh vách núi', 'Dùng làm nền cho trò này')] },
-  man: { label: 'Các màn và bảng', note: 'Bấm vào hình để xem chuyển động. Mỗi bảng chỉ có một bản, cảnh phía sau tự theo version máy chọn.', cams: [''], wide: true, list: [man('phoi-do', 'Phối đồ', 'Hiện sau khi chọn nhân vật, trước khi vào trò'), man('the-tro-choi', 'Thẻ trò chơi', 'Màn đầu tiên khi vào trò'), man('the-bon-ban', 'Thẻ bốn bạn', 'Khoe trang phục vừa phối'), man('giay-huong-dan', 'Giấy hướng dẫn', 'Bạn nào gạt cần rồi thì hiện dấu tích'), man('thanh-tim', 'Thanh tim lúc chơi', 'Vòng kim cô là đang dẫn đầu, dấu X là đã bị loại'), man('chu-lon', 'Chữ lớn', 'Đếm ngược, bắt đầu, kết thúc')] },
+  trung: { label: 'Trò 1: Trứng đá', note: 'Bốn màu là bốn bạn chơi. Lỗ thủng nhỏ chỉ lộ mặt, trứng giữ dáng tròn để lăn.', cams: [''], wide: true, move: ['Cho lăn', 'Đứng yên'], list: [it('trung-da', 'Trứng đá bốn màu', 'Hoa văn mây vàng, hai tay hai chân thò ra'), it('manh-vo', 'Trứng nở', 'Vỏ văng ra từng mảnh khi thắng'), it('bong-bong', 'Bong bóng che chở', 'Bọc 1,5 giây sau khi hồi sinh, theo màu bạn chơi'), it('cot-sang', 'Cột sáng hồi sinh', 'Báo chỗ trứng sắp rơi xuống'), it('bay-ngang', 'Con vật bay ngang', 'Chim sẻ mập và dưa hấu có cánh, bay qua trước ống kính để trêu')] },
+  vach: { label: 'Trò 1: Vách núi', note: 'Ba lớp đá. Vành ngoài rơi trước, vành trong rơi sau, cuối cùng chỉ còn lõi.', cams: ['Còn nguyên', 'Đang nứt', 'Đang rơi'], so: [0, 1, 2], wide: true, move: ['Cho nứt rồi rơi', 'Về lúc đầu'], list: [it('vach-nui', 'Mỏm đá', 'Góc nhìn này đúng là góc nhìn lúc chơi')] },
+  canh: { label: 'Trò 1: Khung cảnh', note: 'Cột đá trong mây, thác nước, đảo đá lơ lửng, cây lá vàng, tia nắng.', cams: ['Nhìn rộng', 'Nhìn thấp'], so: [0, 1], wide: true, list: [it('khung-canh', 'Trời mây quanh vách núi', 'Dùng làm nền cho trò này')] },
+  man: { label: 'Trò 1: Các màn và bảng', note: 'Bấm vào hình để xem chuyển động. Mỗi bảng chỉ có một bản, cảnh phía sau tự theo version máy chọn.', cams: [''], wide: true, list: [man('phoi-do', 'Phối đồ', 'Hiện sau khi chọn nhân vật, trước khi vào trò'), man('the-tro-choi', 'Thẻ trò chơi', 'Màn đầu tiên khi vào trò'), man('the-bon-ban', 'Thẻ bốn bạn', 'Khoe trang phục vừa phối'), man('giay-huong-dan', 'Giấy hướng dẫn', 'Bạn nào gạt cần rồi thì hiện dấu tích'), man('thanh-tim', 'Thanh tim lúc chơi', 'Vòng kim cô là đang dẫn đầu, dấu X là đã bị loại'), man('chu-lon', 'Chữ lớn', 'Đếm ngược, bắt đầu, kết thúc')] },
 };
-const C = CHO_NGOI.map((n) => n.color), chon = (l) => l.find((id) => WHO.includes(id)) ?? WHO[0];
-// bốn bạn mẫu, chỉ lấy nhân vật đang bật và đúng version trong cấu hình
-const AI = [[['xoai', 'nghe'], 'nk'], [['de', 'mai'], 'dt'], [['nghe', 'va'], 'bg'], [['muop', 'vay'], 'st']].map(([l, b]) => [chon(l), b]), TEN = AI.map(([a]) => nameOf(a)), MAU = chon(['de', 'muop']);
+const MAU = chon(['de', 'muop']);
 
 /** Cảnh vách núi đủ thứ, có bốn trứng. */
 function canhChoi(v, { scene, hemi, key }, trung = true) {
@@ -32,7 +32,7 @@ function canhChoi(v, { scene, hemi, key }, trung = true) {
 }
 const nhin = (cam, a = 0, k = 1) => { const [x, y, z] = NHIN.pos, q = z * k; cam.fov = NHIN.fov; cam.position.set(Math.sin(a) * q + x, y * k, Math.cos(a) * q); cam.lookAt(...NHIN.look); };
 
-export function studio(kind, item, v, env) { return atDetail(v, () => dung(kind, item, v, env)); }
+export function studio(kind, item, v, env) { return K2[kind] ? studio2(kind, item, v, env) : atDetail(v, () => dung(kind, item, v, env)); }
 function dung(kind, { id }, v, env) {
   const { scene, cam, small, key } = env, hop = new THREE.Group();
   if (kind === 'phuc') {

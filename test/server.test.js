@@ -22,19 +22,19 @@ test('duyệt hình: chỉ nhận mã và trạng thái hợp lệ', () => {
   assert.equal(s.setReview('__proto__', { status: 'duyet', on: true, v: 1 }), false); assert.equal(s.setReview('hero:de', { status: 'xong', on: true, v: 1 }), false); assert.equal(s.setReview('hero:de', { status: 'duyet', on: true, v: 5 }), false); assert.equal(s.setReview('map:dinh', { status: 'duyet', on: true, v: 4 }), false); assert.equal(s.data.review['hero:de'].v, 3);
   // art(): chỉ gồm hình đã duyệt và đang bật
   assert.equal(s.setReview('hero:de', { status: 'duyet', on: true, v: 4 }), true); assert.equal(s.setReview('hub:dao', { status: 'duyet', on: true, v: 2 }), true); assert.equal(s.setReview('map:dinh', { status: 'duyet', on: false, v: 3 }), true); assert.equal(s.setReview('map:cho', { status: 'sua', on: true, v: 3 }), true);
-  assert.deepEqual(s.art(), { hero: { de: 4 }, map: {}, item: {}, hub: { dao: [2] }, music: {}, xe: {}, duong: {}, do: {}, phuc: {}, trung: {}, vach: {}, canh: {}, man: {}, off: ['map:dinh'] });
+  assert.deepEqual(s.art(), { hero: { de: 4 }, map: {}, item: {}, hub: { dao: [2] }, music: {}, xe: {}, duong: {}, do: {}, phuc: {}, trung: {}, vach: {}, canh: {}, man: {}, na: {}, ho: {}, man2: {}, off: ['map:dinh'] });
   // sảnh duyệt được nhiều version
   assert.equal(s.setReview('hub:dao', { status: 'duyet', on: true, v: 3, vs: [3, 1, 9] }), true); assert.deepEqual(s.art().hub, { dao: [1, 3] }); assert.equal(s.setReview('hub:dao', { status: 'duyet', on: true, v: 3, vs: [] }), false);
 });
-test('duyệt hình Baby Mango: năm loại, nhiều version', () => {
+test('duyệt hình Baby Mango: mọi loại, nhiều version', () => {
   const s = new Store(file()), r = { status: 'duyet', on: true, v: 3 };
-  for (const id of ['phuc:dau-dt', 'man:the-bon-ban', 'canh:khung-canh', 'vach:vach-nui']) assert.equal(s.setReview(id, { ...r, vs: [3] }), true, id);
+  for (const id of ['phuc:dau-dt', 'man:the-bon-ban', 'canh:khung-canh', 'vach:vach-nui', 'na:na-nguoi', 'ho:ho-thac', 'man2:the-tro-choi-2']) assert.equal(s.setReview(id, { ...r, vs: [3] }), true, id);
   assert.equal(s.setReview('trung:trung-da', { ...r, vs: [3, 1, 9] }), true); assert.deepEqual(s.art().trung, { 'trung-da': [1, 3] }); assert.deepEqual(s.art().phuc, { 'dau-dt': [3] }); assert.equal(s.setReview('trung:trung-da', { ...r, vs: [] }), false);
 });
 test('duyệt nhạc: ba chỗ, bài 0 đến 4, không lẫn vào hình', () => {
   const s = new Store(file()), r = { status: 'duyet', on: true };
   assert.equal(s.setReview('nhac:sanh', { ...r, v: 0 }), true); assert.equal(s.setReview('nhac:choi', { ...r, v: 4 }), true); assert.equal(s.setReview('nhac:choi', { ...r, v: 5 }), false); assert.equal(s.setReview('nhac:la', { ...r, v: 1 }), false); assert.equal(s.setReview('map:dinh', { ...r, v: 0 }), false);
-  assert.deepEqual(s.art(), { hero: {}, map: {}, item: {}, hub: {}, music: { choi: [4] }, xe: {}, duong: {}, do: {}, phuc: {}, trung: {}, vach: {}, canh: {}, man: {}, off: [] });
+  assert.deepEqual(s.art(), { hero: {}, map: {}, item: {}, hub: {}, music: { choi: [4] }, xe: {}, duong: {}, do: {}, phuc: {}, trung: {}, vach: {}, canh: {}, man: {}, na: {}, ho: {}, man2: {}, off: [] });
   assert.equal(s.setReview('nhac:sanh', { ...r, v: 4, vs: [4, 1, 9, 2, 0] }), true); assert.deepEqual(s.art().music.sanh, [1, 2, 4]); assert.equal(s.setReview('nhac:sanh', { ...r, v: 4, vs: [] }), false);
   assert.equal(s.setReview('nhac:sanh', { ...r, status: 'sua', v: 1 }), true); assert.equal(s.art().music.sanh, undefined);
   const tep = Object.values(TRACKS).flat().map((t) => '.' + t.src), coNhac = tep.some((f) => fs.existsSync(f)); // file nhạc không có trong kho code, bản mới tải về thì bỏ qua phần này
@@ -49,6 +49,10 @@ test('nhân vật được chơi: phải duyệt và đang bật, tám con vật
 test('màu tay cầm: chỉ màn hình lớn gửi được, sai định dạng thì bỏ', () => {
   const r = new Room(), got = [], pad = r.connect((m) => got.push(m)), host = r.connect(() => {}); r.message(pad, { t: 'hello', id: 'x' }); r.message(pad, { t: 'color', id: 'x', color: '#112233' }); r.message(host, { t: 'host' }); r.message(host, { t: 'color', id: 'x', color: 'url(x)' }); assert.equal(got.filter((m) => m.t === 'color').length, 0);
   r.message(host, { t: 'color', id: 'x', color: '#112233' }); assert.deepEqual(got.at(-1), { t: 'color', color: '#112233' });
+});
+test('đo độ trễ: màn hình lớn gửi ping, đúng tay cầm đó trả pong', () => {
+  const r = new Room(), ra = [], ve = [], pad = r.connect((m) => ra.push(m)), host = r.connect((m) => ve.push(m)); r.message(pad, { t: 'hello', id: 'x' }); r.message(host, { t: 'host' }); r.message(host, { t: 'ping', id: 'x', k: 1234 }); assert.deepEqual(ra.at(-1), { t: 'ping', k: 1234 }); r.message(pad, { t: 'pong', k: 1234 }); assert.deepEqual(ve.at(-1), { t: 'pong', id: 'x', k: 1234 });
+  const n = ra.length; r.message(pad, { t: 'ping', id: 'x', k: 1 }); assert.equal(ra.length, n, 'tay cầm không tự gửi ping được');
 });
 test('rung tay cầm: chỉ nhận hiệu ứng có trong danh sách', () => {
   const r = new Room(), got = [], pad = r.connect((m) => got.push(m)), host = r.connect(() => {}); r.message(pad, { t: 'hello', id: 'x' }); r.message(host, { t: 'host' });

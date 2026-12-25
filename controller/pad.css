@@ -64,6 +64,13 @@ body{background:var(--giay);color:var(--than);-webkit-user-select:none;user-sele
 #tim{position:absolute;left:0;right:0;top:calc(66px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:none}
 #so{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fff6df;color:var(--than);font:800 31px/1 var(--display);box-shadow:0 0 0 4px var(--than)}
 #tim[data-so="1"] #so{border-radius:12px 12px 50% 50%}#tim[data-so="3"] #so{border-radius:0;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}#tim[data-so="4"] #so{border-radius:38% 62% 38% 62%/62% 38% 62% 38%}
+/* trò chỉ có một nút tròn lớn (bắn ná): bấm xong thì nút xám, chờ lượt sau */
+#pad.nut.tap.solo #btns{display:grid;place-items:center;padding:0}
+#pad.nut #a{--c:#ffe9bd;--h:16px;width:min(74vmin,54vh,430px);height:min(74vmin,54vh,430px);border-radius:50%}
+#pad.nut #a::after{left:19%;top:9%;width:26%;height:11%;rotate:-24deg}
+#pad.nut #a .ico{width:calc(min(74vmin,54vh,430px)*.52);height:auto;aspect-ratio:92/124;rotate:8deg}
+#pad.nut.khoa #a{--p:.88;filter:grayscale(1) brightness(.72)}
+#pad.nut #mang{display:none}
 #mang{display:flex;gap:5px}#mang i{width:clamp(34px,9.5vmin,46px)}#mang svg{display:block;width:100%;fill:#ff4d3d}#mang .het svg{fill:#0005}
 #tim.loai{opacity:.75}
 @media (orientation:landscape) and (max-height:480px){#tim{left:auto;right:4%;top:calc(50% - 60px);flex-direction:column}#pad.mot #base{scale:1}}

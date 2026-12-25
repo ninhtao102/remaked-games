@@ -69,8 +69,14 @@ export class Room {
       case 'color': // màu của bạn này trên màn hình lớn, để tay cầm tô cùng màu
         if (conn.host && /^#[0-9a-f]{6}$/i.test(m.color)) this.pads.get(m.id)?.conn?.send({ t: 'color', color: m.color });
         break;
-      case 'tim': // số chỗ ngồi và số tim của riêng bạn này, hiện trên tay cầm (Baby Mango)
+      case 'tim': // số chỗ ngồi và số tim của riêng bạn này, hiện trên tay cầm (Baby Mango). Trò một nút: con 1 là còn bấm được
         if (conn.host) this.pads.get(m.id)?.conn?.send({ t: 'tim', so: Math.min(4, count(m.so)), con: Math.min(9, count(m.con)), loai: !!m.loai });
+        break;
+      case 'ping': // đo độ trễ: màn hình lớn gửi, tay cầm trả lại ngay, để trò bấm giờ trừ phần đi đường
+        if (conn.host) this.pads.get(m.id)?.conn?.send({ t: 'ping', k: count(m.k) });
+        break;
+      case 'pong':
+        if (conn.pad) this.toHosts({ t: 'pong', id: conn.pad.id, k: count(m.k) });
         break;
       case 'buzz':
         if (conn.host) this.pads.get(m.id)?.conn?.send({ t: 'buzz', ms: Math.min(600, count(m.ms)), ...(FX.has(m.fx) ? { fx: m.fx, text: String(m.text ?? '').slice(0, 24) } : {}) });

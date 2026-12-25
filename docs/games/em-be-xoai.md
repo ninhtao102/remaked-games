@@ -17,7 +17,7 @@ Tên tiếng Việt: **Em bé Xoài: Phiêu lưu thế giới mới**. Anh đặ
 | # | Tên Việt (tạm) | Tên gốc | Cách chơi | Kiểu | Nút bản gốc | Kế hoạch | Luật | Hình | Hướng dẫn | Màn chơi | Test | Đẩy code |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | **Chui ra từ trứng đá** | Hatched From Stone Eggs | Mỗi bạn trong một quả trứng đá, lăn húc nhau khỏi vách núi. 5 mạng | 4 người đấu nhau | cần | [duyệt 25/12](em-be-xoai-01-trung-da.md) | [đã viết](em-be-xoai-01-trung-da.md#luật-chơi) | duyệt 25/12 | xong 25/12 | xong 25/12 | anh duyệt 25/12 | 25/12 |
-| 2 | **Bắn ná lên ngôi vua** | Catapult To Kinghood | Đồng hồ đếm lùi rồi biến mất, nhấc cây thụt bồn cầu đúng lúc gần 0,000 nhất thì được ná bắn đi | 4 người đấu nhau | 1 nút |  |  |  |  |  |  |  |
+| 2 | **Bắn ná lên ngôi vua** | Catapult To Kinghood | Đồng hồ đếm từ 5,000 về 0,000, nhấc cây thụt càng sát số 0 càng nhiều điểm, nhấc xong thì ná bắn đi. 5 lượt | 4 người đấu nhau | 1 nút | [duyệt 25/12](em-be-xoai-02-ban-na.md), vận động để sau | [đã viết](em-be-xoai-02-ban-na.md#luật-chơi) | duyệt 25/12 | xong 25/12 | xong 25/12 | anh duyệt 25/12 | 25/12 |
 | 3 | **Không sợ cay** | Ain't Scared Of Spicy Food | Một bạn ném ớt cho đồng đội và ném đá sang đối thủ, bạn kia chạy ăn ớt, né đá. Ăn nhiều thì bốc lửa | 2 đấu 2 | cần + 1 nút |  |  |  |  |  |  |  |
 | 4 | **Nhổ cột vàng** | Pulling The "Gold Pillar" | Dưới long cung, giữ nút rồi đẩy cần lên, ai nhổ cột ra nhanh nhất | 4 người đấu nhau | cần + giữ nút |  |  |  |  |  |  |  |
 | 5 | **Nhảy bên bờ biển** | Dance Battle By The Sea | Mũi tên chạy tới vòng thì gạt cần đúng hướng, đúng nhịp. Cuối bài xoay cần lấy thêm điểm | 2 đấu 2 | hai cần |  |  |  |  |  |  |  |
@@ -79,7 +79,7 @@ Tay cầm hiện có một cần và hai nút, đủ cho phần lớn trò. Còn
 - Làm **từng trò một**, bắt đầu từ trò 1: [kế hoạch và luật](em-be-xoai-01-trung-da.md).
 - **Tối đa 4 người chơi.**
 - Nhân vật của hệ thống dùng được. Vào Baby Mango thì được phối đồ theo thầy trò Đường Tăng.
-- Luồng mỗi trò: kế hoạch → **duyệt** → luật chơi → nhân vật, vật phẩm, bản đồ, khung cảnh → **duyệt** → màn hướng dẫn → màn chơi → test → **duyệt** → đẩy code.
+- Luồng mỗi trò: kế hoạch → **duyệt** → luật chơi → nhân vật, vật phẩm, bản đồ, khung cảnh → **duyệt** → màn hướng dẫn → màn chơi → test → **duyệt** → ghi trò mới vào [README](../../README.md) kèm ảnh chụp lúc chơi thật → đẩy code.
 
 ## Chế độ chơi (anh chốt 25/12: đủ hai chế độ, mở sẵn hết)
 Game gốc có **hai chế độ**: Adventure và Party.
