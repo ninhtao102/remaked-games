@@ -5,13 +5,13 @@ Web riêng ở `http://localhost:8090`, **chỉ mở được trên máy chạy 
 ## Duyệt hình
 - Bốn mục: **Sảnh** (1), **Nhân vật** (25), **Bản đồ** (8 sân Nón Bay), **Vật phẩm** (21). Lọc theo version, thế giới và trạng thái.
 - Hình là mô hình 3D thật sẽ dùng trong game. Bấm vào để xoay xem.
-- Mỗi hình đặt cạnh nhau ba version V1, V2, V3 (nhân vật thêm Quân cờ). Bấm **Duyệt** để chọn đúng một bản, riêng sảnh chọn được nhiều bản. Hoặc **Cần sửa** kèm ghi chú. Có công tắc bật tắt.
+- Mỗi hình đặt cạnh nhau ba version V1, V2, V3 (nhân vật thêm Quân cờ). Bấm **Duyệt** để chọn đúng một bản, riêng sảnh và Xích Lô chọn được nhiều bản. Hoặc **Cần sửa** kèm ghi chú. Có công tắc bật tắt.
 - Nhân vật có thêm cột **Quân cờ**. Sảnh có ô chọn giờ, mùa, thời tiết, lễ hội ngay trong khung xoay.
 - Trong khung xoay có nút đổi V1, V2, V3 để so ngay tại chỗ; nhân vật có nút cho chạy.
 - Lưu ngay vào `data/admin.json`. Em đọc file này để biết anh muốn sửa gì.
 
 ## Mục Xích Lô
-Ba kiểu xe, ba đường đua, giỏ quà và bảy món đồ của [Xích Lô Thần Tốc](games/xich-lo.md), gom vào một chỗ. Mỗi thứ **một bản** làm luôn ở mức chi tiết nhất, chụp nhiều góc.
+Ba kiểu xe, chín đường đua (sáu đường khắp Việt Nam, ba đường của ba thế giới), giỏ quà và bảy món đồ của [Xích Lô Thần Tốc](games/xich-lo.md), gom vào một chỗ. Mỗi thứ có **ba version** đặt cạnh nhau, duyệt được **nhiều bản cùng lúc** như sảnh. Đường đua chụp cả toàn cảnh lẫn góc nhìn trên đường; khung xem lớn đổi version được.
 - Bấm vào hình xe rồi **Cho chạy** để xem xe lăn bánh, bẻ lái, tăng tốc.
 - Bấm vào hình đường đua rồi **Chạy thử một vòng** để ngồi sau xe chạy hết đường. Đây là xe tự chạy cho anh xem cảnh, chưa phải game.
 

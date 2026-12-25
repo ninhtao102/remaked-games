@@ -1,6 +1,6 @@
 // Ba kiểu xích lô của Xích Lô Thần Tốc (docs/games/xich-lo.md). Chạy như nhau, chỉ khác hình.
 // Xe nhìn về +z. Người đạp ngồi sau, thùng trước chở món đồ vừa nhặt; bẻ lái thì cả thùng và hai bánh trước quay theo.
-import { THREE, Kit, PI, TAU, noise, ball, dome, box, slab, tube, cone, ring, lathe, curve, horn, star, gear, petal, glass, halo, heart } from './ve.js';
+import { THREE, Kit, PI, TAU, noise, ball, dome, box, slab, tube, cone, ring, lathe, curve, horn, star, gear, petal, glass, halo, heart, atDetail } from './ve.js';
 import { damp } from '../stage.js';
 
 export const XE = [
@@ -62,7 +62,8 @@ const FRONT = {
 };
 
 /** Tạo xe. root.seat: chỗ đặt nhân vật, root.gio: chỗ đặt món đồ, root.pose(dt, { speed 0..1, steer -1..1, drift -1..1, boost 0..1 }). */
-export function makeXe(id, { color = '#e23d28' } = {}) {
+export const makeXe = (id, { color = '#e23d28', v = 3 } = {}) => atDetail(v, () => dung(id, color), [0, 0.075, 0.03, 0]);
+function dung(id, color) {
   const root = new THREE.Group(), body = new THREE.Group(), front = new THREE.Group(), gloss = id === 'tre' ? 0.35 : 0.8, kit = (f, ink = 0.02) => { const k = new Kit(3, { gloss, ink }); f(k); return k.done(); }; root.add(body); front.position.z = 0.3; body.add(kit((k) => BACK[id](k, color)), front); front.add(kit((k) => FRONT[id](k, color)));
   const wheels = [[-0.8, R, 0.62, front], [0.8, R, 0.62, front], [0, R, -1.12, body]].map(([x, y, z, p], i) => { const o = new THREE.Group(); o.add(kit((k) => WHEEL[id](k, color, i))); o.position.set(x, y, z); p.add(o); return o; });
   const seat = new THREE.Group(), gio = new THREE.Group(); seat.position.set(0, id === 'keo' ? 0.87 : 0.79, -0.48); gio.position.set(0, id === 'cot' ? 0.68 : 0.62, 0.62); body.add(seat); front.add(gio); const ups = [];

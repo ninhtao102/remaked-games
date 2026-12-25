@@ -2,6 +2,8 @@
 
 Cập nhật 25/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm, 25 nhân vật quân cờ, ba bản sảnh), âm thanh, hiệu ứng nhỏ, nhạc nền và nút Cài đặt. Phần còn lại trong `docs/` vẫn là đề xuất.**
 
+**Đang chờ anh duyệt:** sáu đường đua mới (Phố Cổ Hà Nội, Tam Đảo, Sa Pa, Quy Nhơn, Nha Trang, Đà Lạt), mỗi đường ba version; Version 1 và 2 của ba xe, ba đường cũ, tám món đồ. Xem ở admin, mục Xích Lô.
+
 ## Anh đã chốt (24/12/2026)
 - Giữ bản nháp, duyệt lại rồi mới làm tiếp.
 - Bối cảnh: cả ba thế giới (làng quê, đồ chơi, vũ trụ kẹo màu).
@@ -21,6 +23,7 @@ Cập nhật 25/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm,
 - **25/12: duyệt nút Cài đặt** (nhạc, âm lượng, đổi bài). Xem [12-nhac-nen.md](12-nhac-nen.md).
 
 - **25/12: duyệt luật Nón Bay, luật Xích Lô, cốt truyện Baby Mango.** Làm Xích Lô trước; ba đường đua chia cho ba thế giới. Xem [games/xich-lo.md](games/xich-lo.md).
+- **25/12: duyệt hết hình Xích Lô đợt đầu** (ba xe, ba đường, tám món đồ). Yêu cầu thêm **ba version cho máy yếu** và **sáu đường đua Việt Nam**. Xem [games/xich-lo.md](games/xich-lo.md).
 
 ## Tình trạng thật
 | Phần | Trạng thái |
@@ -31,7 +34,7 @@ Cập nhật 25/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm,
 | Nhạc nền | xong, 7 bài đang dùng trong 12 bài đã tải, chọn lại được trong admin |
 | Nút Cài đặt | xong ở sảnh và Nón Bay, điều khiển được bằng điện thoại. Chưa thử điện thoại thật |
 | Nón Bay | 8 sân, vật phẩm V3, nhân vật quân cờ, bảng xếp hạng mới. Máy đấu với máy trọn trận ở cả ba chế độ. **Chưa thử với điện thoại thật** |
-| Xích Lô Thần Tốc | luật đã duyệt. Hình ba xe, ba đường đua, tám món đồ đã duyệt; chưa code luật đua |
+| Xích Lô Thần Tốc | luật đã duyệt. Hình ba xe, ba đường, tám món đồ đã duyệt ở Version 3. Version 1, 2 và sáu đường mới đã dựng, chờ duyệt; chưa code luật đua |
 | Baby Mango: New World Adventure | cốt truyện đã duyệt, chưa làm |
 
 ## Những điều em tự quyết, cần anh chốt
@@ -42,6 +45,8 @@ Cập nhật 25/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm,
 | 4 | Thời tiết mô phỏng theo mùa, muốn thật thì khai tọa độ | 03 |
 | 6 | Baby Mango: 10 trò đợt 1 xếp lại theo ba nơi, đổi hổ thành gấu bông, mây thành kẹo; 14 trò đợt sau | games/em-be-xoai |
 | 8 | Xích Lô: mỗi thế giới một kiểu xe, chạy như nhau; món đồ dùng chung một hình cho cả ba đường; Vịnh Đảo Đá và Đèo Mây để đợt sau | games/xich-lo |
+| 20 | Hình Xích Lô duyệt đợt đầu ghi là V3; V1 và V2 là chính cảnh đó bớt chi tiết | games/xich-lo |
+| 21 | Sáu đường Việt Nam: danh thắng vẽ kiểu đồ chơi, không theo tỉ lệ và vị trí thật; mức khó, giờ trong ngày, mùa do em chọn | games/xich-lo |
 | 9 | Máy tự chơi thêm khi thiếu người | 00 |
 | 10 | Bản đồ, vật phẩm đã duyệt ghi là V3 | 06 |
 | 11 | Sân thuộc thế giới nào thì vũ khí ném và bùa theo thế giới đó | games/non-bay |

@@ -1,10 +1,10 @@
 // 8 bản đồ version 2 và 3. Mặt sân, tường chắn, chỗ đứng giữ y hệt version 1 (games/non-bay/arenas.js), chỉ đổi phần nhìn.
-import { THREE, Kit, PI, TAU, noise, ball, dome, box, slab, tube, cone, ring, gem, lathe, curve, horn, plate, star, heart, gear, moon, petal, roof, rock, toon, glass, halo, drawn, skyDome } from './ve.js';
+import { THREE, Kit, PI, TAU, noise, ball, dome, box, slab, tube, cone, ring, gem, lathe, curve, horn, plate, star, heart, gear, moon, petal, roof, rock, toon, glass, halo, drawn, skyDome, detail } from './ve.js';
 
 const GOLD = '#f6bf3a', RED = '#d8392b', WOOD = '#9a6238', R = (i, a = 0, b = 1) => a + noise(i) * (b - a);
 
 /* ---------- Mặt nền vẽ tay ---------- */
-const tile = (w, h, f, rx = 1, ry = 1) => { const t = drawn(w, h, f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t; };
+const tile = (w, h, f, rx = 1, ry = 1) => { const t = drawn(w, h, f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = detail() > 1 ? 8 : 2; return t; };
 /** Rải nét vẽ sao cho ghép mép liền nhau. */
 const scatter = (c, w, h, n, m, f) => { for (let i = 0; i < n; i++) { const x = noise(i * 3.1 + 1) * w, y = noise(i * 5.7 + 2) * h; for (const a of [-w, 0, w]) for (const b of [-h, 0, h]) if (x + a > -m && x + a < w + m && y + b > -m && y + b < h + m) { c.save(); c.translate(x + a, y + b); f(i); c.restore(); } } };
 const blob = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, r, r * 0.7, 0, 0, 7); c.fill(); };
@@ -25,6 +25,7 @@ const part = (root, v, f, o) => { const k = new Kit(v, { ink: 0.026, ...o }); f(
 /** Bầy vật nhỏ chuyển động. `f(i,t)` trả [x,y,z, rx,ry,rz, s]. */
 const D = new THREE.Object3D(), CO = new THREE.Color();
 function swarm(root, geo, cols, n, f, o = {}) {
+  if (n > 16 && detail() < 3) n = Math.round(n * (detail() > 1 ? 0.65 : 0.3));
   const m = new THREE.InstancedMesh(geo, o.glow ? new THREE.MeshBasicMaterial({ transparent: true, opacity: o.a ?? 1 }) : toon({ v: 3 }), n); m.frustumCulled = false; m.castShadow = !!o.shadow; for (let i = 0; i < n; i++) m.setColorAt(i, CO.set(cols[i % cols.length])); root.add(m);
   const up = (t) => { for (let i = 0; i < n; i++) { const [x, y, z, a = 0, b = 0, c = 0, s = 1] = f(i, t); D.position.set(x, y, z); D.rotation.set(a, b, c); D.scale.setScalar(s); D.updateMatrix(); m.setMatrixAt(i, D.matrix); } m.instanceMatrix.needsUpdate = true; }; up(0); return up;
 }

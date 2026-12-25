@@ -57,13 +57,13 @@ test('phòng: không trùng con vật, nối lại giữ chỗ, chuyển đúng 
   r.disconnect(a); assert.equal(r.list()[0].online, false); const a2 = r.connect(() => {}); r.message(a2, { t: 'hello', id: '1', animal: 'de' }); assert.equal(r.list().length, 2); assert.equal(r.list()[0].online, true);
 });
 
-test('duyệt đồ Xích Lô: mỗi thứ một bản, vào đúng ngăn', () => {
-  const s = new Store(file()), r = { status: 'duyet', on: true, v: 1 }; assert.equal(s.setReview('xe:tre', r), true); assert.equal(s.setReview('duong:pho', r), true); assert.equal(s.setReview('do:ot', { ...r, on: false }), true);
-  assert.equal(s.setReview('duong:pho', { ...r, v: 2 }), false); assert.deepEqual([s.art().xe, s.art().duong, s.art().do, s.art().off], [{ tre: 1 }, { pho: 1 }, {}, ['do:ot']]);
+test('duyệt đồ Xích Lô: được nhiều version cùng lúc, vào đúng ngăn', () => {
+  const s = new Store(file()), r = { status: 'duyet', on: true, v: 3 }; assert.equal(s.setReview('xe:tre', r), true); assert.equal(s.setReview('duong:pho', { ...r, vs: [3, 1] }), true); assert.equal(s.setReview('do:ot', { ...r, on: false }), true);
+  assert.equal(s.setReview('duong:pho', { ...r, v: 4 }), false); assert.deepEqual([s.art().xe, s.art().duong, s.art().do, s.art().off], [{ tre: [3] }, { pho: [1, 3] }, {}, ['do:ot']]);
 });
 
-test('ba đường đua: khép kín, cua không quá gắt, không chìm dưới sàn, nhánh cầu vượt đủ cao', () => {
-  assert.deepEqual(DUONG.map((d) => d.world), ['lang', 'dochoi', 'vutru']);
+test('chín đường đua: khép kín, cua không quá gắt, không chìm dưới sàn, nhánh cầu vượt đủ cao', () => {
+  assert.equal(DUONG.length, 9); assert.equal(new Set(DUONG.map((d) => d.id)).size, 9); assert.deepEqual([...new Set(DUONG.map((d) => d.world))], ['lang', 'dochoi', 'vutru']);
   for (const def of DUONG) {
     const t = new Track(def), a = t.at(0), b = t.at(t.len - 0.001); assert.ok(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < 0.1, def.id); assert.ok(t.len > 400 && t.len < 650, def.id);
     for (const s of t.s) { assert.ok(Math.abs(s.k) * def.w / 2 < 0.75, `${def.id} cua gắt ở ${s.d | 0}`); if (def.floor !== undefined) assert.ok(s.y - Math.abs(Math.tan(s.bank)) * def.w / 2 > def.floor - 0.03, `${def.id} chìm ở ${s.d | 0}`); }

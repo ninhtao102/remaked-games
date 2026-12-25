@@ -1,5 +1,5 @@
 // Bảy món đồ và giỏ quà của Xích Lô Thần Tốc (docs/games/xich-lo.md). Một món một hình, dùng chung cho cả ba đường đua.
-import { THREE, Kit, PI, TAU, noise, ball, box, tube, cone, ring, lathe, curve, horn, plate, star, petal, glass, halo, Face } from './ve.js';
+import { THREE, Kit, PI, TAU, noise, ball, box, tube, cone, ring, lathe, curve, horn, plate, star, petal, glass, halo, Face, atDetail, detail } from './ve.js';
 
 export const DO_DUA = [
   { id: 'gio', name: 'Giỏ Quà', type: 'Đặt trên đường', note: 'Chạy qua là nhặt được một món bất ngờ' },
@@ -69,6 +69,7 @@ const B = {
   },
 };
 /** `lite`: ít mặt hơn, cho giỏ quà rải nhiều trên đường. Một món đồ. root.children[0] là phần chính, root.tick(t) cho nó động đậy. `still`: bỏ quầng sáng, dùng khi để trong thùng xe. */
-export function makeDoDua(id, { still = false, lite = false } = {}) {
+export const makeDoDua = (id, { still = false, lite = false, v = detail() } = {}) => atDetail(v, () => dung(id, still, lite || v < 2), [0, 0.06, 0.03, 0]);
+function dung(id, still, lite) {
   const root = new THREE.Group(), g = new THREE.Group(), x = new THREE.Group(), kit = (f, ink = 0.02) => { const k = new Kit(3, { gloss: 0.6, ink }); f(k); return k.done(); }; root.add(g); const up = B[id](g, x, kit, lite); if (!still) root.add(x); root.tick = (t) => up(t); root.tick(0.4); return root;
 }

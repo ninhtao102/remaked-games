@@ -6,20 +6,29 @@ export { THREE };
 export const PI = Math.PI, TAU = PI * 2;
 export const noise = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
+/* ---------- Mức chi tiết ---------- */
+/** 3: đủ. 2: vừa. 1: nhẹ, cho máy yếu. Chỉ đổi trong lúc chạy `atDetail`, dựng xong là trả về 3. `cut` là cỡ nhỏ nhất còn giữ của các chi tiết phụ (ink: 0). */
+let LV = 3, CUT = 0;
+export const detail = () => LV;
+export function atDetail(v, f, cut = [0, 0.34, 0.12, 0]) { const a = LV, b = CUT; LV = v; CUT = cut[v]; try { return f(); } finally { LV = a; CUT = b; } }
+/** Số cạnh theo mức chi tiết, không bao giờ nhiều hơn số gốc. */
+const sg = (n, min = 6) => (LV > 2 ? n : Math.max(Math.min(n, min), Math.round(n * (LV > 1 ? 0.7 : 0.45))));
+
 /* ---------- Khối ---------- */
-export const ball = (r = 1, n = 20) => new THREE.SphereGeometry(r, n, Math.max(8, Math.round(n * 0.7)));
-export const dome = (r, end = PI / 2, n = 22) => new THREE.SphereGeometry(r, n, 12, 0, TAU, 0, end);
-export const box = (w, h, d, r = 0.05) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
+export const ball = (r = 1, n = 20) => (LV > 2 ? new THREE.SphereGeometry(r, n, Math.max(8, Math.round(n * 0.7))) : new THREE.SphereGeometry(r, sg(n), Math.max(4, Math.round(sg(n) * 0.62))));
+export const dome = (r, end = PI / 2, n = 22) => new THREE.SphereGeometry(r, sg(n), sg(12, 4), 0, TAU, 0, end);
+export const box = (w, h, d, r = 0.05) => (LV < 2 || (LV < 3 && r < 0.12) ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, LV > 2 ? 2 : 1, Math.min(r, w / 2.01, h / 2.01, d / 2.01)));
 export const slab = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-export const tube = (top, bot, h, n = 20) => new THREE.CylinderGeometry(top, bot, h, n);
-export const cone = (r, h, n = 18) => new THREE.ConeGeometry(r, h, n);
-export const ring = (r, t, n = 28, arc = TAU) => new THREE.TorusGeometry(r, t, 8, n, arc);
-export const gem = (r, d = 0) => new THREE.IcosahedronGeometry(r, d);
+export const tube = (top, bot, h, n = 20) => new THREE.CylinderGeometry(top, bot, h, sg(n));
+export const cone = (r, h, n = 18) => new THREE.ConeGeometry(r, h, sg(n));
+export const ring = (r, t, n = 28, arc = TAU) => new THREE.TorusGeometry(r, t, sg(8, 4), sg(n, 8), arc);
+export const gem = (r, d = 0) => new THREE.IcosahedronGeometry(r, LV > 1 ? d : Math.min(d, 1));
 /** Khối tròn xoay từ đường viền [bán kính, cao]. Viết từ trên xuống cũng được, tự đảo cho mặt quay ra ngoài. */
-export const lathe = (pts, n = 28) => new THREE.LatheGeometry((pts[0][1] > pts.at(-1)[1] ? [...pts].reverse() : pts).map(([r, y]) => new THREE.Vector2(Math.max(r, 1e-4), y)), n);
-export const curve = (pts, r = 0.05, n = 24, m = 8) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), n, r, m);
+export const lathe = (pts, n = 28) => new THREE.LatheGeometry((pts[0][1] > pts.at(-1)[1] ? [...pts].reverse() : pts).map(([r, y]) => new THREE.Vector2(Math.max(r, 1e-4), y)), sg(n));
+export const curve = (pts, r = 0.05, n = 24, m = 8) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), sg(n, 4), r, sg(m, 3));
 /** Ống thuôn: sừng, đuôi, vòi. `r` là hàm bán kính theo 0..1. */
 export function horn(pts, r, n = 26, m = 10) {
+  n = sg(n, 3); m = sg(m, 4);
   const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), g = new THREE.TubeGeometry(c, n, 1, m), a = g.attributes.position, q = new THREE.Vector3();
   for (let i = 0; i <= n; i++) { c.getPointAt(i / n, q); const k = Math.max(0.002, r(i / n)); for (let j = 0; j <= m; j++) { const o = i * (m + 1) + j; a.setXYZ(o, q.x + (a.getX(o) - q.x) * k, q.y + (a.getY(o) - q.y) * k, q.z + (a.getZ(o) - q.z) * k); } }
   const caps = new THREE.BufferGeometry(), p = [], id = [];
@@ -29,8 +38,9 @@ export function horn(pts, r, n = 26, m = 10) {
 }
 /** Tấm phẳng vẽ trong mặt xy, dày về hai phía z. */
 export function plate(draw, d = 0.04, bevel = 0.012, seg = 10) {
+  if (LV < 2) bevel = 0; seg = sg(seg, 3);
   const s = new THREE.Shape(); draw(s);
-  return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: seg }).translate(0, 0, -d / 2);
+  return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: LV > 2 ? 2 : 1, curveSegments: seg }).translate(0, 0, -d / 2);
 }
 export const star = (R, r = R * 0.48, n = 5, d = 0.05) => plate((s) => { for (let i = 0; i <= n * 2; i++) { const a = PI / 2 + i * PI / n, b = i % 2 ? r : R; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * b, Math.sin(a) * b); } }, d, d * 0.35);
 export const heart = (r, d = 0.05) => plate((s) => { s.moveTo(0, -r); s.bezierCurveTo(-r * 1.6, r * 0.1, -r * 0.8, r * 1.2, 0, r * 0.45); s.bezierCurveTo(r * 0.8, r * 1.2, r * 1.6, r * 0.1, 0, -r); }, d, d * 0.35);
@@ -38,6 +48,7 @@ export const gear = (R, n = 9, d = 0.06) => plate((s) => { for (let i = 0; i <= 
 export const moon = (R, d = 0.07) => plate((s) => { s.absarc(0, 0, R, PI * 0.32, PI * 1.68, false); s.absarc(R * 0.42, 0, R * 0.79, PI * 1.56, PI * 0.44, true); }, d, d * 0.3, 24);
 /** Cánh uốn: lá, cánh hoa, lông chim, vảy. Gốc ở 0, ngọn hướng +y, `bend` > 0 ngả về +z, `cup` khum hai mép. */
 export function petal(len, wide, bend = 0, cup = 0, d = 0.026, NU = 6, NV = 8) {
+  if (LV < 3) { NU = Math.max(LV > 1 ? Math.min(NU, 2) : 1, Math.round(NU * (LV > 1 ? 0.7 : 0.4))); NV = Math.max(LV > 1 ? Math.min(NV, 3) : 2, Math.round(NV * (LV > 1 ? 0.7 : 0.45))); }
   const p = [], id = [], row = NU + 1, one = row * (NV + 1);
   for (let l = 0; l < 2; l++) for (let j = 0; j <= NV; j++) { const v = j / NV, be = wide * 0.5 * Math.sin(PI * (0.06 + v * 0.94) ** 0.82) ** 0.72; for (let i = 0; i <= NU; i++) { const u = i / NU * 2 - 1, e = Math.max(0, 1 - Math.abs(u) ** 3); p.push(u * be, v * len, bend * v * v * len + cup * u * u * be + (l ? -1 : 1) * d * 0.5 * (0.25 + 0.75 * e)); } }
   const o = (l, i, j) => l * one + j * row + i, q4 = (a, b, c, e) => id.push(a, b, e, a, e, c);
@@ -47,7 +58,7 @@ export function petal(len, wide, bend = 0, cup = 0, d = 0.026, NU = 6, NV = 8) {
 }
 /** Mái cong: mặt mái lõm, bốn góc hếch. `ridge` là chiều dài nóc theo x. */
 export function roof(w, d, h, ridge = 0, lift = 0.16) {
-  const N = 6, T = 5, p = [], id = [], rim = [];
+  const N = LV > 1 ? 6 : 4, T = LV > 1 ? 5 : 3, p = [], id = [], rim = [];
   for (let i = 0; i < N; i++) rim.push([-1 + 2 * i / N, 1]); for (let i = 0; i < N; i++) rim.push([1, 1 - 2 * i / N]); for (let i = 0; i < N; i++) rim.push([1 - 2 * i / N, -1]); for (let i = 0; i < N; i++) rim.push([-1, -1 + 2 * i / N]);
   const M = rim.length;
   for (let j = 0; j <= T; j++) { const t = j / T; for (const [a, b] of rim) { const c = Math.abs(a * b) ** 3 * lift * (1 - t) ** 2; p.push(a * (w / 2 + (ridge / 2 - w / 2) * t) * (1 + c * 0.25), h * t ** 1.45 + c, b * (d / 2) * (1 - t * 0.97) * (1 + c * 0.25)); } }
@@ -79,6 +90,7 @@ const shared = new Map(), keep = (k, f) => { if (!shared.has(k)) shared.set(k, f
 const isShared = (m) => m.userData.shared;
 /** `v` là version, `gloss` 0..1 là độ bóng. */
 export function toon({ v = 2, gloss = 0, map = null, color = '#ffffff', vertex = false, opacity } = {}) {
+  v = Math.min(v, LV); if (LV < 3) gloss *= 0.6; if (v < 2 && LV < 2) return new THREE.MeshLambertMaterial({ color, map, vertexColors: vertex, transparent: opacity !== undefined, opacity: opacity ?? 1, depthWrite: opacity === undefined }); // máy yếu: sơn mềm một lớp, không ánh viền
   const m = new THREE.MeshToonMaterial({ color, map, vertexColors: vertex, gradientMap: ramp(v > 2 ? [104, 150, 196, 232, 255] : [118, 176, 226, 255]), transparent: opacity !== undefined, opacity: opacity ?? 1, depthWrite: opacity === undefined });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uRim = RIM.color; sh.uniforms.uRimP = RIM.power;
@@ -123,9 +135,10 @@ export function warpGeo(g, f) {
 
 /** Gom nhiều khối thành một vật: thân, viền mực, phần phát sáng. Mỗi vật chỉ tốn ba lần vẽ. */
 export class Kit {
-  constructor(v = 2, { gloss = v > 2 ? 0.55 : 0.2, ink = 0.018, fade = v > 2 } = {}) { this.v = v; this.o = { gloss, ink, fade }; this.b = []; this.i = []; this.g = []; }
+  constructor(v = 2, { gloss = v > 2 ? 0.55 : 0.2, ink = 0.018, fade = v > 2 } = {}) { v = Math.min(v, LV); if (v < 3 && LV < 3) fade = false; if (LV < 2) ink = 0; this.v = v; this.o = { gloss, ink, fade }; this.b = []; this.i = []; this.g = []; }
   /** o: rx ry rz (xoay YXZ), s sx sy sz, flat, ink: 0 bỏ viền, glow */
   add(geo, color, x = 0, y = 0, z = 0, o = {}) {
+    if (CUT && o.ink === 0 && !o.glow) { geo.computeBoundingSphere(); if (geo.boundingSphere.radius * Math.max(o.sx ?? o.s ?? 1, o.sy ?? o.s ?? 1, o.sz ?? o.s ?? 1) < CUT) { geo.dispose(); return this; } }
     const m = new THREE.Matrix4().compose(P.set(x, y, z), Q.setFromEuler(E.set(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0, 'YXZ')), SC.set(o.sx ?? o.s ?? 1, o.sy ?? o.s ?? 1, o.sz ?? o.s ?? 1)), c = new THREE.Color(color);
     let t = geo.index ? geo.toNonIndexed() : geo.clone(); for (const n of Object.keys(t.attributes)) if (n !== 'position' && n !== 'normal') t.deleteAttribute(n);
     if (o.flat || !t.attributes.normal) t.computeVertexNormals(); t.applyMatrix4(m);
@@ -148,11 +161,11 @@ export class Kit {
 export const glass = (color, opacity) => new THREE.MeshPhongMaterial({ color, transparent: true, opacity, shininess: 120, specular: '#ffffff', depthWrite: false });
 
 /* ---------- Ảnh vẽ, quầng sáng ---------- */
-export function drawn(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+export function drawn(w, h, f) { const c = document.createElement('canvas'), q = LV > 2 ? 1 : LV > 1 ? 0.75 : 0.5, x = c.getContext('2d'); c.width = Math.round(w * q); c.height = Math.round(h * q); if (q < 1) x.scale(q, q); f(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 let haloMap;
 export function halo(color, size, a = 0.6) {
   haloMap ??= drawn(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(0.6, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); }); haloMap.userData = { shared: true };
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloMap, color, transparent: true, opacity: a, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(size); return s;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloMap, color, transparent: true, opacity: a, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(size); s.visible = LV > 1; return s;
 }
 
 /* ---------- Mặt vẽ ---------- */

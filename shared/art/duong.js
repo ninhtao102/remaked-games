@@ -1,71 +1,10 @@
-// Hình ba đường đua của Xích Lô Thần Tốc (docs/games/xich-lo.md). Tim đường lấy từ games/xich-lo/duong.js.
-import { THREE, Kit, PI, TAU, noise, ball, dome, slab, tube, cone, ring, gem, lathe, curve, horn, plate, star, heart, gear, moon, petal, roof as roofGeo, rock, toon, glass, drawn, skyDome } from './ve.js';
+// Hình các đường đua của Xích Lô Thần Tốc (docs/games/xich-lo.md). Tim đường lấy từ games/xich-lo/duong.js.
+import { THREE, Kit, PI, TAU, noise, ball, dome, slab, tube, cone, ring, gem, lathe, curve, horn, plate, star, heart, gear, moon, petal, rock, toon, skyDome, atDetail } from './ve.js';
 import { tile, scatter, blob, water, grass, planks, sheet, flowerOn, starOn, disc, hoop, part, swarm, shine, lantern, bush, tree, bamboo, palm, tiled, wire, boatHull, basket } from './maps2.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { makeDoDua } from './do-dua.js';
+import { box, R, GOLD, RED, WOOD, spread, onRoad, beside, clear, along, tiles, lamp, text, sign, base, court } from './duong-bo.js';
+import { LOOK1, B1 } from './duong-vn1.js';
+import { LOOK2, B2 } from './duong-vn2.js';
 import { Track, DUONG } from '../../games/xich-lo/duong.js';
-
-/** Hộp bo góc nhẹ, ít mặt hơn `box` của ve.js vì một đường đua có hàng nghìn hộp. */
-const box = (w, h, d, r = 0.05) => new RoundedBoxGeometry(w, h, d, 1, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
-const R = (i, a = 0, b = 1) => a + noise(i) * (b - a), GOLD = '#f6bf3a', RED = '#d8392b', WOOD = '#9a6238';
-
-/* ---------- Dựng theo tim đường ---------- */
-/** Kéo một mặt cắt dọc theo đường. `prof(s, i)` trả các điểm [lệch, cao] từ trái sang phải; `col(i, j)` là màu từng ô, bỏ trống thì dùng ảnh. */
-function strip(tr, prof, { col, map, long = 1, gloss = 0.2, from = 0, count = tr.n, shadow = false } = {}) {
-  const p = [], uv = [], cl = [], c = new THREE.Color(), rows = []; const V = (s, [o, h]) => [s.x + s.rx * o, s.y - Math.tan(s.bank) * o + h, s.z + s.rz * o];
-  for (let i = 0; i <= count; i++) { const s = tr.s[(from + i) % tr.n], q = prof(s, from + i); rows.push([q.map((e) => V(s, e)), q]); }
-  for (let i = 0; i < count; i++) for (let j = 0; j < rows[i][0].length - 1; j++) { const [a, qa] = rows[i], [b, qb] = rows[i + 1]; p.push(...a[j], ...a[j + 1], ...b[j + 1], ...a[j], ...b[j + 1], ...b[j]); if (map) { const u = (q) => q[0] / tr.w + 0.5, v = (from + i) * tr.step / long, w = (from + i + 1) * tr.step / long; uv.push(u(qa[j]), v, u(qa[j + 1]), v, u(qb[j + 1]), w, u(qa[j]), v, u(qb[j + 1]), w, u(qb[j]), w); } else { c.set(col(from + i, j)); for (let k = 0; k < 6; k++) cl.push(c.r, c.g, c.b); } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); if (map) g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); else g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, toon({ v: 3, gloss, map, vertex: !map })); m.receiveShadow = true; m.castShadow = shadow; return m;
-}
-/** Tấm dán ôm mặt đường: vạch xuất phát, vệt tăng tốc, dốc nhảy. `hf(t)` là độ cao theo chiều dọc 0..1. */
-function decal(tr, d, len, off, wide, map, { hf = () => 0.05, n = 12, glow = 0, wall } = {}) {
-  const p = [], uv = [], id = [], X = wall ? [[-0.5, 0], [-0.5, 1], [0.5, 1], [0.5, 0]] : [[-0.5, 1], [0, 1], [0.5, 1]], m = X.length;
-  for (let i = 0; i <= n + (wall ? 1 : 0); i++) { const t = Math.min(1, i / n); for (const [x, u] of X) { const q = tr.point(d + (t - 0.5) * len, off + x * wide, i > n ? 0 : hf(t) * u); p.push(q.x, q.y, q.z); uv.push(x + 0.5, i > n ? 0.97 : t); } }
-  const N = p.length / 3 / m; for (let i = 0; i < N - 1; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j; id.push(a, a + 1, a + m + 1, a, a + m + 1, a + m); }
-  let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(id); if (wall) g = g.toNonIndexed(); g.computeVertexNormals();
-  const o = new THREE.Mesh(g, glow ? new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, opacity: glow }) : toon({ v: 3, map, gloss: 0.3 })); o.receiveShadow = true; o.castShadow = !!wall; if (glow) o.renderOrder = 2; return o;
-}
-/** Rải một món nhiều chỗ, chỉ tốn vài lần vẽ. Chia ô theo khoảng cách để phần khuất khỏi vẽ. places: [x, y, z, quay, cỡ, màu phủ] */
-const D = new THREE.Object3D(), CO = new THREE.Color();
-function spread(root, f, places, { ink = 0.035, gloss = 0.3, cell = 60, shadow = true } = {}) {
-  if (!places.length) return; const k = new Kit(3, { ink, gloss }); f(k); const g = k.done({ shadow }), zone = new Map(); for (const p of places) { const id = Math.floor(p[0] / cell) + ':' + Math.floor(p[2] / cell); zone.has(id) ? zone.get(id).push(p) : zone.set(id, [p]); }
-  g.children.forEach((c, ci) => { for (const l of zone.values()) { const m = new THREE.InstancedMesh(c.geometry, c.material, l.length); m.castShadow = c.castShadow; m.receiveShadow = c.receiveShadow; l.forEach(([x, y, z, ry = 0, s = 1, tint], i) => { D.position.set(x, y, z); D.rotation.set(0, ry, 0); D.scale.setScalar(s); D.updateMatrix(); m.setMatrixAt(i, D.matrix); if (!ci) m.setColorAt(i, CO.set(tint ?? '#ffffff')); }); m.computeBoundingSphere(); root.add(m); } });
-}
-/** Đặt nhóm lên đường: +z của nhóm là hướng chạy. */
-const onRoad = (g, tr, d, off = 0, h = 0, turn = 0) => { const p = tr.point(d, off, h); g.position.set(p.x, p.y, p.z); g.rotation.y = p.ry + turn; return g; };
-/** Chỗ ven đường, sát đất nếu có `floor`. side 1 là bên phải. Mặt trước (+z) của món quay vào đường. */
-const beside = (tr, d, side, off, { floor = null, h = 0, s = 1, turn = 0, tint } = {}) => { const p = tr.point(d, side * off); return [p.x, floor ?? p.y + h, p.z, Math.atan2(-side * p.rx, -side * p.rz) + turn, s, tint]; };
-const clear = (tr, x, z, m) => tr.near(x, z).dist > tr.w / 2 + m;
-const along = (a, b, step, f) => { for (let d = a, i = 0; d < b; d += step, i++) f(d, i); };
-/** Mái ngói nhẹ cho nhà lặp nhiều lần: vẫn có hàng ngói, bờ nóc, đầu đao. */
-const tiles = (k, x, y, z, w, d, h, rg, lift, c, c2, n = 9) => {
-  k.add(roofGeo(w, d, h, rg, lift), c, x, y, z); for (const s of [-1, 1]) for (let i = 0; i <= n; i++) { const a = -0.96 + i / n * 1.92, p = []; for (let j = 0; j <= 3; j++) { const t = j / 3, l = Math.abs(a) ** 3 * lift * (1 - t) ** 2; p.push([x + a * (w / 2 + (rg / 2 - w / 2) * t) * (1 + l * 0.25), y + h * t ** 1.45 + l + 0.05, z + s * d / 2 * (1 - t * 0.97) * (1 + l * 0.25)]); } k.add(curve(p, 0.075, 4, 4), c2, 0, 0, 0, { ink: 0 }); }
-  k.add(box(rg + 0.5, 0.24, 0.26, 0.05), c2, x, y + h + 0.05, z); for (const s of [-1, 1]) { k.add(horn([[x + s * (rg / 2 + 0.15), y + h + 0.1, z], [x + s * (rg / 2 + 0.5), y + h + 0.2, z], [x + s * (rg / 2 + 0.4), y + h + 0.58, z]], (t) => 0.12 * (1 - t * 0.7), 6, 5), GOLD); for (const b of [-1, 1]) k.add(horn([[x + s * w * 0.48, y + lift, z + b * d * 0.48], [x + s * w * 0.54, y + lift * 1.3 + 0.12, z + b * d * 0.54], [x + s * w * 0.53, y + lift * 1.6 + 0.4, z + b * d * 0.53]], (t) => 0.1 * (1 - t * 0.8), 4, 5), GOLD, 0, 0, 0, { ink: 0 }); }
-};
-/** Đèn lồng nhẹ. */
-const lamp = (k, x, y, z, s = 1, c = '#ff5a3c') => { k.add(ball(1, 12), c, x, y, z, { sx: 0.24 * s, sy: 0.21 * s, sz: 0.24 * s, glow: 1 }); for (let i = 0; i < 3; i++) k.add(new THREE.TorusGeometry(0.236 * s, 0.013 * s, 3, 14), '#ffd27a', x, y, z, { ry: i * PI / 3, sy: 0.88, glow: 1 }); for (const d of [-1, 1]) k.add(tube(0.11 * s, 0.11 * s, 0.07 * s, 9), GOLD, x, y + 0.21 * s * d, z); k.add(cone(0.05 * s, 0.26 * s, 6), RED, x, y - 0.37 * s, z, { ink: 0 }); };
-const text = (t, w, h, bg, fg, edge) => drawn(w, h, (c) => { c.fillStyle = bg; c.fillRect(0, 0, w, h); c.strokeStyle = edge; c.lineWidth = h * 0.09; c.strokeRect(h * 0.09, h * 0.09, w - h * 0.18, h - h * 0.18); c.fillStyle = fg; c.font = `800 ${h * 0.56}px "Baloo 2", Baloo, system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, w / 2, h * 0.55, w * 0.88); });
-const sign = (g, map, w, h, y, z) => { for (const d of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map })); m.position.set(0, y, z * d); if (d < 0) m.rotation.y = PI; g.add(m); } };
-
-/** Phần chung cho cả ba đường: mặt đường, lề, vạch xuất phát, vệt tăng tốc, dốc nhảy, giỏ quà, biển chỉ hướng. */
-function base(root, tr, ups, o) {
-  const w = tr.w / 2, long = tr.len / Math.round(tr.len / o.long); root.add(strip(tr, () => [[-w, 0], [-w / 2, 0], [0, 0], [w / 2, 0], [w, 0]], { map: o.road, long, gloss: o.gloss ?? 0.1 }));
-  const kerb = o.kerb ?? [[0, 0.02], [0.12, 0.3], [0.55, 0.36], [0.85, 0.22], [0.95, -0.4]], pair = Math.round(tr.n / 4) * 2; for (const s of [-1, 1]) root.add(strip(tr, () => (s > 0 ? kerb.map(([a, b]) => [w + a, b]) : [...kerb].reverse().map(([a, b]) => [-w - a, b])), { col: (i) => o.kerbs[Math.floor(i * pair / tr.n) % o.kerbs.length], gloss: o.kgloss ?? 0.3, shadow: true }));
-  root.add(strip(tr, (s) => { const q = -(o.deep?.(s) ?? 1); return [[w + 0.95, -0.38], [w + 0.7, q], [0, q - 0.12], [-w - 0.7, q], [-w - 0.95, -0.38]]; }, { col: (i, j) => (j === 0 || j === 3 ? o.side[0] : o.side[1]), shadow: true }));
-  root.add(decal(tr, 0, 2.6, 0, tr.w, drawn(1024, 208, (c, W, H) => { for (let i = 0; i < 20; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? '#2b2118' : '#fffaf0'; c.fillRect(i * W / 20, j * H / 4, W / 20 + 1, H / 4 + 1); } })));
-  // ô xuất phát của 8 xe, so le hai hàng dọc
-  const slot = drawn(128, 192, (c) => { c.strokeStyle = 'rgba(255,250,240,.9)'; c.lineWidth = 12; c.beginPath(); c.moveTo(12, 192); c.lineTo(12, 12); c.lineTo(116, 12); c.lineTo(116, 192); c.stroke(); }); for (let i = 0; i < 8; i++) { const g = decal(tr, -4.6 - i * 2.5, 3.6, (i % 2 ? 1 : -1) * tr.w * 0.21, 2.7, slot, { glow: 1, n: 4 }); root.add(g); }
-  const arrow = drawn(256, 512, (c, W, H) => { const g = c.createLinearGradient(0, H, 0, 0); g.addColorStop(0, o.boost[0]); g.addColorStop(1, o.boost[1]); c.fillStyle = g; c.beginPath(); c.roundRect(4, 4, W - 8, H - 8, 40); c.fill(); c.strokeStyle = '#ffffff'; c.lineWidth = 9; c.stroke(); c.fillStyle = '#fffbe0'; for (let i = 0; i < 4; i++) { const y = 30 + i * 118; c.beginPath(); c.moveTo(W / 2, y); c.lineTo(W - 40, y + 72); c.lineTo(W - 40, y + 112); c.lineTo(W / 2, y + 42); c.lineTo(40, y + 112); c.lineTo(40, y + 72); c.fill(); } }); const pads = tr.boosts.map((b, i) => { const m = decal(tr, b.d, 7.5, b.off, 3.8, arrow, { glow: 1, hf: () => 0.07 }); root.add(m); const p = tr.point(b.d, b.off, 0.6); shine(root, p.x, p.y, p.z, o.boost[1], 9, 0.35); return m; }); ups.push((t) => pads.forEach((m, i) => { m.material.opacity = 0.78 + Math.sin(t * 7 + i) * 0.22; }));
-  const wedge = drawn(256, 256, (c) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#fffaf0' : o.ramp; c.fillRect(0, i * 32, 256, 32); } c.fillStyle = 'rgba(43,33,24,.85)'; for (const y of [40, 130]) { c.beginPath(); c.moveTo(128, y); c.lineTo(200, y + 56); c.lineTo(200, y + 92); c.lineTo(128, y + 36); c.lineTo(56, y + 92); c.lineTo(56, y + 56); c.fill(); } }); for (const r of tr.ramps) root.add(decal(tr, r.d, 6.5, 0, tr.w * 0.62, wedge, { wall: true, hf: (t) => 0.04 + 1.5 * t ** 1.5 }));
-  // giỏ quà: mỗi hàng bốn giỏ
-  const src = makeDoDua('gio', { still: true, lite: true }), kids = []; src.updateMatrixWorld(true); src.traverse((m) => { if (m.isMesh) kids.push(m); }); const gifts = tr.gifts.flatMap(({ d }, r) => [-0.34, -0.115, 0.115, 0.34].map((k, i) => { const p = tr.point(d, k * tr.w, 0.55); return { d, off: k * tr.w, x: p.x, y: p.y, z: p.z, on: true, i: r * 4 + i, s: 1 }; })), im = kids.map((m) => { const q = new THREE.InstancedMesh(m.geometry, m.material, gifts.length); q.castShadow = m.castShadow; q.frustumCulled = false; root.add(q); return q; }); gifts.forEach((g) => shine(root, g.x, g.y + 0.8, g.z, '#ffd84a', 3.6, 0.3));
-  ups.push((t) => { gifts.forEach((g, i) => { D.position.set(g.x, g.y + Math.sin(t * 2.4 + i) * 0.14, g.z); D.rotation.set(0, t * 1.3 + i, 0); D.scale.setScalar(g.on ? 1.12 : 0.0001); D.updateMatrix(); im.forEach((m) => m.setMatrixAt(i, D.matrix)); }); im.forEach((m) => { m.instanceMatrix.needsUpdate = true; }); });
-  // biển mũi tên ở cua gắt, đặt phía ngoài cua, mặt quay về người đang chạy tới
-  const L = [], Rr = []; let last = -99; tr.s.forEach((s) => { if (Math.abs(s.k) > 0.05 && s.d - last > 5.5 && s.d > 12 && s.d < tr.len - 12) { last = s.d; const side = s.k > 0 ? -1 : 1, p = tr.point(s.d, side * (w + 2.1)); if (o.floor === undefined || tr.near(p.x, p.z, -1, p.y).dist > w + 1.2) (s.k > 0 ? Rr : L).push([p.x, o.floor === undefined ? p.y - 0.3 : Math.max(o.floor, p.y - 0.4), p.z, p.ry + PI + side * 0.5, 1]); } });
-  for (const [l, q] of [[Rr, 1], [L, -1]]) spread(root, (k) => { k.add(tube(0.1, 0.12, 1.4, 10), o.post, 0, 0.5, 0).add(box(2.3, 1.5, 0.2, 0.12), o.board[0], 0, 1.75, 0).add(box(2, 1.2, 0.1, 0.06), o.board[1], 0, 1.75, 0.1, { ink: 0 }); for (const x of [-0.42, 0.42]) k.add(plate((s) => { s.moveTo(-0.28, 0.42); s.lineTo(0.02, 0.42); s.lineTo(0.36, 0); s.lineTo(0.02, -0.42); s.lineTo(-0.28, -0.42); s.lineTo(0.06, 0); s.closePath(); }, 0.06, 0.01), o.board[2], x, 1.75, 0.18, { ry: q > 0 ? 0 : PI, ink: 0 }); }, l, { ink: 0.03 });
-  return gifts;
-}
 
 /* ---------- Ánh sáng, trời, góc nhìn tổng thể ---------- */
 export const LOOK = {
@@ -210,11 +149,12 @@ const B = {
     return gifts;
   },
 };
-/** Vẽ tấm thảm tròn trong khung -1..1. */
-const court = (f) => drawn(1024, 1024, (c, W, H) => { c.translate(W / 2, H / 2); c.scale(W / 2, H / 2); f(c); });
+
+Object.assign(LOOK, LOOK1, LOOK2); Object.assign(B, B1, B2);
 
 /** Dựng một đường đua. Trả về { root, track, gifts, sky, update(dt, t) }. gifts[i].on = false thì giỏ biến mất. */
-export function buildDuong(id, parent) {
+export const buildDuong = (id, parent, v = 3) => atDetail(v, () => dung(id, parent));
+function dung(id, parent) {
   const def = DUONG.find((d) => d.id === id), track = new Track(def), root = new THREE.Group(), ups = [], gifts = B[id](root, track, ups), sky = skyDome(LOOK[id].sky, 460); root.add(sky); parent?.add(root);
   const w = { id, def, track, root, gifts, sky, update(dt, t) { ups.forEach((f) => f(t)); if (sky.material.uniforms) sky.material.uniforms.t.value = t; } }; w.update(0, 1.2); return w;
 }
