@@ -1,6 +1,6 @@
 # Nón Bay
 
-> **Hình sân và vật phẩm: đã duyệt.** Luật chơi: chưa duyệt. Xem [05-cho-duyet.md](../05-cho-duyet.md).
+> **Đã duyệt cả hình lẫn luật (25/12/2026).** Còn chờ chơi thử bằng điện thoại thật.
 
 Đấu trường nhìn từ trên xuống. Mỗi người một chiếc nón lá, ném đi nón tự bay về. Trúng nón là "bụp" thành đám lá, chờ hiệp sau.
 

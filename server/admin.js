@@ -13,15 +13,15 @@ export class Store {
   options() { return { ...defaults(), ...Object.fromEntries(Object.entries(this.data.options).filter(([k, v]) => valid(k, v))) }; }
   /** Hình và nhạc đã duyệt, theo loại: { map: { dinh: 3 }, hub: { dao: [1, 2, 3] }, music: { sanh: [1, 4] }, … }. `off` là những thứ đã tắt ở admin. */
   art() {
-    const o = { hero: {}, map: {}, item: {}, hub: {}, music: {}, off: [] };
+    const o = { hero: {}, map: {}, item: {}, hub: {}, music: {}, xe: {}, duong: {}, do: {}, off: [] };
     for (const [id, r] of Object.entries(this.data.review)) { const [k, n] = id.split(':'); if (k === 'nhac') { const l = (r.vs ?? [r.v]).filter((v) => v > 0); if (r.status === 'duyet' && l.length) o.music[n] = l; continue; } if (!o[k]) continue; if (r.on === false) o.off.push(id); else if (r.status === 'duyet') o[k][n] = k === 'hub' ? r.vs ?? [r.v ?? 1] : r.v ?? 1; }
     return o;
   }
   save() { fs.mkdirSync(path.dirname(this.file), { recursive: true }); fs.writeFileSync(this.file + '.tmp', JSON.stringify(this.data, null, 2)); fs.renameSync(this.file + '.tmp', this.file); }
   setOption(k, v) { if (!valid(k, v)) return false; this.data.options[k] = v; this.save(); return true; }
   setReview(id, r) {
-    // Hình: version 1 đến 3, riêng nhân vật có 4 là bộ quân cờ. Nhạc: số thứ tự bài trong admin/nhac.js, 0 là giữ nhạc cũ.
-    const kind = /^(?:(hero|map|item|hub):[a-z-]{1,30}|(nhac):(?:sanh|choi|ketqua))$/.exec(id), V = { hero: [1, 2, 3, 4], nhac: [0, 1, 2, 3, 4] }[kind?.[1] ?? kind?.[2]] ?? [1, 2, 3];
+    // Hình: version 1 đến 3, riêng nhân vật có 4 là bộ quân cờ. Đồ Xích Lô (xe, duong, do) chỉ có một bản. Nhạc: số thứ tự bài trong admin/nhac.js, 0 là giữ nhạc cũ.
+    const kind = /^(?:(hero|map|item|hub|xe|duong|do):[a-z-]{1,30}|(nhac):(?:sanh|choi|ketqua))$/.exec(id), V = { hero: [1, 2, 3, 4], nhac: [0, 1, 2, 3, 4], xe: [1], duong: [1], do: [1] }[kind?.[1] ?? kind?.[2]] ?? [1, 2, 3];
     if (!kind || !STATUS.has(r?.status) || typeof r.on !== 'boolean' || !V.includes(r.v)) return false;
     // Sảnh duyệt được nhiều version, nhạc duyệt được nhiều bài. Nhạc cũ (0) thì đứng một mình.
     let vs = /^(hub|nhac):/.test(id) && Array.isArray(r.vs) ? V.filter((v) => r.vs.includes(v)) : null; if (vs?.includes(0) && vs.length > 1) vs = vs.filter(Boolean); if (vs && !vs.length && r.status === 'duyet') return false;

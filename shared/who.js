@@ -2,7 +2,7 @@
 import { HERO, playable, heroV } from './roster.js';
 
 export const OPT = await fetch('/api/options').then((r) => r.json()).catch(() => ({}));
-export const ART = { hero: {}, map: {}, item: {}, hub: {}, music: {}, off: [], ...OPT.art };
+export const ART = { hero: {}, map: {}, item: {}, hub: {}, music: {}, xe: {}, duong: {}, do: {}, off: [], ...OPT.art };
 /** Mã các nhân vật được chọn khi chơi. */
 export const WHO = playable(ART);
 export const nameOf = (id) => HERO[id]?.name ?? 'Bạn nhỏ';

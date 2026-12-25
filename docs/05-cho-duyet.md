@@ -20,6 +20,8 @@ Cập nhật 25/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm,
 - **25/12: duyệt lại nhạc nền:** sảnh bài 1, 2, 4; khi chơi bài 1, 2, 3; kết quả bài 3. Game phát lần lượt. Xem [12-nhac-nen.md](12-nhac-nen.md).
 - **25/12: duyệt nút Cài đặt** (nhạc, âm lượng, đổi bài). Xem [12-nhac-nen.md](12-nhac-nen.md).
 
+- **25/12: duyệt luật Nón Bay, luật Xích Lô, cốt truyện Baby Mango.** Làm Xích Lô trước; ba đường đua chia cho ba thế giới. Xem [games/xich-lo.md](games/xich-lo.md).
+
 ## Tình trạng thật
 | Phần | Trạng thái |
 |---|---|
@@ -29,19 +31,17 @@ Cập nhật 25/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm,
 | Nhạc nền | xong, 7 bài đang dùng trong 12 bài đã tải, chọn lại được trong admin |
 | Nút Cài đặt | xong ở sảnh và Nón Bay, điều khiển được bằng điện thoại. Chưa thử điện thoại thật |
 | Nón Bay | 8 sân, vật phẩm V3, nhân vật quân cờ, bảng xếp hạng mới. Máy đấu với máy trọn trận ở cả ba chế độ. **Chưa thử với điện thoại thật** |
-| Xích Lô Thần Tốc | chỉ có đặc tả |
-| Baby Mango: New World Adventure | chỉ có đặc tả |
+| Xích Lô Thần Tốc | luật đã duyệt. Hình ba xe, ba đường đua, tám món đồ đã duyệt; chưa code luật đua |
+| Baby Mango: New World Adventure | cốt truyện đã duyệt, chưa làm |
 
 ## Những điều em tự quyết, cần anh chốt
 | # | Điều tự quyết | Ở đâu |
 |---|---|---|
-| 1 | Em bé Xoài là nhân vật chính, dê Be đi cùng, ba thế giới là ba hành trình | games/em-be-xoai |
 | 2 | Giao diện kiểu tranh khắc gỗ dân gian, cảnh 3D dạng đất nặn | 00 |
 | 3 | Sảnh là hòn đảo, trẻ điều khiển con vật đi tới cổng game | 03 |
 | 4 | Thời tiết mô phỏng theo mùa, muốn thật thì khai tọa độ | 03 |
-| 6 | Party: 10 minigame đợt 1, 14 trò đợt sau | games/em-be-xoai |
-| 7 | Nón Bay: 8 sân, 3 chế độ, 6 bùa, thắng ở 8 điểm | games/non-bay |
-| 8 | Đua: 3 đường, 7 món đồ, 8 xe, tối đa 4 người chia màn hình | games/xich-lo |
+| 6 | Baby Mango: 10 trò đợt 1 xếp lại theo ba nơi, đổi hổ thành gấu bông, mây thành kẹo; 14 trò đợt sau | games/em-be-xoai |
+| 8 | Xích Lô: mỗi thế giới một kiểu xe, chạy như nhau; món đồ dùng chung một hình cho cả ba đường; Vịnh Đảo Đá và Đèo Mây để đợt sau | games/xich-lo |
 | 9 | Máy tự chơi thêm khi thiếu người | 00 |
 | 10 | Bản đồ, vật phẩm đã duyệt ghi là V3 | 06 |
 | 11 | Sân thuộc thế giới nào thì vũ khí ném và bùa theo thế giới đó | games/non-bay |

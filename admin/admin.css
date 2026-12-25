@@ -55,10 +55,14 @@ dialog::backdrop{background:rgb(30 20 12/.7)}
 #big{display:block;width:100%;height:auto;cursor:grab;touch-action:none}
 dialog footer{display:flex;align-items:center;gap:14px;padding:12px 18px 16px}
 #vname{font:800 22px var(--display)}#vnote{flex:1}
-@media (max-width:560px){main,header,#filters{padding-left:14px;padding-right:14px}.grid.map,.grid.ba,.opts{grid-template-columns:1fr}}
+@media (max-width:560px){main,header,#filters{padding-left:14px;padding-right:14px}.grid.map,.grid.ba,.grid.ba.xe,.opts{grid-template-columns:1fr}.grid.ba.duong .pics{grid-auto-flow:row}}
 @media (prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
 .grid.ba.bon{grid-template-columns:repeat(auto-fill,minmax(760px,1fr))}
 .grid.hub,.grid.ba.hub{grid-template-columns:1fr}
+.grid.ba.xe{grid-template-columns:repeat(auto-fill,minmax(370px,1fr))}
+.grid.ba.duong{grid-template-columns:1fr}
+.grid.ba.do{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.duong .acts{max-width:420px}
 .grid.hub:not(.ba) .card{max-width:1100px}
 #sky{display:flex;flex-wrap:wrap;gap:14px;padding:12px 18px 0}
 #sky[hidden]{display:none}

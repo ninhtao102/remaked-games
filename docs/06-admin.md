@@ -10,6 +10,11 @@ Web riêng ở `http://localhost:8090`, **chỉ mở được trên máy chạy 
 - Trong khung xoay có nút đổi V1, V2, V3 để so ngay tại chỗ; nhân vật có nút cho chạy.
 - Lưu ngay vào `data/admin.json`. Em đọc file này để biết anh muốn sửa gì.
 
+## Mục Xích Lô
+Ba kiểu xe, ba đường đua, giỏ quà và bảy món đồ của [Xích Lô Thần Tốc](games/xich-lo.md), gom vào một chỗ. Mỗi thứ **một bản** làm luôn ở mức chi tiết nhất, chụp nhiều góc.
+- Bấm vào hình xe rồi **Cho chạy** để xem xe lăn bánh, bẻ lái, tăng tốc.
+- Bấm vào hình đường đua rồi **Chạy thử một vòng** để ngồi sau xe chạy hết đường. Đây là xe tự chạy cho anh xem cảnh, chưa phải game.
+
 ## Nghe và duyệt nhạc
 Mục **Nhạc nền**: ba chỗ (sảnh, khi chơi, kết quả), mỗi chỗ duyệt được nhiều bài, game phát lần lượt. Xem [12-nhac-nen.md](12-nhac-nen.md).
 
