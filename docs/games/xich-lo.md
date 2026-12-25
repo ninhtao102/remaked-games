@@ -84,6 +84,6 @@ Bản đã duyệt đợt đầu là **version 3**. Version nào chạy là theo
 - Ba đường dài 445, 535, 560 đơn vị; chạy khoảng 25 giây một vòng, sẽ chỉnh lại khi có luật đua.
 - Đã quét cả ba đường: không có vật nào chắn lòng đường ngoài giỏ quà và dốc nhảy. Cầu vượt cao hơn 5,5 so với đường bên dưới.
 - Tốc độ vẽ riêng đường đua ở 1920 x 1080 trên máy Mac này: một người 6,7 đến 8,2 ms, bốn người 13,4 đến 15,1 ms mỗi khung hình. Để mượt 60 hình mỗi giây cần dưới 16,6 ms, **chưa tính 8 xe**, nên khi chia bốn màn hình phải có mức hình nhẹ hơn.
-- Sáu đường Việt Nam: đã quét lòng đường, chỉ còn giỏ quà và dốc nhảy; ba chỗ đá chạm mép ở Tam Đảo, Quy Nhơn đã đẩy ra.
+- Sáu đường Việt Nam: đã quét lòng đường, chỉ còn giỏ quà và dốc nhảy; đá và lá dừa chạm mép ở Tam Đảo, Quy Nhơn đã đẩy ra. Vành cổng hầm kính Nha Trang cong sát mép đường ở độ cao hơn 4, không cản xe.
 - Số khối phải vẽ khi nhìn trên đường: Version 1 khoảng 0,14 đến 0,47 triệu tam giác, Version 2 0,3 đến 1,3 triệu, Version 3 0,45 đến 1,7 triệu. Hà Nội nặng nhất.
 - Đo trên máy Mac này, bóng đổ vẽ sẵn: Version 1 một người 3,2 đến 5,2 ms, bốn người 6,7 đến 9,2 ms; Version 3 một người 4,8 đến 6,1 ms, bốn người 11 đến 13,7 ms (chưa đo Đà Lạt Version 2, 3). **Chưa thử trên máy yếu thật.**
