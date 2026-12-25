@@ -1,16 +1,126 @@
-# remaked-games
+# Xóm Quậy
 
-**Xóm Quậy**: bộ web game chơi chung trong nhà. TV hoặc máy tính là màn hình, điện thoại là tay cầm.
+Bộ web game chơi chung trong nhà cho trẻ con. TV hoặc máy tính là màn hình, điện thoại là tay cầm. Không cần tài khoản, không cần cài ứng dụng, chạy trong mạng Wi-Fi ở nhà.
+
+![Sảnh Xóm Quậy chiều Giáng sinh, ba cổng vào ba game](docs/anh/sanh.webp)
+
+| Game | Kiểu chơi | Số người | Tình trạng |
+|---|---|---|---|
+| [Nón Bay](#nón-bay) | Đấu trường ném nón | 1 đến 8 | Chơi được trọn vẹn |
+| [Xích Lô Thần Tốc](#xích-lô-thần-tốc) | Đua xích lô, chia màn hình | 1 đến 4 | Chơi được trọn vẹn |
+| [Baby Mango: New World Adventure](#baby-mango-new-world-adventure) | 43 mini game theo chuyện Tây Du | 1 đến 4 | Xong trò 1, đang làm từng trò |
+
+Thiếu người thì máy vào chơi cùng.
+
+## Chạy thử
+
+Cần Node.js 20 trở lên.
 
 ```bash
 npm install
 npm start
 ```
 
-- Màn hình chính: `http://localhost:8080`, quét mã QR để vào chơi bằng điện thoại.
-- Admin (chỉ mở được trên chính máy đó): `http://localhost:8090`.
-- Kiểm thử phần server: `npm test`.
+1. Trên TV hoặc máy tính, mở `http://localhost:8080`.
+2. Điện thoại nối cùng Wi-Fi, quét mã QR trên màn hình, đặt tên và chọn nhân vật.
+3. Gạt cần cho nhân vật đi tới cổng của một game rồi bấm nút A.
 
-Tài liệu ở [docs/](docs/00-tong-quan.md). Kết quả duyệt và cấu hình nằm ở `data/`, file nhạc ở `shared/music/`; cả hai chỉ có trên máy nhà.
+Trang admin mở ở `http://localhost:8090`, chỉ vào được trên chính máy đang chạy. Chạy kiểm thử bằng `npm test`.
+
+File nhạc nền không có trong kho code. Máy mới tải về sẽ phát nhạc tự tổng hợp thay vào, tiếng động vẫn đủ.
+
+Kết quả duyệt hình cũng không có trong kho code. Máy mới tải về vì thế chỉ có tám nhân vật, nhân vật và sân đấu hiện ở Version 1, chưa đẹp như ảnh bên dưới. Mở trang admin, chọn version rồi bấm **Duyệt** từng hình thì game dùng ngay.
+
+## Tay cầm
+
+![Tay cầm trên điện thoại khi chơi Nón Bay](docs/anh/tay-cam.webp)
+
+| Nguồn | Di chuyển | Nút A | Nút B | Tạm dừng |
+|---|---|---|---|---|
+| Điện thoại | cần gạt bên trái | nút vàng lớn | nút xanh nhỏ | nút đỏ góc phải |
+| Bàn phím, người thứ nhất | W A S D | Space | Shift trái | Esc |
+| Bàn phím, người thứ hai | phím mũi tên | Enter | Shift phải | Esc |
+| Tay cầm USB hoặc Bluetooth | cần trái | nút dưới | nút phải | Start |
+
+Chữ trên nút điện thoại đổi theo từng game. Điện thoại còn có chế độ **Vận động**: nghiêng máy để lái, vung tay để ném. Chế độ này cần mở tay cầm qua HTTPS (cổng 8443). Lần đầu điện thoại sẽ cảnh báo chứng chỉ vì máy ở nhà tự ký.
+
+## Nón Bay
+
+Ném nón vào đối thủ, né nón của người khác, nón bay ra rồi quay về tay.
+
+![Trận tám người ở Sân Đình](docs/anh/non-bay-san-dinh.webp)
+
+- **Nút A** ném nón, giữ lâu thì ném xa hơn. Nón đang bay thì bấm A để gọi về.
+- **Nút B** lướt để né.
+- **Ba chế độ:** Đấu tự do, Hai phe, Giữ Trống.
+- **Tám sân:** Sân Đình, Chợ Nổi, Hang Đèn, Đỉnh Tuyết, Thảm Phòng Ngủ, Đường Ray Gỗ, Vành Đai Kẹo, Trạm Bóng Nảy.
+- **Sáu loại bùa** nhặt trên sân.
+
+![Trận ở Chợ Nổi, rơi xuống sông là ướt](docs/anh/non-bay-cho-noi.webp)
+
+Luật đầy đủ: [docs/games/non-bay.md](docs/games/non-bay.md).
+
+## Xích Lô Thần Tốc
+
+Tám xe đua ba vòng. Xe tự chạy, người chơi chỉ lái, drift và dùng đồ.
+
+![Bốn người đua ở Phố Cổ Hà Nội, mỗi người một góc màn hình](docs/anh/xich-lo-bon-nguoi.webp)
+
+- **Nút B** giữ khi vào cua để drift, tia lửa đổi màu thì thả ra để tăng tốc.
+- **Nút A** dùng món đồ vừa nhặt. Có bảy món, từ Ớt Hiểm tăng tốc tới Diều Kéo cho xe cuối bảng.
+- **Chín đường đua:** Phố Đèn Lồng, Phòng Ngủ Khổng Lồ, Dải Kẹo Ngân Hà, Phố Cổ Hà Nội, Tam Đảo, Sa Pa, Quy Nhơn, Nha Trang, Đà Lạt.
+- Đua một đường hoặc đua cúp ba đường. **Ba cúp:** Ba Thế Giới, Phố Núi, Biển và Hoa.
+- **Ba mức tốc độ:** Dễ, Vừa, Nhanh. Mức Dễ có máy đỡ lái cho bạn nhỏ.
+
+![Đua một mình ở Sa Pa, ruộng bậc thang và cáp treo](docs/anh/xich-lo-sa-pa.webp)
+
+Luật đầy đủ: [docs/games/xich-lo.md](docs/games/xich-lo.md).
+
+## Baby Mango: New World Adventure
+
+Em bé Xoài và các bạn đi thỉnh kinh qua 43 mini game. Trước khi chơi, mỗi bạn tự phối mũ, áo, khăn và binh khí của thầy trò Đường Tăng cho nhân vật của mình.
+
+![Chọn đồ thầy trò cho bốn nhân vật](docs/anh/baby-mango-phoi-do.webp)
+
+- **Phiêu lưu:** đi theo chuyện, 36 trò chia bốn chương.
+- **Tiệc:** chơi theo giờ, tự xếp danh sách trò, hoặc chọn đúng một trò.
+
+Trò nào làm xong thì sáng lên trong menu. Hiện có trò 1.
+
+### Trò 1: Chui ra từ trứng đá
+
+Mỗi bạn ở trong một quả trứng đá, lăn húc nhau khỏi vách núi. Mỗi bạn có năm mạng, vành đá ngoài nứt rồi rơi dần, ai còn lại cuối cùng thì thắng và trứng nở.
+
+![Bốn quả trứng đá trên vách núi](docs/anh/baby-mango-trung-da.webp)
+
+| Thẻ bài giới thiệu | Màn hướng dẫn |
+|---|---|
+| ![Thẻ bài bốn người chơi](docs/anh/baby-mango-the-bai.webp) | ![Cách chơi trò 1](docs/anh/baby-mango-cach-choi.webp) |
+
+Danh sách 43 trò và tiến độ: [docs/games/em-be-xoai.md](docs/games/em-be-xoai.md).
+
+## Có gì dùng chung cho cả ba game
+
+- **25 nhân vật** dáng quân cờ thuộc ba thế giới: làng quê, đồ chơi, vũ trụ kẹo màu.
+- **Ba bản hình** nhẹ, vừa, đẹp. Game tự chọn theo sức máy, hoặc chọn tay trong admin.
+- **Sảnh đổi theo ngày thật:** mùa, lễ Tết, giờ trong ngày, kèm thời tiết mô phỏng theo mùa.
+- **Trang admin** bật tắt nhân vật, sân, đường đua, món đồ, chọn nhạc và duyệt hình trước khi vào game.
+
+## Trong thư mục có gì
+
+| Thư mục | Nội dung |
+|---|---|
+| `server/` | Máy chủ Node: phát trang web, nối điện thoại với màn hình, API admin |
+| `web/` | Sảnh trên màn hình lớn |
+| `controller/` | Trang tay cầm trên điện thoại |
+| `games/` | Mỗi game một thư mục |
+| `shared/` | Hình 3D, âm thanh, giao diện và phần đọc tay cầm dùng chung |
+| `admin/` | Trang admin |
+| `docs/` | Đặc tả, luật chơi, tiến độ. Bắt đầu từ [docs/00-tong-quan.md](docs/00-tong-quan.md) |
+| `test/` | Kiểm thử tự động |
+
+`data/` (cấu hình, kết quả duyệt) và `shared/music/` (nhạc nền) chỉ có trên máy nhà.
+
+Game viết bằng JavaScript thuần với [three.js](https://threejs.org), không có bước build. Hình trong game vẽ bằng code.
 
 Làm việc hằng ngày ở nhánh `develop`.
