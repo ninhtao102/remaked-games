@@ -1,0 +1,55 @@
+html,body{height:100%;overflow:hidden;background:#87b8c9}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+#game{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:20;background:#2b2118}
+#hub{position:fixed;inset:0;pointer-events:none;color:var(--than)}
+#hub>*{position:absolute}
+#hub button{pointer-events:auto}
+#logo{left:30px;top:14px;margin:0;font:800 clamp(46px,8.6vh,92px)/1 var(--display);color:var(--hoe);-webkit-text-stroke:.09em var(--than);paint-order:stroke fill;transform:rotate(-3deg)}
+#greet{left:36px;top:calc(22px + clamp(46px,8.6vh,92px));margin:0;font-weight:700;font-size:18px;background:var(--giay);border:3px solid var(--than);border-radius:10px;padding:3px 12px;max-width:42vw}
+#sky{z-index:2;right:26px;top:20px;display:flex;align-items:center;gap:14px}
+#sky .gb{height:50px;font-size:19px}
+#sky .gb:not(.round){--r:17px;padding:0 17px 0 12px}
+#sky .gb:not(.round) .ico{height:36px;width:36px;margin:0}
+#sky .round{width:52px;height:52px}
+#joinbox{right:24px;top:96px;display:grid;justify-items:center;gap:6px;width:186px;background:var(--giay);border:4px solid var(--than);border-radius:18px;padding:12px;box-shadow:0 6px 0 var(--than);text-align:center}
+#joinbox img{display:block;width:150px;height:150px}
+#joinbox div{display:grid;gap:3px}
+#joinbox strong{font:800 19px/1.1 var(--display)}
+#joinbox span{font-size:12px;overflow-wrap:anywhere}
+#joinbox .gb{margin:5px 3px 6px}
+#joinbox .gb[aria-pressed=true]{--c:var(--la);color:#fff}
+#joinbox .gb .ico{height:24px;width:24px}
+#who{left:30px;top:calc(76px + clamp(46px,8.6vh,92px));display:grid;gap:6px;justify-items:start}
+#who div{display:flex;align-items:center;gap:6px;background:var(--giay);border:3px solid var(--than);border-left:12px solid var(--c);border-radius:12px;padding:1px 12px 1px 4px;font:800 17px var(--display)}
+#who .mat{width:38px;height:38px;margin:-3px 0}
+#who .off{opacity:.5}
+#cards{left:0;right:0;bottom:26px;display:flex;justify-content:center;gap:34px;padding:0 34px}
+.card{--h:10px;--r:28px;--w:4px;flex:0 1 460px;justify-content:flex-start;text-align:left;gap:14px;padding:13px 20px 16px 12px;transition:transform .2s cubic-bezier(.3,1.7,.5,1),box-shadow .16s,filter .15s}
+.card::before{display:none}
+.card .emb{flex:none;width:104px;height:104px;margin:-34px 0 -4px;transition:transform .25s cubic-bezier(.3,1.9,.5,1);filter:drop-shadow(0 5px 0 rgb(20 10 0/.28))}
+.card .emb .ico{width:100%;height:100%;margin:0}
+.card .txt{flex:1;min-width:0;display:grid;gap:3px}
+.card strong{font:800 clamp(21px,1.75vw,34px)/1.05 var(--display);white-space:nowrap;-webkit-text-stroke:.18em var(--than);paint-order:stroke fill}
+.card .say{font:700 15px/1.3 var(--text);text-wrap:balance;text-shadow:0 1px 0 rgb(30 10 0/.55),0 0 5px rgb(30 10 0/.45)}
+.card .num{position:absolute;right:22px;top:-17px;display:flex;align-items:center;gap:5px;background:#fff6e2;color:var(--than);border-radius:99px;box-shadow:0 0 0 3px var(--than);font:800 15px/1 var(--display);padding:5px 12px 4px 7px}
+.card .num .ico{width:22px;height:22px;margin:0}
+.card .go{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--vang);box-shadow:inset 0 3px 0 rgb(255 255 255/.6),inset 0 -4px 0 rgb(0 0 0/.12),0 0 0 3px var(--than),0 4px 0 3px var(--than)}
+.card .go .ico{width:30px;height:30px;margin:0 0 0 3px}
+.card:hover,.card.near{transform:translateY(calc(var(--h)*var(--p) - 12px)) scale(1.03)}
+.card.near{outline:6px solid var(--vang);outline-offset:5px}
+.card:hover .emb,.card.near .emb{transform:scale(1.14) rotate(-7deg)}
+.card.near .go{animation:beat .7s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.16)}}
+@media (max-width:1150px){#cards{gap:22px}#cards:has(.card:nth-child(3)) :is(.go,.say){display:none}}
+@media (max-height:640px){.card .say{display:none}#joinbox img{width:110px;height:110px}}
+@media (prefers-reduced-motion:reduce){.card,.card .emb{transition:none}.card.near .go{animation:none}}
+/* hiệu ứng nhỏ, docs/11-am-thanh-hieu-ung.md */
+.chop{position:fixed;inset:0;z-index:5;background:#fff;pointer-events:none;animation:chop .4s ease-out both}
+@keyframes chop{from{opacity:.55}to{opacity:0}}
+#who .moi{animation:truot .5s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes truot{from{translate:-120% 0;opacity:0}}
+#who div{transition:opacity .4s}
+#mute.xin{animation:lac 1.3s ease-in-out infinite}
+@keyframes lac{0%,55%,100%{rotate:0deg}62%,78%{rotate:-13deg}70%,86%{rotate:13deg}}
+#mute.xin::after{content:"Bấm để bật tiếng";position:absolute;inset:auto;right:-4px;top:calc(100% + 11px);width:max-content;height:auto;opacity:1;background:var(--vang);color:var(--than);border:3px solid var(--than);border-radius:12px;padding:4px 11px;font:800 16px/1.2 var(--display);z-index:3}
+@media (prefers-reduced-motion:reduce){#mute.xin,#who .moi,.chop{animation:none}.chop{display:none}}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tay cầm Xóm Quậy</title>
+<link rel="icon" href="/web/icon.svg">
+<link rel="stylesheet" href="/shared/ui.css">
+<link rel="stylesheet" href="/controller/pad.css">
+</head>
+<body>
+<main id="join">
+  <h1>Bạn là ai nào?</h1>
+  <label>Tên của bạn <input id="name" maxlength="12" autocomplete="off" placeholder="Bạn nhỏ"></label>
+  <div id="animals" role="radiogroup" aria-label="Chọn con vật"></div>
+  <button id="go" class="gb big shine"></button>
+</main>
+<main id="pad" hidden>
+  <header>
+    <span id="me"></span>
+    <span id="state">Đang nối…</span>
+    <button id="motion" class="gb sm light"></button>
+    <button id="center" class="gb sm yel" hidden></button>
+    <button id="menu" class="gb round" aria-label="Tạm dừng"></button>
+  </header>
+  <section id="stick"><i id="base"><b id="knob"></b></i></section>
+  <section id="btns"><button id="b" class="pbtn"></button><button id="a" class="pbtn"></button></section>
+  <p id="hint"></p>
+</main>
+<script type="module" src="/controller/pad.js"></script>
+</body>
+</html>

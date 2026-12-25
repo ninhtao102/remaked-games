@@ -1,0 +1,6 @@
+{
+  "httpPort": 8080,
+  "httpsPort": 8443,
+  "adminPort": 8090,
+  "weather": { "live": false, "lat": null, "lon": null }
+}

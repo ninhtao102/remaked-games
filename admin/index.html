@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xưởng Xóm Quậy</title>
+<link rel="icon" href="/web/icon.svg">
+<link rel="stylesheet" href="/shared/ui.css">
+<link rel="stylesheet" href="/admin/admin.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <h1>Xưởng Xóm Quậy</h1>
+  <nav id="tabs" role="tablist"></nav>
+  <span id="saved" role="status"></span>
+</header>
+<div id="filters"></div>
+<main id="list"></main>
+<dialog id="view">
+  <div id="stagebox"><canvas id="big" width="1280" height="720"></canvas></div>
+  <div id="sky" hidden></div>
+  <footer><strong id="vname"></strong><span id="vnote"></span><span id="vers"></span><button id="move" class="gb sm yel">Cho chạy</button><button id="close" class="gb sm" style="--c:var(--do)">Đóng</button></footer>
+</dialog>
+<script type="module" src="/admin/admin.js"></script>
+</body>
+</html>

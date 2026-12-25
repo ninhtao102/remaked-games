@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xóm Quậy</title>
+<link rel="icon" href="/web/icon.svg">
+<link rel="stylesheet" href="/shared/ui.css">
+<link rel="stylesheet" href="/web/hub.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hub">
+  <h1 id="logo">Xóm Quậy</h1>
+  <p id="greet"></p>
+  <div id="sky">
+    <button id="t-phase" class="gb" style="--c:var(--tim)"></button><button id="t-season" class="gb" style="--c:var(--la)"></button><button id="t-weather" class="gb" style="--c:var(--lam)"></button>
+    <button id="cai" class="gb round" style="--c:var(--tim)" aria-label="Cài đặt"></button><button id="full" class="gb round" style="--c:#ff9f1c" aria-label="Toàn màn hình"></button><button id="mute" class="gb round" style="--c:var(--do)" aria-label="Bật tắt tiếng"></button>
+  </div>
+  <aside id="joinbox">
+    <img id="qr" alt="Mã QR mở tay cầm" width="150" height="150">
+    <div><strong>Quét để vào chơi</strong><span id="url"></span><button id="secure" class="gb sm light" aria-pressed="false"></button></div>
+  </aside>
+  <div id="who"></div>
+  <nav id="cards"></nav>
+</div>
+<div id="ui" hidden></div>
+<iframe id="game" title="Trò chơi" allow="autoplay; fullscreen; gamepad" hidden></iframe>
+<script type="module" src="/web/hub.js"></script>
+</body>
+</html>

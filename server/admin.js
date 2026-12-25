@@ -1,0 +1,52 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { defaults, valid } from '../shared/options.js';
+
+const STATUS = new Set(['cho', 'duyet', 'sua']);
+/** Kho cấu hình và kết quả duyệt, lưu ở data/admin.json. */
+export class Store {
+  constructor(file) {
+    this.file = file; this.data = { options: {}, review: {} };
+    if (fs.existsSync(file)) this.data = { options: {}, review: {}, ...JSON.parse(fs.readFileSync(file, 'utf8')) };
+  }
+  options() { return { ...defaults(), ...Object.fromEntries(Object.entries(this.data.options).filter(([k, v]) => valid(k, v))) }; }
+  /** Hình và nhạc đã duyệt, theo loại: { map: { dinh: 3 }, hub: { dao: [1, 2, 3] }, music: { sanh: [1, 4] }, … }. `off` là những thứ đã tắt ở admin. */
+  art() {
+    const o = { hero: {}, map: {}, item: {}, hub: {}, music: {}, off: [] };
+    for (const [id, r] of Object.entries(this.data.review)) { const [k, n] = id.split(':'); if (k === 'nhac') { const l = (r.vs ?? [r.v]).filter((v) => v > 0); if (r.status === 'duyet' && l.length) o.music[n] = l; continue; } if (!o[k]) continue; if (r.on === false) o.off.push(id); else if (r.status === 'duyet') o[k][n] = k === 'hub' ? r.vs ?? [r.v ?? 1] : r.v ?? 1; }
+    return o;
+  }
+  save() { fs.mkdirSync(path.dirname(this.file), { recursive: true }); fs.writeFileSync(this.file + '.tmp', JSON.stringify(this.data, null, 2)); fs.renameSync(this.file + '.tmp', this.file); }
+  setOption(k, v) { if (!valid(k, v)) return false; this.data.options[k] = v; this.save(); return true; }
+  setReview(id, r) {
+    // Hình: version 1 đến 3, riêng nhân vật có 4 là bộ quân cờ. Nhạc: số thứ tự bài trong admin/nhac.js, 0 là giữ nhạc cũ.
+    const kind = /^(?:(hero|map|item|hub):[a-z-]{1,30}|(nhac):(?:sanh|choi|ketqua))$/.exec(id), V = { hero: [1, 2, 3, 4], nhac: [0, 1, 2, 3, 4] }[kind?.[1] ?? kind?.[2]] ?? [1, 2, 3];
+    if (!kind || !STATUS.has(r?.status) || typeof r.on !== 'boolean' || !V.includes(r.v)) return false;
+    // Sảnh duyệt được nhiều version, nhạc duyệt được nhiều bài. Nhạc cũ (0) thì đứng một mình.
+    let vs = /^(hub|nhac):/.test(id) && Array.isArray(r.vs) ? V.filter((v) => r.vs.includes(v)) : null; if (vs?.includes(0) && vs.length > 1) vs = vs.filter(Boolean); if (vs && !vs.length && r.status === 'duyet') return false;
+    this.data.review[id] = { status: r.status, note: String(r.note ?? '').slice(0, 500), on: r.on, v: r.v, ...(vs?.length ? { vs } : {}), at: new Date().toISOString() }; this.save(); return true;
+  }
+}
+
+/** Web riêng, chỉ nghe trên chính máy này. */
+export function startAdmin({ port, store, serveStatic, onError }) {
+  const srv = http.createServer(async (req, res) => {
+    const json = (o, code = 200) => res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(o));
+    try {
+      // Chặn trang lạ mượn trình duyệt để gọi vào máy này.
+      const host = req.headers.host ?? '';
+      if (![`localhost:${port}`, `127.0.0.1:${port}`].includes(host) || (req.headers.origin && req.headers.origin !== `http://${host}`)) { res.writeHead(403).end(); return; }
+      const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      if (p === '/api/admin' && req.method === 'GET') return json({ options: store.options(), review: store.data.review });
+      if (p === '/api/options') return json({ ...store.options(), art: store.art() }); // nghe thử nhạc cũ đúng âm lượng đang đặt
+      if (p === '/api/admin' && req.method === 'PUT') {
+        let body = ''; for await (const c of req) { body += c; if (body.length > 4096) return json({ ok: false }, 413); }
+        const m = JSON.parse(body), ok = m.key ? store.setOption(m.key, m.value) : store.setReview(m.id, m);
+        return json({ ok }, ok ? 200 : 400);
+      }
+      serveStatic(p === '/' ? '/admin/index.html' : p, res);
+    } catch { if (!res.headersSent) json({ ok: false }, 400); }
+  });
+  srv.on('error', onError).listen(port, '127.0.0.1');
+}

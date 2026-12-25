@@ -1,0 +1,113 @@
+import { WHO, PCOLORS, nameOf } from './who.js';
+
+const KEYS = {
+  kb1: { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', a: 'Space', b: 'ShiftLeft', name: 'Phím 1' },
+  kb2: { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', a: 'Enter', b: 'ShiftRight', name: 'Phím 2' },
+};
+const DEAD = 0.18;
+
+/** Gộp điện thoại, bàn phím, gamepad thành danh sách người chơi thống nhất. */
+export class Input {
+  constructor({ join = true } = {}) {
+    this.players = []; this.join = join; this.onJoin = null; this.onMenu = null; this.down = new Set(); this.pads = new Map(); this.lastLayout = null;
+    for (const r of JSON.parse(sessionStorage.getItem('roster') || '[]')) this.add(r.key, r.name, r.animal, true);
+    addEventListener('keydown', (e) => this.key(e, true));
+    addEventListener('keyup', (e) => this.key(e, false));
+    addEventListener('blur', () => { this.down.clear(); for (const p of this.players) if (p.key.startsWith('kb')) p.a = p.b = false; });
+    this.connect();
+  }
+  connect() {
+    const ws = this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+    ws.onopen = () => { this.send({ t: 'host' }); if (this.lastLayout) this.layout(this.lastLayout); };
+    ws.onmessage = (e) => this.message(JSON.parse(e.data));
+    ws.onclose = () => setTimeout(() => this.connect(), 1000);
+  }
+  send(o) { if (this.ws.readyState === 1) this.ws.send(JSON.stringify(o)); }
+  layout(l) { this.lastLayout = l; this.send({ t: 'layout', layout: l }); }
+  /** Rung tay cầm. fx: hit, point, charm, win; text: chữ bay trên điện thoại. */
+  buzz(p, ms = 80, { fx, text } = {}) { if (p?.key?.startsWith('pad:')) this.send({ t: 'buzz', id: p.key.slice(4), ms, fx, text }); }
+
+  message(m) {
+    if (m.t === 'pads') {
+      const seen = new Set();
+      for (const d of m.pads) {
+        const key = 'pad:' + d.id; seen.add(key);
+        let p = this.find(key);
+        if (!p && d.online && this.join) p = this.add(key, d.name, d.animal);
+        if (p) { p.name = d.name; p.animal = d.animal; p.online = d.online; if (!d.online) { p.offAt ??= performance.now(); p.x = p.y = 0; p.a = p.b = false; } else { p.offAt = null; this.send({ t: 'color', id: d.id, color: p.color }); } }
+      }
+      for (const p of this.players) if (p.key.startsWith('pad:') && !seen.has(p.key)) { p.online = false; p.offAt ??= performance.now(); }
+      this.save();
+    } else if (m.t === 'in') {
+      const p = this.find('pad:' + m.id);
+      if (!p) return;
+      p.x = m.x; p.y = m.y; p.a = m.a; p.b = m.b;
+      if (p.an0 == null || m.an < p.an0) { p.an0 = m.an; p.bn0 = m.bn; }   // tay cầm vừa tải lại trang
+      p.an += m.an - p.an0; p.bn += Math.max(0, m.bn - p.bn0); p.an0 = m.an; p.bn0 = m.bn;
+    } else if (m.t === 'menu') this.onMenu?.(this.find('pad:' + m.id));
+  }
+  find(key) { return this.players.find((p) => p.key === key); }
+  add(key, name, animal, quiet = false) {
+    if (this.players.length >= 8) return null;
+    const used = new Set(this.players.map((p) => p.animal));
+    if (!WHO.includes(animal)) animal = WHO.find((a) => !used.has(a)) ?? WHO[0];
+    const idxs = new Set(this.players.map((p) => p.idx));
+    let idx = 0; while (idxs.has(idx)) idx++;
+    const p = { key, idx, name: name ?? nameOf(animal), animal, color: PCOLORS[idx], x: 0, y: 0, a: false, b: false, an: 0, bn: 0, anSeen: 0, bnSeen: 0, online: true,
+      aHit: false, bHit: false, aUp: false, bUp: false, aTaps: 0, bTaps: 0, nav: null, navT: 0, prevA: false, prevB: false };
+    this.players.push(p); this.players.sort((a, b) => a.idx - b.idx);
+    if (!quiet) { this.save(); this.onJoin?.(p); }
+    return p;
+  }
+  remove(p) { this.players = this.players.filter((q) => q !== p); this.save(); }
+  save() { sessionStorage.setItem('roster', JSON.stringify(this.players.map(({ key, name, animal }) => ({ key, name, animal })))); }
+
+  key(e, on) {
+    if (e.target?.matches?.('input,textarea')) return;
+    if (e.code === 'Escape' && on && !e.repeat) { this.onMenu?.(null); return; }
+    for (const [key, k] of Object.entries(KEYS)) {
+      if (!Object.values(k).includes(e.code)) continue;
+      if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+      if (e.code === 'Enter' && e.target?.matches?.('button')) return;
+      if (e.repeat) return;
+      on ? this.down.add(e.code) : this.down.delete(e.code);
+      let p = this.find(key);
+      if (!p && on && this.join) { p = this.add(key); if (!p) return; }
+      if (!p) return;
+      if (e.code === k.a) { p.a = on; if (on) p.an++; }
+      if (e.code === k.b) { p.b = on; if (on) p.bn++; }
+    }
+  }
+  /** Gọi đúng một lần mỗi khung hình. */
+  poll() {
+    for (const [key, k] of Object.entries(KEYS)) {
+      const p = this.find(key); if (!p) continue;
+      const d = (c) => (this.down.has(c) ? 1 : 0);
+      const x = d(k.right) - d(k.left), y = d(k.up) - d(k.down), n = Math.hypot(x, y) || 1;
+      p.x = x / n; p.y = y / n;
+    }
+    for (const g of navigator.getGamepads?.() ?? []) {
+      if (!g) continue;
+      const key = 'gp:' + g.index, a = !!g.buttons[0]?.pressed, b = !!(g.buttons[1]?.pressed || g.buttons[7]?.pressed), start = !!g.buttons[9]?.pressed;
+      let p = this.find(key);
+      if (!p) { if (!this.join || !(a || start)) continue; p = this.add(key, `Tay cầm ${g.index + 1}`); if (!p) continue; p.a = a; p.an++; p.start = start; continue; }
+      const dx = (g.buttons[15]?.pressed ? 1 : 0) - (g.buttons[14]?.pressed ? 1 : 0), dy = (g.buttons[12]?.pressed ? 1 : 0) - (g.buttons[13]?.pressed ? 1 : 0);
+      p.x = dx || g.axes[0] || 0; p.y = dy || -(g.axes[1] || 0);
+      if (a && !p.a) p.an++; if (b && !p.b) p.bn++; if (start && !p.start) this.onMenu?.(p);
+      p.a = a; p.b = b; p.start = start;
+    }
+    const now = performance.now();
+    for (const p of this.players) {
+      if (Math.hypot(p.x, p.y) < DEAD) { p.x = 0; p.y = 0; }
+      p.aTaps = p.an - p.anSeen; p.bTaps = p.bn - p.bnSeen; p.anSeen = p.an; p.bnSeen = p.bn;
+      p.aHit = p.aTaps > 0; p.bHit = p.bTaps > 0;
+      p.aUp = !p.a && (p.prevA || p.aHit); p.bUp = !p.b && (p.prevB || p.bHit);
+      p.prevA = p.a; p.prevB = p.b;
+      const dir = Math.abs(p.x) > 0.55 ? (p.x > 0 ? 'right' : 'left') : Math.abs(p.y) > 0.55 ? (p.y > 0 ? 'up' : 'down') : null;
+      p.nav = null;
+      if (!dir) p.navDir = null;
+      else if (dir !== p.navDir) { p.navDir = dir; p.nav = dir; p.navT = now + 420; }
+      else if (now > p.navT) { p.nav = dir; p.navT = now + 160; }
+    }
+  }
+}

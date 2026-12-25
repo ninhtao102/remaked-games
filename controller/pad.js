@@ -1,0 +1,174 @@
+import { WHO, OPT, face, nameOf } from '/shared/who.js';
+import { sfx, voice, audioReady } from '/shared/audio.js';
+import { SMALL, calm, floatText, paper, shake } from '/shared/fx.js';
+import { HERO, WORLDS } from '/shared/roster.js';
+import { icon } from '/shared/icons.js';
+import { juice, boing } from '/shared/juice.js';
+const $ = (s) => document.querySelector(s);
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* chế độ riêng tư */ } } };
+const uid = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
+let id = store.get('padId'); if (!id) { id = uid(); store.set('padId', id); }
+let animal = WHO.includes(store.get('animal')) ? store.get('animal') : WHO[Math.floor(Math.random() * WHO.length)];
+let layout = { kind: 'stick', a: 'CHỌN', b: 'NHẢY' };
+let motionOn = false, joined = false;
+const st = { x: 0, y: 0, a: false, b: false, an: 0, bn: 0 };
+
+/* Điện thoại chỉ kêu ở màn chọn, lúc vào phòng, mất và có lại kết nối. Đang chơi thì im, để màn hình lớn kêu. */
+const say = (f) => { if (OPT['pad.sound'] === false) return; audioReady() ? f() : setTimeout(f, 130); }, rung = (ms) => { if (OPT['pad.buzz'] !== false) navigator.vibrate?.(ms); };
+
+/* ---------- Chọn con vật ---------- */
+$('#name').value = store.get('name') ?? '';
+const POD = ['#7ccf5a', '#ffb52e', '#4db4ff', '#ff8fb0', '#5fd0c4', '#ff7a5a', '#ffd640', '#a98af0'];
+function drawAnimals() {
+  let i = 0; $('#animals').innerHTML = Object.entries(WORLDS).map(([w, l]) => { const list = WHO.filter((a) => HERO[a].world === w); return list.length ? `<h2>${l}</h2>${list.map((a) => `<button class="gb light" role="radio" aria-checked="${a === animal}" data-a="${a}" style="--k:${POD[i++ % 8]}"><span class="hop">${face(a)}</span>${nameOf(a)}<span class="tick">${icon('check')}</span></button>`).join('')}` : ''; }).join('');
+}
+$('#animals').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; animal = b.dataset.a; for (const q of $('#animals').querySelectorAll('button')) q.setAttribute('aria-checked', q === b); say(() => voice(animal)); rung(15); const h = b.querySelector('.mat'); if (SMALL && !calm()) h.animate([{ translate: '0 0' }, { translate: '0 -22%', scale: '.94 1.08' }, { translate: '0 0', scale: '1.1 .88' }, { translate: '0 0', scale: '1' }], { duration: 420, easing: 'ease-out' }); };
+drawAnimals(); juice({ sfx: (n) => { if (!joined || !$('#join').hidden) say(() => sfx(n)); } });
+$('#go').innerHTML = `${icon('play')}<span class="t">Vào chơi</span>`; $('#menu').innerHTML = icon('pause'); $('#motion').innerHTML = `${icon('motion')}Vận động`; $('#center').innerHTML = `${icon('center')}Cân lại`;
+$('#base').insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 166 166" aria-hidden="true">${[0, 90, 180, 270].map((d) => `<path transform="rotate(${d} 83 83)" d="M83 9 L94 23 H72Z" fill="#fff" stroke="#2b2118" stroke-width="3" stroke-linejoin="round"/>`).join('')}</svg>`);
+$('#go').onclick = () => {
+  store.set('name', $('#name').value.trim()); store.set('animal', animal);
+  say(() => sfx('join')); joined = true; $('#join').hidden = true; $('#pad').hidden = false;
+  navigator.wakeLock?.request('screen').catch(() => {});
+  connect();
+};
+$('#me').onclick = () => { $('#pad').hidden = true; $('#join').hidden = false; };
+
+/* ---------- Đường truyền: WebSocket, hỏng thì chuyển POST + SSE ---------- */
+let link = null, fails = 0, linkNo = 0, cut = false;
+const bar = (c) => { const h = $('#pad header'); h.classList.toggle('mat-noi', c === 'mat-noi'); h.classList.toggle('noi-lai', c === 'noi-lai'); };
+const hello = () => ({ t: 'hello', id, name: $('#name').value || nameOf(animal), animal });
+function connect() {
+  const no = ++linkNo; link?.close(); link = null;
+  $('#state').textContent = 'Đang nối…';
+  fails >= 2 ? viaSSE(no) : viaWS(no);
+}
+function lost(no) { if (no !== linkNo) return; link = null; $('#state').textContent = 'Mất kết nối, đang nối lại…'; if (!cut) { cut = true; bar('mat-noi'); say(() => sfx('lost')); } setTimeout(() => { if (no === linkNo) connect(); }, 900); }
+function viaWS(no) {
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  let opened = false;
+  const giveUp = setTimeout(() => { if (!opened) ws.close(); }, 3000);
+  ws.onopen = () => { if (no !== linkNo) { ws.close(); return; } opened = true; fails = 0; clearTimeout(giveUp); link = { send: (o) => ws.readyState === 1 && ws.send(JSON.stringify(o)), close: () => ws.close() }; link.send(hello()); };
+  ws.onmessage = (e) => onMessage(JSON.parse(e.data));
+  ws.onclose = () => { clearTimeout(giveUp); if (!opened) fails++; lost(no); };
+}
+function viaSSE(no) {
+  const es = new EventSource('/api/events');
+  let token = null, busy = false, queued = null;
+  const post = async (o) => {
+    if (busy && o.t === 'in') { queued = o; return; }
+    if (o.t === 'in') busy = true;
+    try { const r = await fetch('/api/in?token=' + token, { method: 'POST', body: JSON.stringify(o) }); if (r.status === 410) { es.close(); lost(no); } } catch { /* EventSource sẽ báo mất kết nối */ }
+    if (o.t === 'in') { busy = false; if (queued) { const q = queued; queued = null; post(q); } }
+  };
+  es.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.t === 'token') { token = m.token; link = { send: post, close: () => es.close() }; post(hello()); } else onMessage(m);
+  };
+  es.onerror = () => { es.close(); fails = 0; lost(no); };
+}
+function onMessage(m) {
+  if (m.t === 'welcome') {
+    animal = m.animal; $('#me').innerHTML = face(animal); $('#me').append(m.name);
+    if (cut) { cut = false; bar('noi-lai'); say(() => sfx('found')); setTimeout(() => cut || bar(''), 1100); }
+    $('#state').textContent = ''; setLayout(m.layout); push(true);
+  } else if (m.t === 'layout') setLayout(m.layout);
+  else if (m.t === 'color') $('#pad').style.setProperty('--me', `color-mix(in srgb,${m.color},#1c1020 14%)`);
+  else if (m.t === 'buzz') { rung(m.ms); react(m); }
+  else if (m.t === 'full') $('#state').textContent = 'Phòng đã đủ 8 bạn';
+}
+/** Màn hình lớn báo chuyện vừa xảy ra với bạn này. */
+function react({ fx, text }) {
+  if (!fx || !SMALL || $('#pad').hidden) return; const p = $('#pad'), x = innerWidth / 2, y = innerHeight * 0.52;
+  if (fx === 'hit') { shake(p, 11); p.classList.remove('ha'); void p.offsetWidth; p.classList.add('ha'); setTimeout(() => p.classList.remove('ha'), 700); }
+  else if (fx === 'point') floatText(x, y, text || '+1', '#ffd640', 2.4);
+  else if (fx === 'charm') floatText(x, y, text, '#8ff0c8', 1.5);
+  else if (fx === 'win') { paper(); boing($('#me')); }
+}
+let lastSent = '', lastAt = 0;
+function push(force) {
+  if (!link) return;
+  const s = JSON.stringify([+st.x.toFixed(2), +st.y.toFixed(2), st.a, st.b, st.an, st.bn]);
+  const now = performance.now();
+  if (!force && (s === lastSent ? now - lastAt < 1000 : now - lastAt < 15)) return;
+  lastSent = s; lastAt = now; link.send({ t: 'in', ...st });
+}
+setInterval(() => joined && push(false), 16);
+
+/* ---------- Nút và cần ---------- */
+const LOOK = { 'NÉM': 'throw', 'LƯỚT': 'dash', 'CHỌN': 'check', 'LẠI': 'back', 'VÀO': 'enter', 'NHẢY': 'jump' }; // chữ lạ thì nút chỉ có chữ
+const wave = (el) => { if (!matchMedia('(prefers-reduced-motion:reduce)').matches) el.querySelector('.wave')?.animate([{ scale: '.9', opacity: 0.9 }, { scale: '1.35', opacity: 0 }], { duration: 320, easing: 'ease-out' }); };
+function setLayout(l) {
+  layout = l;
+  const pad = $('#pad');
+  pad.classList.toggle('tap', l.kind === 'tap'); pad.classList.toggle('solo', l.kind === 'tap' && !l.b);
+  for (const k of ['a', 'b']) { const e = $('#' + k), t = l[k] ?? ''; e.innerHTML = `${icon(LOOK[t])}<span class="t"></span><i class="wave"></i>`; e.querySelector('.t').textContent = t; e.hidden = !t; }
+  release(); hint();
+}
+const MOVES = { steer: 'Nghiêng máy như vô lăng', swing: 'Vung tay để đánh', shake: 'Lắc thật nhanh', jump: 'Nhún người để nhảy' };
+function hint() { $('#hint').textContent = motionOn && layout.motion ? `${MOVES[layout.motion]}. Cầm chắc máy nhé!` : layout.hint ?? ''; }
+function release() { st.a = st.b = false; st.x = st.y = 0; stickId = null; $('#a').classList.remove('on'); $('#b').classList.remove('on'); $('#knob').style.transform = ''; aim(0, 0); push(true); }
+/** Mũi tên quanh cần gạt sáng theo hướng đang đẩy. */
+function aim(x, y) { const k = Math.hypot(x, y) < 0.35 ? -1 : ((Math.round(Math.atan2(x, y) / (Math.PI / 2)) % 4) + 4) % 4; if (k !== aim.k) { aim.k = k; document.querySelectorAll('#base path').forEach((e, i) => e.classList.toggle('sang', i === k)); } }
+function press(k, on) {
+  if (st[k] === on) return;
+  st[k] = on; if (on) { st[k + 'n']++; rung(12); wave($('#' + k)); }
+  $('#' + k).classList.toggle('on', on); push(true);
+}
+for (const k of ['a', 'b']) {
+  const el = $('#' + k);
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); press(k, true); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => press(k, false));
+}
+let stickId = null, ox = 0, oy = 0;
+const zone = $('#stick'), base = $('#base'), knob = $('#knob');
+zone.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); if (stickId != null) return;
+  stickId = e.pointerId; zone.setPointerCapture(stickId);
+  const r = zone.getBoundingClientRect(); ox = e.clientX; oy = e.clientY;
+  base.style.left = ox - r.left + 'px'; base.style.top = oy - r.top + 'px';
+});
+zone.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== stickId) return;
+  let dx = e.clientX - ox, dy = e.clientY - oy; const d = Math.hypot(dx, dy), R = 56;
+  if (d > R) { dx *= R / d; dy *= R / d; }
+  knob.style.transform = `translate(${dx}px,${dy}px)`; st.x = dx / R; st.y = -dy / R; aim(st.x, st.y); push(false);
+});
+const end = (e) => { if (e.pointerId !== stickId) return; stickId = null; st.x = st.y = 0; knob.style.transform = ''; base.style.left = base.style.top = ''; aim(0, 0); push(true); };
+zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
+$('#menu').onclick = () => link?.send({ t: 'menu' });
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) release(); else if (joined) { navigator.wakeLock?.request('screen').catch(() => {}); if (!link) connect(); } });
+
+/* ---------- Vận động ---------- */
+let neutral = null, angle = 0, gAvg = 9.8, quiet = 0, flip = false;
+$('#motion').onclick = async () => {
+  if (motionOn) { motionOn = false; removeEventListener('devicemotion', onMotion); $('#motion').classList.remove('on'); $('#center').hidden = true; st.x = 0; hint(); push(true); return; }
+  if (!window.isSecureContext) {
+    const info = await (await fetch('/api/info')).json();
+    if (info.https && confirm('Chế độ vận động cần mở trang bảo mật. Điện thoại sẽ cảnh báo một lần, bạn chọn "Tiếp tục" nhé.')) location.href = info.https;
+    return;
+  }
+  if (typeof DeviceMotionEvent === 'undefined') { $('#state').textContent = 'Máy này không có cảm biến'; return; }
+  if (DeviceMotionEvent.requestPermission && await DeviceMotionEvent.requestPermission().catch(() => 'denied') !== 'granted') { $('#state').textContent = 'Chưa được phép dùng cảm biến'; return; }
+  motionOn = true; neutral = null; addEventListener('devicemotion', onMotion);
+  $('#motion').classList.add('on'); $('#center').hidden = false; hint();
+};
+$('#center').onclick = () => { neutral = null; };
+function onMotion(e) {
+  const g = e.accelerationIncludingGravity; if (!g || g.x == null) return;
+  const total = Math.hypot(g.x, g.y, g.z);
+  gAvg += (total - gAvg) * 0.05;
+  const l = e.acceleration, force = l && l.x != null ? Math.hypot(l.x, l.y, l.z) : Math.abs(total - gAvg);
+  const now = performance.now();
+  if (layout.motion === 'steer' && Math.hypot(g.x, g.y) > 3) {
+    // Góc của trọng lực trong mặt phẳng màn hình. Dùng hiệu số nên iPhone và Android cho cùng chiều.
+    const raw = Math.atan2(g.y, g.x); if (neutral == null) { neutral = raw; angle = 0; }
+    let d = raw - neutral; d = Math.atan2(Math.sin(d), Math.cos(d)); angle += (d - angle) * 0.35;
+    if (stickId == null) st.x = Math.max(-1, Math.min(1, angle / 0.6));
+  }
+  const pulse = (k) => { st[k] = true; st[k + 'n']++; push(true); setTimeout(() => { st[k] = false; push(true); }, 70); };
+  if (layout.motion === 'swing' && force > 15 && now > quiet) { quiet = now + 380; pulse('a'); }
+  if (layout.motion === 'jump' && force > 10 && now > quiet) { quiet = now + 500; pulse('a'); }
+  if (layout.motion === 'shake' && force > 9 && now > quiet) { quiet = now + 120; flip = !flip; pulse(flip || !layout.b ? 'a' : 'b'); }
+}

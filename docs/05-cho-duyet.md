@@ -1,0 +1,61 @@
+# Chờ anh duyệt
+
+Cập nhật 25/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm, 25 nhân vật quân cờ, ba bản sảnh), âm thanh, hiệu ứng nhỏ, nhạc nền và nút Cài đặt. Phần còn lại trong `docs/` vẫn là đề xuất.**
+
+## Anh đã chốt (24/12/2026)
+- Giữ bản nháp, duyệt lại rồi mới làm tiếp.
+- Bối cảnh: cả ba thế giới (làng quê, đồ chơi, vũ trụ kẹo màu).
+- Vận động: cả cảm biến điện thoại lẫn webcam.
+- Làm trọn Nón Bay trước. Bỏ nhân vật cóc, thay bằng dê.
+- Lập web admin riêng: bật tắt mọi cấu hình, duyệt hình nhân vật, bản đồ, vật phẩm **trước mọi việc khác**. Xem [06-admin.md](06-admin.md).
+- Game party đổi tên thành **Baby Mango: New World Adventure** (Em bé Xoài: Phiêu lưu thế giới mới).
+- Phong cách hình: bản hiện tại là **version 1, tạm chấp nhận ở mức thấp nhất**. Cần thêm **hai version nữa** nhiều chi tiết hơn, đẹp hơn; tham khảo Xuyên Việt. Xem [07-hinh-ba-version.md](07-hinh-ba-version.md).
+- **Duyệt 8 bản đồ và 21 vật phẩm.** Anh không nói version nên em ghi là **V3**; đổi được trong admin.
+- Thử nhân vật dạng quân cờ, hai tay lơ lửng. Tay là **quả cầu tròn xoe**, không phải nắm đấm có ngón. Xem [08-quan-co.md](08-quan-co.md).
+- Nút bấm phải ra chất game hơn. Xem [09-nut-bam.md](09-nut-bam.md).
+- Sảnh cũng phải có đủ ba version. Xem [03-sanh.md](03-sanh.md).
+- **25/12: duyệt cả 25 nhân vật quân cờ. Duyệt cả ba sảnh, bản nào chạy đi theo cấu hình.** Xem [03-sanh.md](03-sanh.md).
+- 25/12: bảng xếp hạng cũ xấu, làm lại. Xem [10-bang-xep-hang.md](10-bang-xep-hang.md).
+- **25/12: duyệt âm thanh và hiệu ứng nhỏ**, gồm: mỗi nhân vật một giọng, đang chơi thì điện thoại im, chậm nửa giây khi hạ người cuối, đồng hồ 10 giây cuối. Xem [11-am-thanh-hieu-ung.md](11-am-thanh-hieu-ung.md).
+- **25/12: duyệt lại nhạc nền:** sảnh bài 1, 2, 4; khi chơi bài 1, 2, 3; kết quả bài 3. Game phát lần lượt. Xem [12-nhac-nen.md](12-nhac-nen.md).
+- **25/12: duyệt nút Cài đặt** (nhạc, âm lượng, đổi bài). Xem [12-nhac-nen.md](12-nhac-nen.md).
+
+## Tình trạng thật
+| Phần | Trạng thái |
+|---|---|
+| Server, trang tay cầm, lớp gộp điều khiển | bản nháp đã code. Chưa thử điện thoại thật, chưa thử vận động |
+| Sảnh chính | xong hình, cả ba bản chạy theo cấu hình |
+| **Web admin** | mọi hình đã duyệt; sảnh duyệt được nhiều bản |
+| Nhạc nền | xong, 7 bài đang dùng trong 12 bài đã tải, chọn lại được trong admin |
+| Nút Cài đặt | xong ở sảnh và Nón Bay, điều khiển được bằng điện thoại. Chưa thử điện thoại thật |
+| Nón Bay | 8 sân, vật phẩm V3, nhân vật quân cờ, bảng xếp hạng mới. Máy đấu với máy trọn trận ở cả ba chế độ. **Chưa thử với điện thoại thật** |
+| Xích Lô Thần Tốc | chỉ có đặc tả |
+| Baby Mango: New World Adventure | chỉ có đặc tả |
+
+## Những điều em tự quyết, cần anh chốt
+| # | Điều tự quyết | Ở đâu |
+|---|---|---|
+| 1 | Em bé Xoài là nhân vật chính, dê Be đi cùng, ba thế giới là ba hành trình | games/em-be-xoai |
+| 2 | Giao diện kiểu tranh khắc gỗ dân gian, cảnh 3D dạng đất nặn | 00 |
+| 3 | Sảnh là hòn đảo, trẻ điều khiển con vật đi tới cổng game | 03 |
+| 4 | Thời tiết mô phỏng theo mùa, muốn thật thì khai tọa độ | 03 |
+| 6 | Party: 10 minigame đợt 1, 14 trò đợt sau | games/em-be-xoai |
+| 7 | Nón Bay: 8 sân, 3 chế độ, 6 bùa, thắng ở 8 điểm | games/non-bay |
+| 8 | Đua: 3 đường, 7 món đồ, 8 xe, tối đa 4 người chia màn hình | games/xich-lo |
+| 9 | Máy tự chơi thêm khi thiếu người | 00 |
+| 10 | Bản đồ, vật phẩm đã duyệt ghi là V3 | 06 |
+| 11 | Sân thuộc thế giới nào thì vũ khí ném và bùa theo thế giới đó | games/non-bay |
+| 12 | Trạm Bóng Nảy: vũ khí nảy tối đa 6 lần, chạm nấm thì nhanh lên | games/non-bay |
+| 13 | Dáng quân cờ làm cho cả 25 nhân vật, không chỉ một con mẫu | 08 |
+| 14 | Nút: khối nhựa viền mực, A vàng, B xanh lam giống nhau trên TV và điện thoại; nút chọn sân dùng ảnh sân thật | 09 |
+| 15 | "Đi theo cấu hình" hiểu là: chọn tay trong admin, hoặc tự chọn theo sức máy (mặc định) | 03 |
+| 16 | Trẻ chọn được cả 25 nhân vật, máy chơi thêm lấy ngẫu nhiên | 02 |
+| 17 | Trong Nón Bay vũ khí cầm ở tay phải, trước đây đội trên đầu | 08 |
+| 19 | Nhạc xoay vòng: sảnh hát tiếp chỗ đang dở, mỗi trận và mỗi lần kết quả sang bài kế | 12 |
+| 18 | Màn kết quả có bục trao giải 3D, phông theo thế giới của sân | 10 |
+
+## Giới hạn em giữ
+Lối chơi, nhịp độ, cách điều khiển bám sát thể loại. Tên, nhân vật, hình, màn chơi, nhạc là bản riêng, không chép của ba game gốc.
+
+## Cách làm tiếp
+Mỗi đợt: chốt câu hỏi → sửa đặc tả → ảnh dựng thật cho anh duyệt → code → chơi thử trọn vẹn → báo cáo.
