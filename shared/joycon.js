@@ -88,6 +88,8 @@ export function gamePad(g) {
   const dx = on(g, 15) - on(g, 14), dy = on(g, 12) - on(g, 13);
   return { a: on(g, 0), b: on(g, 1) || on(g, 7), start: on(g, 9), x: dx || g.axes[0] || 0, y: dy || -(g.axes[1] || 0) };
 }
+/** Cần bên phải của tay cầm có hai cần, để trò nhảy đọc cả hai. Joy-Con cầm lẻ một bên thì null. */
+export function canPhai(g) { return g.mapping === 'standard' && g.axes.length >= 4 && !['L', 'R'].includes(kindOf(g.id ?? '')) ? { x: g.axes[2] || 0, y: -(g.axes[3] || 0) } : null; }
 const names = (g, map) => new Set(Object.entries(map).filter(([, i]) => on(g, i)).map(([k]) => k));
 // Chrome xoay nút khi một bên dùng riêng (cầm ngang), nên phải xoay ngược lại để biết nút thật.
 const PAIR = { L: { up: 12, down: 13, left: 14, right: 15, l: 4, zl: 6, minus: 8, stick: 10, capture: 17, sl: 18, sr: 19 }, R: { b: 0, a: 1, y: 2, x: 3, r: 5, zr: 7, plus: 9, stick: 11, home: 16, sl: 20, sr: 21 } };

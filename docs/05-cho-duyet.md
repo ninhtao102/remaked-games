@@ -2,6 +2,8 @@
 
 Cập nhật 26/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm, 25 nhân vật quân cờ, ba bản sảnh), âm thanh, hiệu ứng nhỏ, nhạc nền và nút Cài đặt. Phần còn lại trong `docs/` vẫn là đề xuất.**
 
+**Trò 5 của Baby Mango**, [Nhảy bên bờ biển](games/em-be-xoai-05-nhay-bo-bien.md): anh duyệt hết 26/12, kể cả màn chơi. Còn chờ anh đứng thử bài nắm tay vẽ đường ở `/van-dong`.
+
 **Trò 4 của Baby Mango**, [Nhổ cột vàng](games/em-be-xoai-04-nho-cot-vang.md): anh duyệt 18 hình 26/12, ảnh đại diện Xoài, dặn sửa đuôi cá (đã sửa). Anh chốt: các bạn thật nhổ xong hết thì dừng trận, không đợi máy. **Anh duyệt trò 4 ngày 26/12.** Cùng ngày anh dặn giọng đọc của máy phải nhanh bằng giọng Trúc Ly (đã sửa). Ba bài vận động chưa có người thật thử.
 
 **Anh dặn 26/12:** chữ "kinh thư" đổi thành hình quyển kinh, đã làm. Trò nào anh duyệt xong thì không cần thử lại từ đầu, chỉ thử phần dùng chung có sửa.

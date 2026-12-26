@@ -208,6 +208,42 @@ export class TapTa {
   }
 }
 
+/** Số riêng của trò 5, đo bằng mấy phần thân (vai tới hông, người lớn khoảng nửa mét). */
+const VE = {
+  nguc: -0.45, quanh: 0.4, // hai tay nắm trước ngực thì thấp hơn vai chừng này; chỗ nghỉ riêng của từng bạn chỉ được lệch bấy nhiêu
+  ra: 0.24, du: 0.4, ngan: 0.3, ve: 0.2, // ra khỏi vùng ngực là lúc tính nhịp; vạch dài tới đây thì chốt hướng ngay; ngắn hơn mà đã quay về thì vẫn nhận nếu tới mức này; về gần chừng này thì vẽ tiếp được
+  ho: 0.75, cham: 0.7, // hai cổ tay cách nhau quá mức này là chưa nắm; mất hơn bấy nhiêu giây mới ra tới nơi thì là dời tay chứ không phải vẽ
+  yen: 0.5, quen: 0.35, // tay chậm hơn chừng này một giây, giữ bấy lâu, thì đó là chỗ nghỉ của bạn đó
+  vong: 0.12, nho: 1.1, // xoay: vòng nhỏ hơn mức này thì hướng không tin được; tâm vòng lấy theo bấy nhiêu giây gần nhất
+};
+/** Trò 5: nắm hai tay vẽ một đường theo hướng mũi tên (cách anh ra). Đo điểm giữa hai cổ tay so với vai nên thân nghiêng, nhún thoải mái. Chỉ tính vạch đi ra khỏi ngực, vạch thu về thì bỏ.
+ *  `goc`: độ, 0 là lên trời, 90 là sang tay phải của người chơi. `luc`: giờ tay ra khỏi vùng ngực. `vong`: đã khuấy được mấy vòng, từ lúc gọi xoay(true). */
+export class VeDuong {
+  constructor(mau, ti = 16 / 9) { this.mau = mau; this.ti = ti; this.nghi = mau?.nguc ? [...mau.nguc] : [0, VE.nguc]; this.o = 'san'; this.goc0 = null; this.truoc = null; this.lan = 0; this.luc = -9; this.goc = 0; this.yenTu = null; this.dem = null; this.vet = []; }
+  /** Bật lên khi tới phần XOAY, tắt khi hết. */
+  xoay(on) { this.dem = on ? { a: null, chieu: 0, nguoc: 0, tong: 0 } : null; }
+  xem(p, t) {
+    const T = than(p, this.ti), v = giua(p.diem, VAI), ro = CO.filter((i) => p.diem[i][3] >= SO.mo), [a, b] = CO.map((i) => p.diem[i]), ho = Math.hypot((a[0] - b[0]) * this.ti, a[1] - b[1]) / T, nam = ro.length > 0 && (ro.length < 2 || ho < VE.ho);
+    if (!nam) { this.o = 've'; this.max = 9; this.truoc = null; this.yenTu = null; return this.ra(null, false); }
+    const m = ro.length > 1 ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : p.diem[ro[0]], q = { x: (v[0] - m[0]) * this.ti / T, y: (v[1] - m[1]) / T, t }, o = this.truoc, dt = o ? Math.max(1e-3, t - o.t) : 0, toc = o ? Math.hypot(q.x - o.x, q.y - o.y) / dt : 9; this.truoc = q;
+    // chỗ nghỉ riêng: bé hay để tay ở bụng, người lớn ở ngực. Chỉ học lúc tay đứng yên gần ngực
+    if (toc < VE.yen && Math.hypot(q.x, q.y - VE.nguc) < VE.quanh) { this.yenTu ??= t; if (t - this.yenTu > VE.quen) { const k = 1 - Math.exp(-3 * dt); this.nghi[0] += (q.x - this.nghi[0]) * k; this.nghi[1] += (q.y - this.nghi[1]) * k; if (this.mau) this.mau.nguc = [...this.nghi]; } } else this.yenTu = null;
+    const r = Math.hypot(q.x - this.nghi[0], q.y - this.nghi[1]); let ve = null; q.r = r;
+    if (this.o === 've') { if (r >= (this.max ?? 9)) { this.max = r; this.min = r; } this.min = Math.min(this.min ?? r, r); /* còn đang đi ra thì chưa tính là thu về */ if (r <= this.min + 1e-9) this.goc0 = q; if (r < VE.ve || (this.min < 0.55 * (this.max ?? 1) && r > this.min + 0.08)) this.o = 'san'; }
+    if (this.o === 'san') { if (!this.goc0 || r <= this.goc0.r + 0.04) this.goc0 = q; const d = this.xa(q); if (d >= VE.ra) { const d0 = o && this.goc0 !== o ? this.xa(o) : 0; this.di = o ? o.t + (t - o.t) * kep((VE.ra - d0) / (d - d0 || 1)) : t; this.o = 'di'; this.dinh = null; } }
+    if (this.o === 'di') { const d = this.xa(q); if (!this.dinh || d > this.dinh.d) this.dinh = { ...q, d }; if (this.dinh.d >= VE.du || d < this.dinh.d * 0.85) { const k = this.dinh, cham = k.t - this.goc0.t > VE.cham; if (k.d >= VE.ngan && !cham) { ve = { goc: this.huong(k), luc: this.di }; this.lan++; this.luc = this.di; this.goc = ve.goc; } this.o = 've'; this.max = k.r; this.min = r; this.goc0 = q; } }
+    if (this.dem) this.quay(q, t); return this.ra(ve, true, q);
+  }
+  xa(q) { return Math.hypot(q.x - this.goc0.x, q.y - this.goc0.y); }
+  huong(q) { return (Math.atan2(q.x - this.goc0.x, q.y - this.goc0.y) * DO + 360) % 360; }
+  /** Khuấy vòng: tâm là giữa vùng tay vừa đi qua, nên vẽ vòng ở đâu, to nhỏ cỡ nào cũng đếm được. */
+  quay(q, t) {
+    this.vet = this.vet.filter((k) => t - k.t < VE.nho); this.vet.push(q); const [x, y] = ['x', 'y'].map((c) => { const l = this.vet.map((k) => k[c]); return q[c] - (Math.max(...l) + Math.min(...l)) / 2; }); if (Math.hypot(x, y) < VE.vong) return;
+    const e = this.dem, g = Math.atan2(y, x), d = e.a == null ? 0 : Math.atan2(Math.sin(g - e.a), Math.cos(g - e.a)), c = Math.sign(d); e.a = g; if (!c || Math.abs(d) > 2) return; /* nhảy qua tâm: đang lắc ngang chứ không phải khuấy */ if (!e.chieu) e.chieu = c; if (c === e.chieu) { e.tong += Math.max(0, Math.abs(d) - e.nguoc); e.nguoc = Math.max(0, e.nguoc - Math.abs(d)); } else if ((e.nguoc += Math.abs(d)) > 1.2) { e.chieu = c; e.tong += e.nguoc; e.nguoc = 0; }
+  }
+  ra(ve, nam, q) { return { nam, ve, vuon: !!ve, lan: this.lan, luc: this.luc, goc: this.goc, x: q ? q.x - this.nghi[0] : 0, y: q ? q.y - this.nghi[1] : 0, san: this.o === 'san', vong: this.dem ? this.dem.tong / (Math.PI * 2) : 0 }; }
+}
+
 /** Ai là ai: giữ đúng thứ tự người khi máy trả danh sách lộn xộn. Ghép theo chỗ đứng gần nhất. */
 export class XepNguoi {
   constructor(n) { this.cho = Array.from({ length: n }, () => null); }

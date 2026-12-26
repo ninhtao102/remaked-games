@@ -33,6 +33,16 @@ const VOC = {
   mau: { vai: 0.25, lung: 0.52, hong: 0.12, hongY: 0.68, dui: 0.36, ong: 0.36, bap: 0.31, cang: 0.33, dau: 0.36, nam: 0.1 },
   nguoi: { vai: 0.19, lung: 0.5, hong: 0.11, hongY: 0.86, dui: 0.45, ong: 0.45, bap: 0.28, cang: 0.26, dau: 0.25, nam: 0.07 },
 };
+/** Trò 5: hai tay nắm vào nhau ở điểm (x sang phải, y so với vai, z ra trước). Tự tính khuỷu, trả về hai cánh tay. */
+export function noiTay(x, y, z = 0.4) {
+  const S = VOC.mau, l1 = S.bap, l2 = S.cang + S.nam; return [-1, 1].map((d) => { let v = [x * d - S.vai + 0.07, y, z], L = Math.hypot(...v), m = (l1 + l2) * 0.985; if (L > m) { v = v.map((q) => q * m / L); L = m; } const k = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - k * k)), u = v.map((q) => q / L); let r = [0.75, -1, -0.1]; const t = r[0] * u[0] + r[1] * u[1] + r[2] * u[2]; r = r.map((q, i) => q - u[i] * t); const n = Math.hypot(...r) || 1, a = u.map((q, i) => q * k + r[i] / n * h); return [a, v.map((q, i) => q - a[i])]; });
+}
+const NGUC = noiTay(0, -0.2, 0.42);
+Object.assign(DANG, { nguc2: { tay: NGUC, tan: 0.35 } });
+/** Vẽ một đường từ ngực theo hướng `goc` (độ, 0 lên, 90 phải). */
+export const veDuong = (goc) => { const a = goc * PI / 180, x = Math.sin(a), y = Math.cos(a); return { tay: noiTay(x * 0.46, -0.2 + y * (y > 0 ? 0.62 : 0.4), 0.36), tan: 0.35 + Math.max(0, -y) * 0.25, quay: x * 12 }; };
+/** Khuấy vòng tròn trước ngực. */
+export const khuay = (a) => ({ tay: noiTay(Math.sin(a) * 0.3, -0.08 + Math.cos(a) * 0.3, 0.44), tan: 0.35 });
 const dem = (p) => [p.quay ?? 0, p.tan ?? 0, p.khom ?? 0, p.ghe ?? 0, ...p.tay.flatMap((t) => (typeof t === 'string' ? TAY[t] : t).flat()), p.sang ?? 0, p.buoc ?? 0, ...(p.di ?? [0, 0]), p.nam ?? 0, p.nhay ?? 0, p.ta ?? 0];
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Y = V(0, 1, 0), X = V(1, 0, 0);
 /** Khớp giữa của hai khúc nối nhau: đầu gối. `ra` là hướng gối chìa ra. */
@@ -89,7 +99,7 @@ export function makeSanMau() {
 
 /** Phần 3D của tờ hướng dẫn: bạn mẫu làm từng bước ở ô lớn, và một thế trong mỗi thẻ nhỏ. `o(ô)` đổi ô trong khung 1280 x 720 ra điểm màn hình. */
 export function makeToMau(hd, { buocNao, oThe, O_MAU }) {
-  const s = makeSanMau(), nho = hd.the.length > 4, cheo = (d) => (d === DANG.chay || d === DANG.thu ? 2.6 : d.buoc ? -5.2 * d.buoc : 0); let lech = 0, q = buocNao(hd, 0); s.mau.quayLung(!!hd.lung); s.mau.dat(q.b.d); const cao = hd.cao ?? (hd.lung ? 2.75 : 2.42);
-  return { scene: s.scene, tick(dt, t) { q = buocNao(hd, t); s.mau.pose(dt, q.b.d, { mood: q.b.vui ? 'vui' : 'thuong', nhanh: 12 }); lech += (cheo(q.b.d) - lech) * (1 - Math.exp(-7 * dt)); return q; },
+  const s = makeSanMau(), nho = hd.the.length > 4, dangCua = (q) => (typeof q.b.d === 'function' ? q.b.d(q.u) : q.b.d), cheo = (d) => (d === DANG.chay || d === DANG.thu ? 2.6 : d.buoc ? -5.2 * d.buoc : 0); let lech = 0, q = buocNao(hd, 0); s.mau.quayLung(!!hd.lung); s.mau.dat(dangCua(q)); const cao = hd.cao ?? (hd.lung ? 2.75 : 2.42);
+  return { scene: s.scene, tick(dt, t) { q = buocNao(hd, t); s.mau.pose(dt, dangCua(q), { mood: q.b.vui ? 'vui' : 'thuong', nhanh: hd.nhanh ?? 12 }); lech += (cheo(dangCua(q)) - lech) * (1 - Math.exp(-7 * dt)); return q; },
     ve(R, o) { s.ve(R, o(O_MAU), { cao, giua: hd.giua ?? (hd.lung ? 0.98 : 1.03), lech, cam: hd.lung ? 1.5 : 0.62 }); const l = s.mau.luu(); hd.the.forEach((e, i) => { if (e.hinh) return; s.mau.dat(e.d); s.ve(R, o(oThe(hd, i)), { cao: 2.3, giua: nho ? 0.97 : 1.0, lech: cheo(e.d) }); }); s.mau.tra(l); } };
 }

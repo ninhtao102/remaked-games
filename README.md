@@ -8,7 +8,7 @@ Bộ web game chơi chung trong nhà cho trẻ con. TV hoặc máy tính là mà
 |---|---|---|---|
 | [Nón Bay](#nón-bay) | Đấu trường ném nón | 1 đến 8 | Chơi được trọn vẹn |
 | [Xích Lô Thần Tốc](#xích-lô-thần-tốc) | Đua xích lô, chia màn hình | 1 đến 4 | Chơi được trọn vẹn |
-| [Baby Mango: New World Adventure](#baby-mango-new-world-adventure) | 43 mini game theo chuyện Tây Du | 1 đến 4 | Xong trò 1, 2, 3 và 4, đang làm từng trò |
+| [Baby Mango: New World Adventure](#baby-mango-new-world-adventure) | 43 mini game theo chuyện Tây Du | 1 đến 4 | Xong trò 1 đến 5, đang làm từng trò |
 
 Thiếu người thì máy vào chơi cùng.
 
@@ -138,6 +138,21 @@ Bốn bạn thi nhổ cột vàng ở sân Long Cung trong 55 giây. Kéo càng 
 | Màn hướng dẫn | Đang kéo | Bạn thắng khoe đồ |
 |---|---|---|
 | ![Cách chơi trò 4 bằng hai ngón tay](docs/anh/baby-mango-nho-cot-cach-choi.webp) | ![Bốn cột vừa nhô lên khỏi cát](docs/anh/baby-mango-nho-cot-dang-keo.webp) | ![Xoài thắng, giơ cây chổi](docs/anh/baby-mango-nho-cot-an-mung.webp) |
+
+### Trò 5: Nhảy bên bờ biển
+
+Hai đội thi nhảy trên bãi biển đêm. Mũi tên chạy từ biển vào theo nhạc, chạm vòng thì vuốt đúng hướng. Càng đúng nhịp càng nhiều điểm, "Tuyệt vời" liền nhau thì điểm tăng dần. Cuối bài là phần XOAY: vẽ vòng tròn thật nhanh để lấy thêm điểm.
+
+![Bốn bạn đang nhảy, Đội Rồng được Tuyệt vời 19 lần liền](docs/anh/baby-mango-nhay-bien.webp)
+
+- Trên điện thoại dùng **hai ngón cái cùng vuốt** theo hướng mũi tên.
+- Ở màn hướng dẫn, game đo xem TV chậm bao nhiêu rồi trừ đi, nên chiếu qua AirPlay vẫn canh nhịp được.
+- Mỗi trận phát một bài, trận sau đổi bài. Từ ba bạn trở lên, chơi lại thì đổi bạn cùng đội.
+- Mức Dễ có ít mũi tên hơn, hợp với bé nhỏ.
+
+| Màn hướng dẫn | Phần XOAY | Đội thắng |
+|---|---|---|
+| ![Cách chơi trò 5 bằng hai ngón cái](docs/anh/baby-mango-nhay-bien-cach-choi.webp) | ![Bốn bạn xoay trên sàn ô màu](docs/anh/baby-mango-nhay-bien-xoay.webp) | ![Đội Hổ ăn mừng bên bờ biển](docs/anh/baby-mango-nhay-bien-an-mung.webp) |
 
 Danh sách 43 trò và tiến độ: [docs/games/em-be-xoai.md](docs/games/em-be-xoai.md).
 

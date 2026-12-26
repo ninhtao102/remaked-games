@@ -1,17 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SO, gocNguc, goc90, bu, nguoc, LanTrung, LaiVo, CoVuon, Mau, XepNguoi, GioTay, latNguoc, VungTay, BuocThat, TapTa } from '../shared/van-dong/dong-tac.js';
+import { SO, gocNguc, goc90, bu, nguoc, LanTrung, LaiVo, CoVuon, Mau, XepNguoi, GioTay, latNguoc, VungTay, BuocThat, TapTa, VeDuong } from '../shared/van-dong/dong-tac.js';
 
 /** Người que đứng trước camera. quay: độ, dương là quay sang phải của mình. tay: [trái, phải], mỗi tay { v: hướng cánh tay trên, c: hướng cẳng tay } theo [ra trước, ra ngoài, lên]. */
 const XUONG = { v: [0, 0.1, -1], c: [0, 0, -1] }, LEN = { v: [0, 0.2, 1], c: [0, 0, 1] }, THANG = { v: [1, 0, 0], c: [1, 0, 0] }, CHEO = { v: [0.6, 0.8, 0], c: [0.6, 0.8, 0] }, HONG = { v: [-0.5, 0.4, -0.8], c: [0.8, -0.2, 0.1] }, GAT = { v: [0.4, 0.3, -0.8], c: [0.4, -0.9, 0.3] }, CHUM = { v: [0.3, 0.2, -0.9], c: [0.5, -0.7, 0.6] };
-function nguoi({ quay = 0, tay = [XUONG, XUONG], chan = 1, rong = 0.24, sang = 0, buoc = 0, x = 0.5, xa = 3, cao = 1, dung = false } = {}) {
-  if (!dung) return { khop: nguoi({ quay: nguoc(quay), tay, chan, rong, sang, buoc, x, xa, cao, dung: true }).khop, diem: nguoi({ quay, tay, chan, rong, sang, buoc, x, xa, cao, dung: true }).diem }; // máy đọc chiều sâu nhỏ hơn thật
+function nguoi({ quay = 0, tay = [XUONG, XUONG], chan = 1, rong = 0.24, sang = 0, buoc = 0, x = 0.5, xa = 3, cao = 1, noi = null, dung = false } = {}) { // noi: hai tay nắm vào nhau ở [sang phải, cao hơn vai] mấy mét
+  if (!dung) return { khop: nguoi({ quay: nguoc(quay), tay, chan, rong, sang, buoc, x, xa, cao, noi, dung: true }).khop, diem: nguoi({ quay, tay, chan, rong, sang, buoc, x, xa, cao, noi, dung: true }).diem }; // máy đọc chiều sâu nhỏ hơn thật
   const a = quay * Math.PI / 180, P = Array.from({ length: 33 }, () => [0, 0, 0]), don = (v) => { const l = Math.hypot(...v); return v.map((q) => q / l); };
   // hệ của người: truoc là phía ngực, trai là phía tay trái, len là lên trời → camera: x sang phải hình, y xuống, z ra xa camera
   const doi = (truoc, trai, len) => [trai * Math.cos(a) - truoc * Math.sin(a), -len, -truoc * Math.cos(a) - trai * Math.sin(a)];
   const dat = (i, tr, tl, l) => { P[i] = doi(tr * cao, tl * cao, l * cao); };
   dat(0, 0.1, 0, 0.72); dat(7, 0, 0.08, 0.72); dat(8, 0, -0.08, 0.72); dat(23, 0, 0.1, 0); dat(24, 0, -0.1, 0); dat(27, -buoc / 2, rong / 2 + sang, -0.85 * chan); dat(28, buoc / 2, -rong / 2 + sang, -0.85 * chan); // sang: hông dồn sang phải bao nhiêu mét, buoc: chân phải ra trước bao nhiêu mét
-  [1, -1].forEach((d, i) => { const { v, c } = tay[i], V = don(v), C = don(c), S = [0, 0.18 * d, 0.5], E = [S[0] + V[0] * 0.28, S[1] + V[1] * d * 0.28, S[2] + V[2] * 0.28], W = [E[0] + C[0] * 0.25, E[1] + C[1] * d * 0.25, E[2] + C[2] * 0.25]; dat(11 + i, ...S); dat(13 + i, ...E); dat(15 + i, ...W); });
+  [1, -1].forEach((d, i) => { const { v, c } = tay[i], V = don(v), C = don(c), S = [0, 0.18 * d, 0.5], E = [S[0] + V[0] * 0.28, S[1] + V[1] * d * 0.28, S[2] + V[2] * 0.28], W = [E[0] + C[0] * 0.25, E[1] + C[1] * d * 0.25, E[2] + C[2] * 0.25]; dat(11 + i, ...S); dat(13 + i, ...E); dat(15 + i, ...W); if (noi) dat(15 + i, 0.28, 0.035 * d - noi[0], 0.5 + noi[1]); });
   const f = 0.87; return { khop: P.map((q) => [...q, 1]), diem: P.map((q) => [x + q[0] * f / (xa + q[2]), 0.55 + (q[1] - 0.1) * f * 16 / 9 / (xa + q[2]), q[2], 1]) };
 }
 const mauCua = (o) => { const m = new Mau(); for (let i = 0; i < 20; i++) m.them(nguoi(o)); return m; };
@@ -147,4 +147,24 @@ test('trò 4: burpee tính một cái, nằm khuất khỏi khung hình cũng t�
   assert.equal(dem(tap([[1, HA], [0.5, { chan: 0.55 }], [0.8, { nam: 1 }], [0.6, HA], [0.4, LEN_TAY], [0.8, HA], [0.5, LEN_TAY], [0.4, HA]])), 'burpee,ta', 'đứng dậy rồi mới nhảy giơ tay vẫn là một cái, lần giơ tay sau mới là nâng tạ');
   const b = [[0.5, { chan: 0.55 }], [0.7, { chan: 0.9, nam: 1 }], [0.5, { chan: 0.6, nam: 0.3 }], [0.4, LEN_TAY], [0.5, HA]]; for (const hz of [10, 15, 30]) assert.equal(dem(tap([[1, HA], ...b, ...b], { hz })), 'burpee,burpee', `${hz} hình một giây`);
   assert.equal(dem(tap([[1, HA], [0.5, { chan: 0.55 }], [1.4, { vang: true }], [0.4, { chan: 0.6 }], [0.4, LEN_TAY], [0.5, HA]])), 'burpee'); assert.equal(dem(tap([[1, HA], [1.4, { vang: true }], [1, HA]])), '', 'chỉ đi khuất rồi quay lại thì không tính');
+});
+
+/** Người giả nắm hai tay vẽ các hướng, mỗi `nhip` giây một vạch dài `dai` mét, ra rồi thu về. nghi: chỗ để tay lúc nghỉ. */
+const veThu = (huong, { nhip = 0.92, dai = 0.24, ra = 0.17, ve = 0.24, hz = 24, nghi = [0, -0.22], rung = 0.006, o = {}, mau = mauCua({}), ho = 0 } = {}) => {
+  const m = new VeDuong(mau), l = []; let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647) - 0.5; for (let t = 0; t < 1 + huong.length * nhip; t += 1 / hz) { const k = Math.floor((t - 1) / nhip), u = t - 1 - k * nhip, g = huong[k] * Math.PI / 180, d = k < 0 ? 0 : u < ra ? Math.sin(u / ra * Math.PI / 2) : u < ra + ve ? 1 - Math.sin((u - ra) / ve * Math.PI / 2) : 0, p = nguoi({ ...o, noi: [nghi[0] + (Math.sin(g) * d * dai || 0) + rnd() * rung, nghi[1] + (Math.cos(g) * d * dai || 0) + rnd() * rung] }); if (ho) { p.diem[15][0] += ho; p.diem[16][0] -= ho; } const r = m.xem(p, t); if (r.ve) l.push({ ...r.ve, k, tre: r.ve.luc - 1 - k * nhip }); } return l;
+};
+const TAM = [0, 45, 90, 135, 180, 225, 270, 315], lech = (a, b) => Math.abs(((a - b + 540) % 360) - 180), dungHuong = (l, h, n = 35) => l.length === h.length && l.every((e, i) => e.k === i && lech(e.goc, h[i]) < n);
+test('trò 5: nắm tay vẽ đủ tám hướng, mỗi vạch một lần, thu tay về không tính', () => {
+  const h = [...TAM, 0, 180, 90, 270, 45, 225, 315, 135], l = veThu(h); assert.ok(dungHuong(l, h, 12), JSON.stringify(l.map((e) => [e.k, Math.round(e.goc)]))); assert.ok(l.every((e) => e.tre > 0 && e.tre < 0.12), 'tính nhịp lúc tay ra khỏi ngực');
+  for (const o of [{ dai: 0.17 }, { dai: 0.42, ra: 0.24 }, { hz: 15 }, { nghi: [0.03, -0.32] }, { nghi: [0, -0.12] }, { o: { x: 0.2, xa: 4 } }, { o: { quay: 12 } }, { ho: 0.02 }]) assert.ok(dungHuong(veThu(h, o), h, 25), JSON.stringify(o) + JSON.stringify(veThu(h, o).map((e) => [e.k, Math.round(e.goc)])));
+});
+test('trò 5: trẻ con vẽ nhỏ hơn vẫn nhận, nhịp nhanh 0,46 giây thu tay chưa hết vẫn nhận', () => {
+  const be = mauCua({ cao: 0.62 }), h = [...TAM]; assert.ok(dungHuong(veThu(h, { o: { cao: 0.62 }, mau: be, nghi: [0, -0.14 / 0.62 * 1], dai: 0.24 }), h, 20)); const n = [45, 315, 45, 315, 0, 45, 315, 45, 315]; assert.ok(dungHuong(veThu(n, { nhip: 0.46, ra: 0.15, ve: 0.24, hz: 24 }), n, 30));
+});
+test('trò 5: giữ yên, dời tay chậm, hai tay buông thì không ra vạch nào', () => {
+  assert.equal(veThu([0, 0, 0], { dai: 0.05 }).length, 0); assert.equal(veThu([90], { nhip: 5, ra: 3, ve: 1.5 }).length, 0, 'dời tay thật chậm'); const m = new VeDuong(mauCua({})); let n = 0; for (let t = 0; t < 2; t += 1 / 24) n += !!m.xem(nguoi({ tay: Math.sin(t * 6) > 0 ? [LEN, XUONG] : [XUONG, LEN] }), t).ve; assert.equal(n, 0);
+  const a = new VeDuong(mauCua({})); let r; for (let t = 0; t < 1; t += 1 / 24) r = a.xem(nguoi({ noi: [0, -0.22] }), t); for (let t = 1; t < 3; t += 1 / 24) r = a.xem(nguoi({ noi: [0, 0.1] }), t); assert.equal(r.lan, 1, 'vẽ rồi giữ đó thì chỉ một vạch');
+});
+test('trò 5: xoay thì đếm vòng, chiều nào cũng được, lắc qua lắc lại không tính', () => {
+  const chay = (f) => { const m = new VeDuong(mauCua({})); m.xoay(true); let r; for (let t = 0; t < 6; t += 1 / 24) r = m.xem(nguoi({ noi: f(t) }), t); return r.vong; }; for (const c of [1, -1]) for (const R of [0.12, 0.25]) { const v = chay((t) => [Math.cos(t * 1.4 * Math.PI * 2) * R * c, -0.2 + Math.sin(t * 1.4 * Math.PI * 2) * R]); assert.ok(v > 7 && v < 8.8, `${c} ${R}: ${v}`); } assert.ok(chay((t) => [Math.sin(t * 9) * 0.2, -0.2]) < 0.6 * 6);
 });

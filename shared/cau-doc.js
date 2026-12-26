@@ -19,6 +19,8 @@ export const CAU = {
   rong: 'Đội Rồng!', ho: 'Đội Hổ!', rongLua: 'Đội Rồng bốc lửa!', hoLua: 'Đội Hổ bốc lửa!', rongThang: 'Đội Rồng thắng!', hoThang: 'Đội Hổ thắng!', doiVai: 'Đổi vai nào!', luiRa: 'Bạn nghỉ lùi ra ngoài nhé, lượt sau tới bạn!', nhieuDa: 'Đá rơi nhiều hơn rồi, cẩn thận nhé!',
   // trò 4, Nhổ cột vàng
   hdCot: 'Giữ nút Nắm, đẩy cần lên để kéo, rồi thả ra làm lại!', thuCot: 'Ai cũng kéo thử một cái nhé!', nhacCot: 'Giữ nút Nắm rồi đẩy cần lên nào!', nhacBai: 'Nâng tay, squat hay burpee, bài nào cũng được!',
+  // trò 5, Nhảy bên bờ biển
+  gapDoi: 'Đội Rồng gặp Đội Hổ!', hdNhay: 'Mũi tên chạm vòng thì hai ngón cùng vuốt theo hướng mũi tên!', hdNhayVd: 'Nắm hai tay trước ngực. Mũi tên chạm vòng thì vẽ một đường theo hướng mũi tên!', thuNhay: 'Ai cũng vuốt thử theo mũi tên nhé!', xoayNao: 'Xoay thật nhanh nào!',
   thuTrung: 'Ai cũng gạt thử một vòng nhé!', thuNa: 'Ai cũng bấm thử một cái nhé!', duoc: 'Được rồi! Vào trận thôi!', dienThoai: 'Trò này chơi bằng điện thoại. Quét mã ở sảnh để vào chơi nhé!',
   // trong trận
   ba: 'Ba!', hai: 'Hai!', mot: 'Một!', di: 'Đi thôi!', batDau: 'Bắt đầu!', ketThuc: 'Kết thúc!', hoa: 'Hòa nhau rồi!', motTim: 'Ai cũng chỉ còn một tim thôi! Cố lên!', nut: 'Vách núi sắp nứt! Chạy vào trong mau!', muoiGiay: 'Còn mười giây nữa thôi!', luotCuoi: 'Lượt cuối rồi! Cố lên!', vongCuoi: 'Vòng cuối rồi! Tăng tốc nào!', tamDung: 'Tạm dừng!', choiTiep: 'Chơi tiếp nào!',

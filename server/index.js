@@ -126,7 +126,7 @@ async function handler(req, res) {
   if (p === '/api/van-dong' && req.method === 'POST') {
     if (!sameOrigin(req) || !/^(::1|(::ffff:)?127\.)/.test(req.socket.remoteAddress ?? '')) { res.writeHead(403).end(); return; }
     const l = []; let n = 0; for await (const c of req) { l.push(c); n += c.length; if (n > 8e6) { res.writeHead(413).end(); return; } }
-    let d; try { d = JSON.parse(Buffer.concat(l)); } catch { res.writeHead(400).end(); return; } if (!['trung', 'xichlo', 'na', 'nem', 'buoc', 'xoay', 'ta'].includes(d?.tro)) { res.writeHead(400).end(); return; }
+    let d; try { d = JSON.parse(Buffer.concat(l)); } catch { res.writeHead(400).end(); return; } if (!['trung', 'xichlo', 'na', 'nem', 'buoc', 'xoay', 'ta', 've'].includes(d?.tro)) { res.writeHead(400).end(); return; }
     const dir = path.join(ROOT, 'data/van-dong'); await fs.promises.mkdir(dir, { recursive: true }); await fs.promises.writeFile(path.join(dir, `${new Date().toISOString().replace(/[:.]/g, '-')}-${d.tro}${d.gia ? '-gia' : ''}.json`), JSON.stringify(d));
     for (const f of (await fs.promises.readdir(dir)).sort().slice(0, -40)) await fs.promises.rm(path.join(dir, f)); json({ ok: true }); return;
   }

@@ -20,4 +20,6 @@ export const TRACKS = {
     t('champions-victory-winner', 'Champions Victory Winner', 'MFCC', 333682, -7.2, 0.4, 68.8, 'Kiểu nhạc vinh danh nhà vô địch, dồn dập.', true),
     t('mid-autumn-festival', 'Mid Autumn Festival', 'VPRODMUSIC', 144765, -13.6, 1.6, 155.6, 'Không khí Trung thu, đều, dài hơn hai phút.', true),
   ],
+  // riêng của trò 5 Baby Mango, thêm vào sau bài em soạn. phach: một phách mấy giây. dau: giây ứng với phách 0 của trò; bắt đầu từ phách 16 của bài thì phần XOAY rơi đúng đoạn cao trào cuối (đo 26/12)
+  nhay5: [{ ...t('travel-2026', 'Travel 2026', 'kawaiiwork', 574939, -9, 0, 160.5, 'Nhạc nhảy vui, có đoạn lặng rồi dồn lên. 128 phách một phút, nên mũi tên chậm hơn bản gốc một chút.'), phach: 60 / 128, dau: 7.53 }],
 };

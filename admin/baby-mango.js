@@ -14,9 +14,11 @@ import { AI, C, TEN, chon, it, man } from '/admin/bm-mau.js';
 import { KINDS as K2, studio as studio2 } from '/admin/baby-mango-2.js';
 import { KINDS as K3, studio as studio3 } from '/admin/baby-mango-3.js';
 import { KINDS as K4, studio as studio4 } from '/admin/baby-mango-4.js';
+import { KINDS as K5, studio as studio5 } from '/admin/baby-mango-5.js';
 
 await Promise.allSettled(['800 40px Baloo', '700 20px BVN'].map((f) => document.fonts.load(f, '1ấđA')));
 export const KINDS = {
+  ...K5,
   ...K4,
   ...K3,
   ...K2,
@@ -36,7 +38,7 @@ export function canhChoi(v, { scene, hemi, key }, trung = true) {
 }
 const nhin = (cam, a = 0, k = 1) => { const [x, y, z] = NHIN.pos, q = z * k; cam.fov = NHIN.fov; cam.position.set(Math.sin(a) * q + x, y * k, Math.cos(a) * q); cam.lookAt(...NHIN.look); };
 
-export function studio(kind, item, v, env) { return K4[kind] ? studio4(kind, item, v, env) : K3[kind] ? studio3(kind, item, v, env) : K2[kind] ? studio2(kind, item, v, env) : atDetail(v, () => dung(kind, item, v, env)); }
+export function studio(kind, item, v, env) { return K5[kind] ? studio5(kind, item, v, env) : K4[kind] ? studio4(kind, item, v, env) : K3[kind] ? studio3(kind, item, v, env) : K2[kind] ? studio2(kind, item, v, env) : atDetail(v, () => dung(kind, item, v, env)); }
 function dung(kind, { id }, v, env) {
   const { scene, cam, small, key } = env, hop = new THREE.Group();
   if (kind === 'phuc') {

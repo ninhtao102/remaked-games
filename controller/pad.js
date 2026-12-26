@@ -5,6 +5,7 @@ import { HERO, WORLDS } from '/shared/roster.js';
 import { icon } from '/shared/icons.js';
 import { juice, boing } from '/shared/juice.js';
 import { truc, nghieng } from './nghieng.js';
+import { taoVuot } from './vuot.js';
 const $ = (s) => document.querySelector(s);
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* chế độ riêng tư */ } } };
 const uid = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -76,7 +77,7 @@ function onMessage(m) {
   } else if (m.t === 'layout') setLayout(m.layout);
   else if (m.t === 'color') { $('#pad').style.setProperty('--me', `color-mix(in srgb,${m.color},#1c1020 14%)`); $('#pad').style.setProperty('--mau', m.color); }
   else if (m.t === 'ping') link?.send({ t: 'pong', k: m.k });
-  else if (m.t === 'tim') layout.keo ? veKeo(m) : layout.nut ? veNut(m) : layout.vai ? veVai(m) : veTim(m);
+  else if (m.t === 'tim') layout.vuot ? veVuot(m) : layout.keo ? veKeo(m) : layout.nut ? veNut(m) : layout.vai ? veVai(m) : veTim(m);
   else if (m.t === 'buzz') { rung(m.ms); react(m); }
   else if (m.t === 'full') $('#state').textContent = 'Phòng đã đủ 8 bạn';
 }
@@ -110,10 +111,17 @@ function veVai({ so, con, loai }) {
 }
 /** Trò hai ngón (Nhổ cột vàng): trái đẩy cần lên, phải giữ NẮM. con: 1 là còn đang kéo, 0 là nhổ được rồi. */
 function veKeo({ so, con }) { $('#tim').hidden = !so; if (so) { $('#so').textContent = so; $('#tim').dataset.so = so; } const h = !so ? 'Lượt sau tới bạn nhé' : con ? layout.hint ?? '' : 'Nhổ được rồi! Cổ vũ các bạn nào'; if ($('#hint').textContent !== h) $('#hint').textContent = h; }
+/** Trò nhảy (Nhảy bên bờ biển): hai ô, mỗi ngón cái vuốt một ô. Đầu màn ghi số chỗ ngồi và đội. */
+function veVuot({ so, loai }) { const e = $('#tim'); e.hidden = !so; if (!so) { $('#hint').textContent = 'Lượt sau tới bạn nhé'; return; } $('#so').textContent = so; e.dataset.so = so; e.dataset.doi = loai ? 'ho' : 'rong'; const t = loai ? 'Đội Hổ' : 'Đội Rồng'; if ($('#mang').textContent !== t) { $('#mang').innerHTML = '<span></span>'; $('#mang span').textContent = t; } if (!nhacNgon) $('#hint').textContent = layout.hint ?? ''; }
+let nhacNgon = 0; const vuot = taoVuot($('#vuot'), {
+  gat: (goc, cach) => { st.v = (st.v ?? 0) + 1; st.g = Math.round(goc) % 360; st.vt = Math.round(cach); rung(12); push(true); },
+  xoay: (vong) => { st.q = +vong.toFixed(2); push(false); },
+  mot: () => { clearTimeout(nhacNgon); $('#hint').textContent = 'Vuốt cả hai ngón cùng lúc nhé'; nhacNgon = setTimeout(() => { nhacNgon = 0; if (layout.vuot) $('#hint').textContent = layout.hint ?? ''; }, 1800); },
+});
 let lastSent = '', lastAt = 0;
 function push(force) {
   if (!link) return;
-  const s = JSON.stringify([+st.x.toFixed(2), +st.y.toFixed(2), st.a, st.b, st.an, st.bn]);
+  const s = JSON.stringify([+st.x.toFixed(2), +st.y.toFixed(2), st.a, st.b, st.an, st.bn, st.v, st.q]);
   const now = performance.now();
   if (!force && (s === lastSent ? now - lastAt < 1000 : now - lastAt < 15)) return;
   lastSent = s; lastAt = now; link.send({ t: 'in', ...st });
@@ -129,12 +137,12 @@ function setLayout(l) {
   pad.classList.toggle('tap', l.kind === 'tap'); pad.classList.toggle('solo', l.kind === 'tap' && !l.b);
   for (const k of ['a', 'b']) { const e = $('#' + k), t = l[k] ?? ''; e.innerHTML = `${icon(LOOK[t])}<span class="t"></span><i class="wave"></i>`; e.querySelector('.t').textContent = t; e.hidden = !t; }
   khoa = false; pad.classList.remove('khoa'); pad.classList.toggle('nut', !!l.nut); if (l.nut) { $('#a').innerHTML = `${THUT}<i class="wave"></i>`; $('#a').setAttribute('aria-label', l.a); } else $('#a').removeAttribute('aria-label');
-  pad.classList.toggle('mot', !!l.tim || !!l.vai); pad.classList.toggle('vai', !!l.vai); pad.classList.toggle('keo', !!l.keo); pad.classList.remove('ngang'); $('#mang').textContent = ''; $('#tim').hidden = true; timCu = null; if (l.motion === 'tilt' || typeof neutral === 'object') neutral = null;
+  pad.classList.toggle('mot', !!l.tim || !!l.vai); pad.classList.toggle('vai', !!l.vai); pad.classList.toggle('keo', !!l.keo); pad.classList.toggle('vuot', !!l.vuot); vuot.bat(!!l.vuot); if (l.vuot) { st.v ??= 0; st.g ??= 0; st.vt ??= 0; st.q ??= 0; } pad.classList.remove('ngang'); $('#mang').textContent = ''; $('#tim').hidden = true; timCu = null; if (l.motion === 'tilt' || typeof neutral === 'object') neutral = null;
   release(); hint();
 }
 const MOVES = { tilt: 'Nghiêng máy về hướng nào thì lăn về hướng đó', steer: 'Nghiêng máy như vô lăng', swing: 'Vung tay để đánh', shake: 'Lắc thật nhanh', jump: 'Nhún người để nhảy' };
 function hint() { $('#hint').textContent = motionOn && layout.motion ? `${MOVES[layout.motion]}. Cầm chắc máy nhé!` : layout.hint ?? ''; }
-function release() { st.a = st.b = false; st.x = st.y = 0; stickId = null; $('#a').classList.remove('on'); $('#b').classList.remove('on'); $('#knob').style.transform = ''; aim(0, 0); push(true); }
+function release() { vuot.tha(); st.a = st.b = false; st.x = st.y = 0; stickId = null; $('#a').classList.remove('on'); $('#b').classList.remove('on'); $('#knob').style.transform = ''; aim(0, 0); push(true); }
 /** Mũi tên quanh cần gạt sáng theo hướng đang đẩy. */
 function aim(x, y) { const k = Math.hypot(x, y) < 0.35 ? -1 : ((Math.round(Math.atan2(x, y) / (Math.PI / 2)) % 4) + 4) % 4; if (k !== aim.k) { aim.k = k; document.querySelectorAll('#base path').forEach((e, i) => e.classList.toggle('sang', i === k)); } }
 function press(k, on) {

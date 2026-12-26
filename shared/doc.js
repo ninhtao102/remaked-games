@@ -66,7 +66,9 @@ addEventListener('muted', () => { if (isMuted()) im(); }); document.addEventList
 /** Đọc tờ hướng dẫn khớp với hình đang chạy: sang bước nào đọc câu bước đó. Lần sau trong buổi chỉ đọc tên động tác. */
 export function docHuongDan(hd, khoa) {
   const da = new Set(); let cu = -1, roi = false; try { roi = !!sessionStorage.getItem('doc.hd.' + khoa); } catch { /* chế độ riêng tư */ }
+  // tờ chạy theo nhạc (trò nhảy) thì hình không đợi giọng: đọc một lượt ở đầu, tới bước có `noi` thì đọc thêm
+  if (hd.doc) return { buoc(i) { if (i === cu) return; const dau = cu < 0, b = hd.buoc[i]; cu = i; if (dau) noi(roi ? hd.doc.slice(-1) : hd.doc, { cho: 0.3 }); else if (b.noi && !da.has(i)) { da.add(i); noi(b.chu, { nhe: true }); try { sessionStorage.setItem('doc.hd.' + khoa, '1'); } catch { /* chế độ riêng tư */ } } } };
   // câu dài hơn hình thì kéo dài bước đó ra cho kịp nghe
-  if (!roi) for (const b of hd.buoc) { b.goc ??= b.s; const g = giayDoc(b.chu); b.s = g ? Math.max(b.goc, g + 0.35) : b.goc; }
+  if (!roi) for (const b of hd.buoc) { b.giay0 ??= b.s; const g = giayDoc(b.chu); b.s = g ? Math.max(b.giay0, g + 0.35) : b.giay0; }
   return { buoc(i) { if (i === cu) return; cu = i; const b = hd.buoc[i], s = roi ? hd.the[b.the].a : b.chu; if (da.has(s)) return; da.add(s); noi(s); if (i === hd.buoc.length - 1) { try { sessionStorage.setItem('doc.hd.' + khoa, '1'); } catch { /* chế độ riêng tư */ } } } };
 }

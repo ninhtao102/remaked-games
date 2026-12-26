@@ -1,3 +1,4 @@
+import { TRACKS } from '../shared/tracks.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TrungDa, SO, MUC, CHO, seeded } from '../games/em-be-xoai/tro/trung-da-luat.js';
@@ -186,4 +187,61 @@ test('trò 4: các bạn thật nhổ xong hết thì dừng, không đợi máy
   let g = moi(2); chay(g, 10); len(g, 0); chay(g, 5); assert.ok(!g.xong, 'còn một bạn thật đang kéo'); len(g, 1); chay(g, 1.5); assert.ok(!g.xong, 'nán lại cho thấy cột bật ra'); chay(g, 1); assert.ok(g.xong && g.t < 18, `dừng ở ${g.t}`); assert.ok(g.nguoi[2].xong == null && g.nguoi[2].o === 'met'); assert.deepEqual(g.hang().slice(0, 2).map((h) => h.i), [0, 1]);
   g = moi(2); chay(g, 10); g.thay(1, true); len(g, 0); chay(g, 4); assert.ok(!g.xong); g.thay(1, false); chay(g, 8); assert.ok(!g.xong, 'vào lại kịp thì đợi tiếp'); g.thay(1, true); chay(g, 6.5); assert.ok(g.xong, 'không vào lại thì thôi đợi');
   g = moi(1); g.thay(0, true); chay(g, 20); assert.ok(!g.xong, 'chưa ai xong thì chưa dừng'); g = moi(0); len(g, 0); chay(g, 10); assert.ok(!g.xong, 'trận toàn máy đợi cả bốn');
+});
+
+/* ---------- Trò 5, Nhảy bên bờ biển ---------- */
+const NB = await import('../games/em-be-xoai/tro/nhay-bien-luat.js');
+const rndCua = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647), diNhay = (g, moi) => { const l = []; while (!g.xong) { g.toi(g.t + 1 / 60); moi?.(g); l.push(...g.lay()); } return l; };
+/** Người giả gạt mọi mũi tên, lệch `d` giây. */
+const nhayDeu = (d, o = {}) => { const g = new NB.NhayBien({ ban: [{ cach: o.cach }, { may: true }, { may: true }, { may: true }], rnd: rndCua(5), ...o }); let k = 0; const l = diNhay(g, () => { while (k < g.mui.length && g.t >= g.mui[k].t + d) { g.gat(0, g.mui[k].goc + (o.xoay ?? 0), g.mui[k].t + d); k++; } }); return { g, l }; };
+
+test('trò 5: bài đủ 139 mũi tên đúng tám hướng, bài thưa không có hai mũi tên gần hơn hai phách', () => {
+  assert.equal(NB.BAI_DU.length, 139); assert.ok(NB.BAI_DU.every((m, k, l) => m.h in NB.HUONG && (!k || m.p > l[k - 1].p))); assert.ok(NB.BAI_THUA.length >= 95 && NB.BAI_THUA.length <= 110); assert.ok(NB.BAI_THUA.every((m, k, l) => !k || m.p - l[k - 1].p >= 2)); assert.deepEqual(new Set(NB.BAI_THUA.map((m) => m.h)).size, 8);
+  assert.ok(NB.BAI_DU[0].p * NB.SO.phach >= NB.SO.bay, 'mũi tên đầu kịp trôi từ xa tới'); assert.ok(NB.BAI_DU.at(-1).p < NB.SO.xoay[0]); assert.equal(NB.chonBai('de', false), 'thua'); assert.equal(NB.chonBai('ac', true), 'thua'); assert.equal(NB.chonBai('thuong', false), 'du');
+});
+test('trò 5: điểm liền chuỗi khớp video, vòng xoay sau nhiều điểm hơn vòng trước', () => {
+  assert.deepEqual([...Array(12).keys()].map(NB.diemLien), [57, 58, 59, 60, 61, 63, 64, 66, 68, 70, 72, 74]); for (const [n, d] of [[44, 81], [59, 135], [77, 217]]) assert.ok(Math.abs(NB.diemXoay(n) - d) <= 3);
+});
+test('trò 5: lệch nhịp nhiều thì mức thấp dần, sai hướng là trượt và đứt chuỗi', () => {
+  assert.deepEqual(nhayDeu(0.05).g.ban[0].dem, [0, 0, 0, 139]); assert.deepEqual(nhayDeu(-0.1).g.ban[0].dem, [0, 0, 139, 0]); assert.deepEqual(nhayDeu(0.18).g.ban[0].dem, [0, 139, 0, 0]); assert.equal(nhayDeu(0.18, { cach: 'vd' }).g.ban[0].dem[2], 108); assert.deepEqual(nhayDeu(0, { xoay: 30 }).g.ban[0].dem, [0, 0, 0, 139]); assert.deepEqual(nhayDeu(0, { xoay: 45 }).g.ban[0].dem, [139, 0, 0, 0]);
+  const g = new NB.NhayBien({ ban: [{}, {}, {}, {}] }), m = g.mui; g.toi(m[0].t); assert.equal(g.gat(0, m[0].goc), 3); g.toi(m[1].t); assert.equal(g.gat(0, m[1].goc), 3); assert.equal(g.ban[0].lien, 2); g.toi(m[2].t); assert.equal(g.gat(0, m[2].goc + 180), 0); assert.equal(g.ban[0].lien, 0); assert.equal(g.ban[0].diem, 115); assert.equal(g.gat(0, 0, m[3].t - 0.6), null, 'gạt lúc không có mũi tên thì không phạt'); assert.equal(g.ban[1].dem[0], 2, 'không gạt là trượt');
+});
+test('trò 5: TV chậm 0,3 giây thì chỉnh nhịp xong lại đúng, vận động trừ thêm thói quen riêng', () => {
+  const c = new NB.ChinhNhip(['can', 'can', 'vd', null]); for (let k = 0; k < 6; k++) { c.them(0, 0.3 + (k % 2) * 0.03); c.them(1, 0.29); c.them(2, 0.46); } c.them(0, 5); assert.ok(c.du(0) && c.du(2) && !c.du(3)); const l = c.chot(); assert.ok(Math.abs(l[0] - 0.31) < 0.03 && l[0] === l[1]); assert.ok(Math.abs(l[2] - 0.46) < 0.02);
+  assert.equal(nhayDeu(0.3).g.ban[0].dem[0], 139); assert.deepEqual(nhayDeu(0.3, { lech: [0.31, 0, 0, 0] }).g.ban[0].dem, [0, 0, 0, 139]); const e = new NB.ChinhNhip(['can']); for (let k = 0; k < 5; k++) e.them(0, -0.1); assert.deepEqual(e.chot(), [0], 'gạt sớm thì không phải do TV');
+});
+test('trò 5: hai ngón vuốt cùng hướng mới tính, đếm vòng không bị rung đánh lừa', () => {
+  const h = new NB.HaiNgon(); assert.equal(h.vuot(0, 40, 1), null); const r = h.vuot(1, 50, 1.1); assert.ok(Math.abs(r.goc - 45) < 1e-6 && Math.abs(r.t - 1.05) < 1e-9); h.vuot(0, 350, 2); assert.ok(NB.lechHuong(h.vuot(1, 10, 2.05).goc, 0) < 1e-6); h.vuot(0, 0, 3); assert.equal(h.vuot(1, 180, 3.05), null); h.vuot(0, 90, 4); assert.equal(h.vuot(1, 90, 4.5), null);
+  for (const s of [1, -1]) { const d = new NB.DemVong(); for (let k = 0; k <= 300; k++) { const a = s * k / 100 * Math.PI * 2 + Math.sin(k * 2.3) * 0.04; d.xem(Math.cos(a), Math.sin(a)); } assert.ok(Math.abs(d.vong - 3) < 0.1, String(d.vong)); } const y = new NB.DemVong(); for (let k = 0; k < 600; k++) { const a = Math.sin(k / 6) * 0.4; y.xem(Math.cos(a), Math.sin(a)); } assert.ok(y.vong < 0.3, 'lắc qua lắc lại không phải xoay: ' + y.vong);
+});
+test('trò 5: máy ba mức mạnh dần, chia hai đội, thắng được ba quyển, hòa thì cả bốn', () => {
+  const tb = {}; for (const muc of ['de', 'thuong', 'ac']) { let s = 0; for (let h = 1; h <= 12; h++) { const g = new NB.NhayBien({ ban: Array(4).fill({ may: true }), muc, bai: 'du', rnd: rndCua(h * 977) }); const l = diNhay(g); s += g.dsDoi[0] / 12; assert.equal(l.filter((e) => e.t === 'cham').length, 139 * 4); assert.equal(l.filter((e) => e.t === 'xoay').length, 1); } tb[muc] = Math.round(s); } assert.ok(tb.de < tb.thuong && tb.thuong < tb.ac, JSON.stringify(tb)); assert.ok(tb.thuong > 7500 && tb.thuong < 11000, 'máy thường ngang máy trong video 8.664 điểm: ' + tb.thuong);
+  const { g } = nhayDeu(0); assert.deepEqual(g.lan.slice(0, 2), g.doi[0]); assert.equal(g.thang, 0); assert.deepEqual(g.hang().map((e) => e.thuong), [3, 3, 0, 0]); const h = new NB.NhayBien({ ban: Array(4).fill({}) }); h.toi(h.dai); assert.ok(h.xong); assert.deepEqual(h.hang().map((e) => e.thuong), [3, 3, 3, 3]);
+  const cap = new Set([0, 1, 2].map((luot) => new NB.NhayBien({ ban: Array(4).fill({}), luot }).doi.map((l) => l.join('')).sort().join('|'))); assert.equal(cap.size, 3, 'bốn người thì ba lượt là ba cách ghép đội');
+});
+test('trò 5: rớt mạng máy nhảy hộ, trượt bốn lần liền thì nhắc, xoay tính theo cách chơi', () => {
+  const g = new NB.NhayBien({ ban: Array(4).fill({}), rnd: rndCua(9) }); g.thay(1, true); const l = diNhay(g, (q) => { if (q.pha === 'xoay') { q.quay(0, 4 / 60); q.quay(2, 2.5 / 60, 'ngon'); q.quay(3, 1.2 / 60, 'vd'); } }); assert.ok(g.ban[1].diem > 1000); assert.ok(l.filter((e) => e.t === 'nhac' && e.i === 0).length >= 30); assert.equal(l.filter((e) => e.t === 'nhac' && e.i === 1).length, 0); const x = [0, 2, 3].map((i) => g.ban[i].xoay); assert.ok(Math.max(...x) - Math.min(...x) < 12 && x[0] > 60, String(x));
+});
+
+test('trò 5: gạt cần một cái chỉ tính một lần, hai phím chéo bấm lệch nhau vẫn ra hướng chéo', () => {
+  const chay = (f, den = 1) => { const c = new NB.CanGat(), l = []; for (let k = 0; k * DT < den; k++) { const e = c.xem(...f(k * DT), k * DT); if (e) l.push(e); } return l; };
+  const mot = chay((t) => (t > 0.2 && t < 0.6 ? [0, 1] : [0, 0])); assert.equal(mot.length, 1); assert.ok(NB.lechHuong(mot[0].goc, 0) < 1); assert.ok(Math.abs(mot[0].t - 0.2) < 0.02, 'giờ là lúc vừa gạt');
+  const cheo = chay((t) => [t > 0.2 && t < 0.5 ? 1 : 0, t > 0.225 && t < 0.5 ? 1 : 0]); assert.equal(cheo.length, 1); assert.ok(NB.lechHuong(cheo[0].goc, 45) < 1);
+  const nhanh = chay((t) => (t > 0.2 && t < 0.225 ? [-1, 0] : [0, 0])); assert.equal(nhanh.length, 1, 'chạm thật nhanh vẫn nhận'); assert.ok(NB.lechHuong(nhanh[0].goc, 270) < 1); assert.equal(chay(() => [0.4, 0]).length, 0, 'nghiêng nhẹ thì chưa tính');
+});
+test('trò 5: đổi bài thì mũi tên theo phách của bài đó, bài có file đủ dài cho cả trận', () => {
+  const S = 60 / 128, g = new NB.NhayBien({ ban: [{}, { may: true }, { may: true }, { may: true }], phach: S }); assert.equal(g.mui.length, 139); assert.ok(g.mui.every((m) => Math.abs(m.t - m.p * S) < 1e-9)); assert.ok(Math.abs(g.dai - (NB.SO.xoay[0] + NB.SO.xoay[1]) * S) < 1e-9);
+  g.toi(g.mui[0].t); assert.equal(g.gat(0, g.mui[0].goc), 3); const l = diNhay(g); assert.ok(g.xong); assert.equal(l.filter((e) => e.t === 'xoay').length, 1);
+  for (const b of TRACKS.nhay5) assert.ok(b.dau + (NB.SO.xoay[0] + NB.SO.xoay[1]) * b.phach <= b.to, b.name + ' hết trước khi trận xong');
+});
+test('trò 5: làm thử tính đúng mũi tên gần nhất, sai hướng không tính, lặp vòng vẫn đúng phách', () => {
+  const q = new NB.ThuNhay(NB.HDN.can), S = NB.SO.phach; assert.equal(q.gat(0, 0.2), null, 'chưa có mũi tên nào'); let r = q.gat(0, 3 * S + 0.3); assert.ok(r.trung); assert.ok(Math.abs(r.lech - 0.3) < 1e-6); assert.equal(q.gat(0, 3 * S + 0.4), null, 'một mũi tên một lần');
+  assert.equal(q.gat(180, 7 * S).trung, false); r = q.gat(45, 7 * S + 0.1); assert.ok(r.trung); r = q.gat(0, (NB.HDN.vong + 3) * S - 0.1); assert.ok(r.trung); assert.ok(Math.abs(r.lech + 0.1) < 1e-6); assert.equal(q.dem, 3); assert.equal(q.gat(0, (NB.HDN.vong + 21) * S), null, 'lúc xoay không có mũi tên');
+});
+test('trò 5: tờ vận động dài đúng một vòng 24 phách, mũi tên chạm vòng đúng phách', async () => {
+  const { HD } = await import('../shared/art/bang-van-dong.js'), S = NB.SO.phach, b = HD.nhay.buoc; assert.ok(Math.abs(b.reduce((a, x) => a + x.s, 0) - NB.HDN.vong * S) < 1e-6); let t = 0; const ve = []; for (const x of b) { if (x.viec === 've') ve.push([t / S, x.goc]); t += x.s; }
+  assert.deepEqual(ve.map((v) => v[1]), NB.HDN.vd); ve.forEach(([p], i) => assert.ok(NB.HDN.cham[i] - p > 0 && NB.HDN.cham[i] - p < 0.5, 'tay ra ngay trước lúc chạm vòng'));
+});
+test('trò 5: một ngón vuốt ra một hướng, giờ tính lúc bắt đầu đi, chưa về thì không tính cái nữa', async () => {
+  const { MotNgon } = await import('../controller/vuot.js'); const n = new MotNgon(); n.dat(100, 100, 0); assert.equal(n.di(108, 100, 0.01), null); assert.equal(n.di(114, 100, 0.02), null); const e = n.di(130, 100, 0.03); assert.ok(NB.lechHuong(e.goc, 90) < 1); assert.equal(e.t, 0.02); assert.equal(n.di(160, 100, 0.05), null); assert.equal(n.di(104, 100, 0.2), null); assert.ok(n.di(70, 100, 0.25));
 });

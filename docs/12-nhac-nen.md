@@ -58,6 +58,8 @@ Admin `http://localhost:8090`, mục **Nhạc nền**. Ba chỗ, mỗi chỗ b�
 
 Em đo 34 bài rồi chọn 12. Em không nghe được, nên lời mô tả trong admin dựa vào tên bài và số đo. Cả 12 bài đều không bị Pixabay đánh dấu là nhạc AI.
 
+Trò 5 của Baby Mango có nhạc riêng, duyệt được nhiều bài, mỗi trận một bài, 0 là bài em soạn: xem [trò 5](games/em-be-xoai-05-nhay-bo-bien.md#nhạc). Khóa duyệt là `nhac:nhay5`. Đã duyệt 26/12: bài em soạn và Travel 2026 (kawaiiwork, mã Pixabay 574939).
+
 ## Giấy phép
 - Pixabay cho dùng miễn phí khi nhạc là một phần của sản phẩm lớn hơn, cấm phát tán riêng file nhạc. Điều khoản không nói riêng về game; nhà mình chơi nội bộ, không chia sẻ. Có tác giả ghi thêm hạn chế ở trang bài, nhưng trang của họ chặn công cụ của em nên **em chưa đọc được từng trang**.
 - Không lấy nhạc Mixkit: họ ghi rõ không cho dùng trong game.

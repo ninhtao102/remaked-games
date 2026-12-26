@@ -2,7 +2,7 @@
 import { Mat } from './mat.js';
 import { layCam } from './cam.js';
 import { NhomLai } from './cu-chi.js';
-import { Mau, LanTrung, CoVuon, LaiVo, VungTay, BuocThat, TapTa, GioTay, latNguoc } from './dong-tac.js';
+import { Mau, LanTrung, CoVuon, LaiVo, VungTay, BuocThat, TapTa, VeDuong, GioTay, latNguoc } from './dong-tac.js';
 import { CHO, xemCho, boTrung, lechLan, cachXa, bongThat, gomBong } from './cho-dung.js';
 
 const nho = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { /* chế độ riêng tư */ } return null; };
@@ -16,7 +16,7 @@ export class VanDong {
   constructor({ n, xe = false, loi = () => {} }) {
     const cam = this.cam = layCam(); this.loi = loi; this.lech = (cam.goc - performance.timeOrigin) / 1000; /* sảnh giữ camera thì giờ chụp tính theo đồng hồ của sảnh */ this.lai = new NhomLai(n, 16 / 9); this.n = n; this.xe = xe; this.kieu = null; this.lat = nho('vd.lat') === '1'; this.song = false; this.ti = 16 / 9; this.luc = 0;
     this.lan = Array.from({ length: n }, (_, i) => ({ i, p: null, thay: -99, mat: -99, mau: null, moi: null, gio: new GioTay(), tay: [false, false], may: null, r: null, bong: null, dich: null, dx: 0 }));
-    this.ban = this.lan.map((l, i) => ({ key: 'vd:' + i, vd: true, lan: i, idx: i, name: `Bạn ${i + 1}`, animal: null, color: '#fff', online: false, x: 0, y: 0, a: false, b: false, an: 0, bn: 0, anSeen: 0, aHit: false, bHit: false, aUp: false, bUp: false, aTaps: 0, bTaps: 0, nav: null, navDir: null, huong: 0, lam: 'yen', ga: false, tan: false, the: 'buong', day: 0, daySeen: 0, dayHit: false, nem: 0, demNem: 0 }));
+    this.ban = this.lan.map((l, i) => ({ key: 'vd:' + i, vd: true, lan: i, idx: i, name: `Bạn ${i + 1}`, animal: null, color: '#fff', online: false, x: 0, y: 0, a: false, b: false, an: 0, bn: 0, anSeen: 0, aHit: false, bHit: false, aUp: false, bUp: false, aTaps: 0, bTaps: 0, nav: null, navDir: null, huong: 0, lam: 'yen', ga: false, tan: false, the: 'buong', day: 0, daySeen: 0, dayHit: false, nem: 0, demNem: 0, vuot: [], vong: 0, nam: false }));
   }
   get mat() { return this.cam.mat; }
   /** Người giả đang đứng trước camera, để thử: gia.the[i] = { tay, tan, quay, vang… }. */
@@ -32,17 +32,19 @@ export class VanDong {
   dong(roi = false) { this.tha(); if (!roi) this.cam.dong(); }
   /** Camera tự lật gương làm trái thành phải: đổi lại rồi nhớ luôn cho lần sau. */
   doiLat() { this.lat = !this.lat; nho('vd.lat', this.lat ? '1' : '0'); this.lan.forEach((l) => { l.mau = l.moi = null; }); }
-  /** Đọc động tác theo trò nào: trung | na | xe | nem | buoc | ta, null là chỉ xem dáng, không gạt gì vào menu. Trò có nhiều vai thì đưa một dãy, mỗi làn một kiểu. */
+  /** Đọc động tác theo trò nào: trung | na | xe | nem | buoc | ta | ve, null là chỉ xem dáng, không gạt gì vào menu. Trò có nhiều vai thì đưa một dãy, mỗi làn một kiểu. */
   dung(kieu) {
     // trò chỉ cần vài bạn: các bạn nghỉ bước ra hết thì thôi đọc làn của họ, xem poll()
     this.kieu = kieu; const co = Array.isArray(kieu) ? this.lan.map((l) => l.i).filter((i) => kieu[i]) : []; this.chon = co.length && co.length < this.n ? co : null; this.mat.chon(null);
-    this.lan.forEach((l, i) => { l.kieu = Array.isArray(kieu) ? kieu[i] ?? null : kieu; const K = { trung: LanTrung, na: CoVuon, xe: LaiVo, nem: VungTay, buoc: BuocThat, ta: TapTa }[l.kieu]; l.may = K ? new K(l.mau, this.ti) : null; l.r = null; }); this.ban.forEach((b) => { b.x = b.y = b.nem = b.demNem = 0; b.lam = 'yen'; b.a = b.b = b.ga = b.tan = false; b.dem = b.demDay = 0; }); }
+    this.lan.forEach((l, i) => { l.kieu = Array.isArray(kieu) ? kieu[i] ?? null : kieu; const K = { trung: LanTrung, na: CoVuon, xe: LaiVo, nem: VungTay, buoc: BuocThat, ta: TapTa, ve: VeDuong }[l.kieu]; l.may = K ? new K(l.mau, this.ti) : null; l.r = null; }); this.ban.forEach((b) => { b.x = b.y = b.nem = b.demNem = 0; b.lam = 'yen'; b.a = b.b = b.ga = b.tan = false; b.dem = b.demDay = b.vong = 0; b.vuot = []; b.nam = false; }); }
+  /** Trò nhảy: tới phần XOAY thì bật đếm vòng, hết thì tắt. */
+  xoay(on) { this.lan.forEach((L) => L.may?.xoay?.(on)); }
   nhan(ds, t, ti) {
     this.ti = ti; this.luc = t; const l = Array(this.n).fill(null); for (const p of ds) { const q = this.lat ? { ...latNguoc(p), lan: this.n - 1 - p.lan } : p; if (q.lan != null && q.lan < this.n) l[q.lan] = q; }
     boTrung(l).forEach((p, i) => {
       const L = this.lan[i], b = this.ban[i]; L.p = p; if (!p) return; this.lai.xem(i, p, t, ti, L.mau?.chan); if (t - L.thay > 0.6) L.tu = t; L.thay = t; L.tay = L.gio.xem(p); L.dich = bongThat(p, ti); if (L.moi) L.moi.them(p, ti); if (!L.may) return; const r = L.r = L.may.xem(p, t);
       if (L.kieu === 'trung') { b.x = r.x; b.y = r.y; b.huong = r.huong; b.lam = r.lam; } else if (L.kieu === 'na') { b.a = r.vuon; if (r.vuon) { b.an++; b.anAt = r.luc * 1000; } }
-      else if (L.kieu === 'nem') { if (r.lan > b.demNem) { b.demNem = r.lan; b.nemCho = r.ben; } } else if (L.kieu === 'buoc') { b.x = r.x; b.y = r.y; } else if (L.kieu === 'ta') { if (r.keo) b.tap = r.keo; }
+      else if (L.kieu === 'nem') { if (r.lan > b.demNem) { b.demNem = r.lan; b.nemCho = r.ben; } } else if (L.kieu === 'buoc') { b.x = r.x; b.y = r.y; } else if (L.kieu === 'ta') { if (r.keo) b.tap = r.keo; } else if (L.kieu === 've') { b.x = r.x; b.y = r.y; b.nam = r.nam; b.vong = r.vong; if (r.ve) b.vuot = [...b.vuot, { goc: r.ve.goc, at: r.ve.luc * 1000 }].slice(-6); }
       else { b.x = r.x; b.b = r.drift; b.ga = r.ga; b.tan = r.tan; b.the = r.the; b.lam = r.x ? (r.x < 0 ? 'trai' : 'phai') : r.ga ? 'chay' : 'yen'; if (r.an > b.dem) { b.dem = r.an; b.an++; } if (r.day > b.demDay) { b.demDay = r.day; b.day++; } }
     });
   }

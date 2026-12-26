@@ -1,5 +1,5 @@
 import { WHO, PCOLORS, nameOf } from './who.js';
-import { gamePad } from './joycon.js';
+import { gamePad, canPhai } from './joycon.js';
 
 const KEYS = {
   kb1: { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', a: 'Space', b: 'ShiftLeft', name: 'Phím 1' },
@@ -49,6 +49,7 @@ export class Input {
       if (p.an0 == null || m.an < p.an0) { p.an0 = m.an; p.bn0 = m.bn; }   // tay cầm vừa tải lại trang
       if (m.an > p.an0) p.anAt = performance.now() - (p.tre ?? 0);
       p.an += m.an - p.an0; p.bn += Math.max(0, m.bn - p.bn0); p.an0 = m.an; p.bn0 = m.bn;
+      if (m.v != null) { if (p.v0 == null || m.v < p.v0) { p.v0 = m.v === 1 ? 0 : m.v; p.q0 = m.q; } if (m.v > p.v0) p.vuot = [...(p.vuot ?? []), { goc: m.g, at: performance.now() - (p.tre ?? 0) - m.vt }].slice(-6); p.vong = (p.vong ?? 0) + Math.max(0, m.q - p.q0); p.v0 = m.v; p.q0 = m.q; } // trò nhảy: hai ngón vuốt cùng một hướng
     } else if (m.t === 'pong') {
       const p = this.find('pad:' + m.id); if (!p) return;
       p.tres = [...(p.tres ?? []), Math.max(0, performance.now() - m.k)].slice(-7); p.tre = Math.min(150, [...p.tres].sort((a, b) => a - b)[p.tres.length >> 1] / 2);
@@ -99,7 +100,7 @@ export class Input {
       const key = 'gp:' + g.index, { a, b, start, x, y } = gamePad(g);
       let p = this.find(key);
       if (!p) { if (!this.join || !(a || start)) continue; p = this.add(key, `Tay cầm ${g.index + 1}`); if (!p) continue; p.a = a; p.an++; p.start = start; continue; }
-      p.x = x; p.y = y;
+      p.x = x; p.y = y; p.can2 = canPhai(g);
       if (a && !p.a) { p.an++; p.anAt = performance.now(); } if (b && !p.b) p.bn++; if (start && !p.start) this.onMenu?.(p);
       p.a = a; p.b = b; p.start = start;
     }

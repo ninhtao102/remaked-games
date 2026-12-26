@@ -45,6 +45,14 @@ export function setMusicVol(v) { mVol = Math.max(0, Math.min(10, Math.round(v)))
 // Sảnh và game là hai trang: chỉnh ở trang này thì trang kia theo
 addEventListener('storage', (e) => { if (e.key === 'nhac.am' || e.key === 'nhac.tat') { mVol = readVol(); mOff = saved('nhac.tat') === '1'; changed(); } else if (e.key === 'muted' && (e.newValue === '1') !== muted) { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.8; dispatchEvent(new Event('muted')); } });
 
+/** Bài nhạc tự hòa âm của riêng một trò (trò nhảy): tắt nhạc nền rồi để `f(ctx, đường tiếng, chỉ gõ nhịp)` tự phát. Nhà tắt nhạc thì đi đường tiếng động, chỉ còn tiếng trống giữ nhịp. Chưa được phép phát tiếng thì null. */
+export function baiRieng(f) { music(null); return audioReady() ? f(ctx, mOff ? sfxBus : musicBus, mOff) : null; }
+
+/** Tải và giải nén một bài có file, làm trước lúc vào trận. Thiếu file thì null. */
+export async function napBai(src) { try { const r = await fetch(src); if (!r.ok) return null; return await new OfflineAudioContext(2, 1, 44100).decodeAudioData(await r.arrayBuffer()); } catch { return null; } }
+/** Đưa một bài về độ to chung. */
+export const veDoTo = (t) => gain(t);
+
 /** Một nốt. mid: tần số giữa chừng, vib: [nhịp, biên độ Hz], trem: nhịp rung to nhỏ, lp / bp: lọc trầm, lọc dải. */
 function tone(f, t, len, { type = 'triangle', vol = 0.3, to, mid, vib, trem, lp, bp, bus = out, attack = 0.005 } = {}) {
   const o = ctx.createOscillator(), g = ctx.createGain(), k = bus === musicBus ? 1 : rate; o.type = type; o.frequency.setValueAtTime(f * k, t); if (mid) o.frequency.exponentialRampToValueAtTime(mid * k, t + len * 0.45); if (to) o.frequency.exponentialRampToValueAtTime(to * k, t + len);
@@ -159,6 +167,7 @@ const SFX = {
   squelch: (t) => { noise(t, 0.2, { f: 700, to: 190, q: 2.6, vol: 0.5 }); tone(210, t, 0.17, { to: 88, vol: 0.32, type: 'sine' }); tone(120, t + 0.13, 0.1, { to: 260, vol: 0.18, type: 'sine' }); },
   buzz: (t) => tone(185, t, 0.55, { mid: 250, to: 205, vol: 0.24, type: 'sawtooth', lp: 1500, trem: 27, vib: [24, 13], attack: 0.03 }),
   rain: (t) => { noise(t, 0.7, { f: 3400, to: 2000, q: 0.6, vol: 0.3, attack: 0.08 }); for (let i = 0; i < 5; i++) tone(1500 + (i % 3) * 420, t + i * 0.1, 0.04, { to: 900, vol: 0.06, type: 'sine' }); },
+  lucLac: (t) => { for (const [f, d] of [[2637, 0], [3520, 0.018], [4186, 0.036]]) tone(f, t + d, 0.11, { type: 'sine', vol: 0.09 }); noise(t, 0.05, { f: 8200, q: 1.5, vol: 0.12 }); },
   spin: (t) => { for (let i = 0; i < 4; i++) tone(700 - i * 110, t + i * 0.09, 0.09, { vol: 0.22, type: 'square' }); },
   count: (t) => tone(440, t, 0.2, { vol: 0.35, type: 'square' }),
   go: (t) => tone(880, t, 0.5, { vol: 0.35, type: 'square' }),
@@ -302,6 +311,8 @@ const PLACE = { hub: 'sanh', arena: 'choi', win: 'ketqua' }, FADE = 1.5, LOUD = 
 const gain = (t) => 10 ** ((LOUD - t.lufs) / 20);
 /** Âm lượng của một bài khi nghe thử ở admin, đúng bằng trong game. */
 export const songVol = (t) => Math.min(1, gain(t) * level('music') * 0.8);
+/** Âm lượng nhạc đang đặt, cho bài tự hòa âm riêng của một trò. */
+export const mucNhac = () => level('music') * 0.8;
 const listOf = (name) => (ART.music?.[PLACE[name]] ?? []).map((v) => TRACKS[PLACE[name]][v - 1]).filter((t) => t && !broken.has(t.src));
 const recall = (k) => { try { return JSON.parse(localStorage.getItem('nhac.' + k)); } catch { return null; } }, keep = (k, v) => { try { localStorage.setItem('nhac.' + k, JSON.stringify(v)); } catch { /* bộ nhớ đầy thì lần sau hát từ bài đầu */ } };
 /** Bài kế tiếp. Nhớ bài vừa phát qua các trận và các lần mở trang, nên bài nào cũng tới lượt. */

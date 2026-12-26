@@ -22,21 +22,22 @@ test('duyệt hình: chỉ nhận mã và trạng thái hợp lệ', () => {
   assert.equal(s.setReview('__proto__', { status: 'duyet', on: true, v: 1 }), false); assert.equal(s.setReview('hero:de', { status: 'xong', on: true, v: 1 }), false); assert.equal(s.setReview('hero:de', { status: 'duyet', on: true, v: 5 }), false); assert.equal(s.setReview('map:dinh', { status: 'duyet', on: true, v: 4 }), false); assert.equal(s.data.review['hero:de'].v, 3);
   // art(): chỉ gồm hình đã duyệt và đang bật
   assert.equal(s.setReview('hero:de', { status: 'duyet', on: true, v: 4 }), true); assert.equal(s.setReview('hub:dao', { status: 'duyet', on: true, v: 2 }), true); assert.equal(s.setReview('map:dinh', { status: 'duyet', on: false, v: 3 }), true); assert.equal(s.setReview('map:cho', { status: 'sua', on: true, v: 3 }), true);
-  assert.deepEqual(s.art(), { hero: { de: 4 }, map: {}, item: {}, hub: { dao: [2] }, music: {}, xe: {}, duong: {}, do: {}, phuc: {}, trung: {}, vach: {}, canh: {}, man: {}, na: {}, ho: {}, man2: {}, ot: {}, dang: {}, san3: {}, man3: {}, cot4: {}, dang4: {}, canh4: {}, man4: {}, vd: {}, off: ['map:dinh'] });
+  assert.deepEqual(s.art(), { hero: { de: 4 }, map: {}, item: {}, hub: { dao: [2] }, music: {}, xe: {}, duong: {}, do: {}, phuc: {}, trung: {}, vach: {}, canh: {}, man: {}, na: {}, ho: {}, man2: {}, ot: {}, dang: {}, san3: {}, man3: {}, cot4: {}, dang4: {}, canh4: {}, man4: {}, san5: {}, dang5: {}, canh5: {}, man5: {}, vd: {}, off: ['map:dinh'] });
   // sảnh duyệt được nhiều version
   assert.equal(s.setReview('hub:dao', { status: 'duyet', on: true, v: 3, vs: [3, 1, 9] }), true); assert.deepEqual(s.art().hub, { dao: [1, 3] }); assert.equal(s.setReview('hub:dao', { status: 'duyet', on: true, v: 3, vs: [] }), false);
 });
 test('duyệt hình Baby Mango: mọi loại, nhiều version', () => {
   const s = new Store(file()), r = { status: 'duyet', on: true, v: 3 };
-  for (const id of ['phuc:dau-dt', 'man:the-bon-ban', 'canh:khung-canh', 'vach:vach-nui', 'na:na-nguoi', 'ho:ho-thac', 'vd:gio-tay', 'man2:the-tro-choi-2', 'ot:ot-va-da', 'dang:an-ot', 'san3:dao-may', 'man3:the-tro-choi-3', 'cot4:cot-nhu-y', 'dang4:om-keo', 'canh4:long-cung', 'man4:giay-cot']) assert.equal(s.setReview(id, { ...r, vs: [3] }), true, id);
+  for (const id of ['phuc:dau-dt', 'man:the-bon-ban', 'canh:khung-canh', 'vach:vach-nui', 'na:na-nguoi', 'ho:ho-thac', 'vd:gio-tay', 'man2:the-tro-choi-2', 'ot:ot-va-da', 'dang:an-ot', 'san3:dao-may', 'man3:the-tro-choi-3', 'cot4:cot-nhu-y', 'dang4:om-keo', 'canh4:long-cung', 'san5:mui-ten', 'dang5:xoay-tit', 'canh5:bai-bien', 'man5:chon-anh-5', 'nhac:nhay5', 'man4:giay-cot']) assert.equal(s.setReview(id, { ...r, vs: [3] }), true, id);
   assert.equal(s.setReview('trung:trung-da', { ...r, vs: [3, 1, 9] }), true); assert.deepEqual(s.art().trung, { 'trung-da': [1, 3] }); assert.deepEqual(s.art().phuc, { 'dau-dt': [3] }); assert.equal(s.setReview('trung:trung-da', { ...r, vs: [] }), false);
 });
 test('duyệt nhạc: ba chỗ, bài 0 đến 4, không lẫn vào hình', () => {
   const s = new Store(file()), r = { status: 'duyet', on: true };
   assert.equal(s.setReview('nhac:sanh', { ...r, v: 0 }), true); assert.equal(s.setReview('nhac:choi', { ...r, v: 4 }), true); assert.equal(s.setReview('nhac:choi', { ...r, v: 5 }), false); assert.equal(s.setReview('nhac:la', { ...r, v: 1 }), false); assert.equal(s.setReview('map:dinh', { ...r, v: 0 }), false);
-  assert.deepEqual(s.art(), { hero: {}, map: {}, item: {}, hub: {}, music: { choi: [4] }, xe: {}, duong: {}, do: {}, phuc: {}, trung: {}, vach: {}, canh: {}, man: {}, na: {}, ho: {}, man2: {}, ot: {}, dang: {}, san3: {}, man3: {}, cot4: {}, dang4: {}, canh4: {}, man4: {}, vd: {}, off: [] });
+  assert.deepEqual(s.art(), { hero: {}, map: {}, item: {}, hub: {}, music: { choi: [4] }, xe: {}, duong: {}, do: {}, phuc: {}, trung: {}, vach: {}, canh: {}, man: {}, na: {}, ho: {}, man2: {}, ot: {}, dang: {}, san3: {}, man3: {}, cot4: {}, dang4: {}, canh4: {}, man4: {}, san5: {}, dang5: {}, canh5: {}, man5: {}, vd: {}, off: [] });
   assert.equal(s.setReview('nhac:sanh', { ...r, v: 4, vs: [4, 1, 9, 2, 0] }), true); assert.deepEqual(s.art().music.sanh, [1, 2, 4]); assert.equal(s.setReview('nhac:sanh', { ...r, v: 4, vs: [] }), false);
   assert.equal(s.setReview('nhac:sanh', { ...r, status: 'sua', v: 1 }), true); assert.equal(s.art().music.sanh, undefined);
+  assert.equal(s.setReview('nhac:nhay5', { ...r, v: 0, vs: [0] }), true); assert.deepEqual(s.art().music.nhay5, [0], 'trò nhảy: 0 là bài em soạn'); assert.equal(s.setReview('nhac:nhay5', { ...r, v: 2, vs: [2, 0] }), true); assert.deepEqual(s.art().music.nhay5, [0, 2]);
   const tep = Object.values(TRACKS).flat().map((t) => '.' + t.src), coNhac = tep.some((f) => fs.existsSync(f)); // file nhạc không có trong kho code, bản mới tải về thì bỏ qua phần này
   for (const [k, l] of Object.entries(TRACKS)) for (const t of l) { if (coNhac) assert.ok(fs.statSync('.' + t.src).size > 1e6, k + ' ' + t.name); assert.ok(t.to - t.from > 30); }
 });
@@ -86,4 +87,9 @@ test('chín đường đua: khép kín, cua không quá gắt, không chìm dư�
 test('Hai server cùng mở một file duyệt: cái nào lưu cũng giữ phần của cái kia', () => {
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'xq-')), 'admin.json'), a = new Store(f), b = new Store(f), r = { status: 'duyet', on: true, v: 3 };
   assert.ok(a.setReview('vd:ban-mau', r)); assert.ok(b.setReview('vd:gio-tay', r)); assert.ok(a.setReview('vd:vao-cho', r)); assert.deepEqual(Object.keys(new Store(f).art().vd).sort(), ['ban-mau', 'gio-tay', 'vao-cho']); assert.deepEqual(Object.keys(b.art().vd).length, 3);
+});
+
+test('trò nhảy: cái vuốt của điện thoại tới được màn hình lớn, số lạ thì chặn', () => {
+  const r = new Room(), got = [], host = r.connect((o) => got.push(o)), a = r.connect(() => {}); r.message(host, { t: 'host' }); r.message(a, { t: 'hello', id: '1' });
+  r.message(a, { t: 'in', x: 0, y: 0, an: 0, bn: 0, v: 3, g: 405, vt: 9999, q: 1.25 }); const m = got.at(-1); assert.equal(m.v, 3); assert.equal(m.g, 45); assert.equal(m.vt, 400); assert.equal(m.q, 1.25); r.message(a, { t: 'in', x: 0, y: 0, an: 0, bn: 0, v: 4, q: 'x' }); assert.equal(got.at(-1).q, 0); r.message(a, { t: 'in', x: 0, y: 0, an: 0, bn: 0 }); assert.ok(!('v' in got.at(-1)), 'trò khác không gửi thêm gì');
 });
