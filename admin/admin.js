@@ -13,21 +13,24 @@ import { KINDS as KXL, studio as studioXL } from '/admin/xich-lo.js';
 import { KINDS as KBM, studio as studioBM } from '/admin/baby-mango.js';
 import { KINDS as KVD, studio as studioVD } from '/admin/van-dong.js';
 import { SLOTS, drawMusic, stop } from '/admin/nhac.js';
+import { TRO } from '/games/em-be-xoai/danh-sach.js';
+import { chiaNhom, conCho, demCho, docDiaChi } from '/admin/nhom.js';
 import { PHASES, SEASONS, WEATHERS, EVENTS } from '/shared/season.js';
 
 const $ = (s) => document.querySelector(s);
 const MAPS = [...ARENAS, ...NEW_ARENAS].map((a) => ({ id: a.id, world: a.world, name: a.name, note: a.text, def: a }));
 const HUB = [{ id: 'dao', world: 'lang', name: 'Đảo sảnh', note: 'Cả ba version dùng chung chỗ đặt cổng, nhà, ao. Bấm vào hình để đổi mùa, giờ, thời tiết, lễ hội.' }];
 const HUB_CFG = { phase: 'day', season: 'ha', weather: 'sun', event: null };
-/** Các nhóm hình theo từng game, mỗi nhóm một tab. */
-const NHOM = { xichlo: { label: 'Xích Lô', kinds: KXL, studio: studioXL }, mango: { label: 'Baby Mango', kinds: KBM, studio: studioBM }, vandong: { label: 'Vận động', kinds: KVD, studio: studioVD } }, XL = { ...KXL, ...KBM, ...KVD };
+const XL = { ...KXL, ...KBM, ...KVD };
 const KINDS = { hub: { label: 'Sảnh', list: HUB }, hero: { label: 'Nhân vật', list: HEROES }, map: { label: 'Bản đồ', list: MAPS }, item: { label: 'Vật phẩm', list: ITEMS }, ...XL };
+/** Ba cấp tab: nhóm › tab › mục. */
+const CAY = chiaNhom(KINDS, { WORLDS, OPTIONS, xichlo: Object.keys(KXL), mango: Object.keys(KBM), vandong: Object.keys(KVD), tenTro: Object.fromEntries(TRO.map((t) => [t.so, t.ten])) });
 const BG = { lang: '#cfe3b8', dochoi: '#ffd9a8', vutru: '#5a3f9e', chung: '#ffdca6' };
 const STATUS = { cho: 'Chờ duyệt', duyet: 'Đã duyệt', sua: 'Cần sửa' };
 const wide = (k) => k === 'map' || k === 'hub' || !!KINDS[k].wide;
 const VN = { 1: 'V1', 2: 'V2', 3: 'V3', 4: 'Quân cờ' };
 const vers = (it) => (HEROES.includes(it) ? [1, 2, 3, 4] : [1, 2, 3]).filter((v) => v >= (it.from ?? 1));
-let data = { options: {}, review: {} }, tab = 'hero', world = 'all', status = 'all', ver = 0; // ver 0: so sánh cả ba
+let data = { options: {}, review: {} }, nhom = 'cho', tab = 'tatca', muc = 'all', status = 'all', ver = 0; // ver 0: so sánh cả ba
 
 /* ---------- Xưởng chụp: một renderer cho mọi hình ---------- */
 const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
@@ -59,36 +62,72 @@ function pump() { if (busy) return; busy = true; const step = () => { const j = 
 /* ---------- Lưu ---------- */
 async function put(body) {
   $('#saved').textContent = 'Đang lưu…';
-  try { const r = await fetch('/api/admin', { method: 'PUT', body: JSON.stringify(body) }); if (!r.ok) throw 0; if (body.id) { const k = await (await fetch('/api/admin')).json(); data.review[body.id] = k.review[body.id]; } $('#saved').textContent = 'Đã lưu ' + new Date().toLocaleTimeString('vi-VN'); } catch { $('#saved').textContent = 'Chưa lưu được. Kiểm tra server rồi thử lại'; }
+  try { const r = await fetch('/api/admin', { method: 'PUT', body: JSON.stringify(body) }); if (!r.ok) throw 0; if (body.id) { const k = await (await fetch('/api/admin')).json(); data.review[body.id] = k.review[body.id]; } $('#saved').textContent = 'Đã lưu ' + new Date().toLocaleTimeString('vi-VN'); } catch {
+    $('#saved').textContent = 'Chưa lưu được'; const b = $('#bao-duyet'); clearTimeout(hoan); b.innerHTML = '<span>Chưa lưu được, em đã trả hình về như cũ. Server có thể đang chạy bản cũ hoặc đã tắt, khởi động lại rồi thử lại.</span>'; b.hidden = false; hoan = setTimeout(() => { b.hidden = true; }, 12000);
+    // Server không nhận thì trả hình về đúng như server đang giữ, không để trang báo xanh mà thật ra chưa lưu
+    if (body.id) { try { const k = await (await fetch('/api/admin')).json(); if (k.review[body.id]) data.review[body.id] = k.review[body.id]; else delete data.review[body.id]; veLai(); } catch { /* server tắt hẳn */ } }
+  }
 }
 const rev = (kind, id) => data.review[`${kind}:${id}`] ?? { status: 'cho', note: '', on: true, v: 3 };
-function setRev(kind, id, part) { const r = { ...rev(kind, id), ...part }; data.review[`${kind}:${id}`] = r; put({ id: `${kind}:${id}`, status: r.status, note: r.note, on: r.on, v: r.v ?? 1, ...(r.vs ? { vs: r.vs } : {}) }); drawTabs(); }
+function setRev(kind, id, part, ve = true) { const r = { ...rev(kind, id), ...part }; data.review[`${kind}:${id}`] = r; put({ id: `${kind}:${id}`, status: r.status, note: r.note, on: r.on, v: r.v ?? 1, ...(r.vs ? { vs: r.vs } : {}) }); if (ve) { drawTabs(); demMuc(); } }
 /** Sảnh và hình Xích Lô duyệt được nhiều bản cùng lúc. */
 const many = (kind) => kind === 'hub' || !!XL[kind];
 /** Các version đã duyệt của một hình. */
 const okV = (r) => (r.status !== 'duyet' ? [] : r.vs ?? [r.v ?? 1]);
 
 /* ---------- Giao diện ---------- */
-const TAB = { hero: 'users', map: 'map', item: 'throw', hub: 'home', xichlo: 'flag', mango: 'trung', vandong: 'vandong', nhac: 'trong', opt: 'fix' };
+const nho = (() => { try { return JSON.parse(localStorage.getItem('xuong.tab')) ?? {}; } catch { return {}; } })(); // nhóm nào lần trước đang xem tab nào
+const cho = (t) => demCho(t, rev, SLOTS), choNhom = (g) => g.tab.reduce((n, t) => n + cho(t), 0), so = (n) => (n ? `<small aria-label="${n} hình chờ duyệt">${n}</small>` : '');
+const mucCho = (m) => m.list.filter((i) => conCho(rev(m.kind, i.id))).length, coHinh = (t) => !!t.muc || t.id === 'nhac';
+/** Hộp Chờ duyệt gom mọi hình còn chờ ở mọi nhóm; tab của nó là các nhóm còn việc, và nhóm đang xem dù vừa duyệt xong. */
+const hopCho = () => ({ id: 'cho', label: 'Chờ duyệt', icon: 'check', tab: [{ id: 'tatca', label: 'Tất cả', icon: 'check' }, ...CAY.filter((g) => choNhom(g) || (nhom === 'cho' && tab === g.id))] });
+const cacNhom = () => [hopCho(), ...CAY], dangNhom = () => cacNhom().find((g) => g.id === nhom), dangTab = () => dangNhom().tab.find((t) => t.id === tab) ?? dangNhom().tab[0];
 function drawTabs() {
-  const done = (k) => KINDS[k].list.filter((i) => rev(k, i.id).status === 'duyet').length, sum = (g, f) => Object.keys(g).reduce((n, k) => n + f(k), 0);
-  $('#tabs').innerHTML = [...Object.entries(KINDS).filter(([k]) => !XL[k]).map(([k, v]) => [k, v.label, `${done(k)}/${v.list.length}`]), ...Object.entries(NHOM).map(([k, q]) => [k, q.label, `${sum(q.kinds, done)}/${sum(q.kinds, (n) => q.kinds[n].list.length)}`]), ['nhac', 'Nhạc nền', `${SLOTS.filter((i) => rev('nhac', i.id).status === 'duyet').length}/${SLOTS.length}`], ['opt', 'Cấu hình', '']].map(([k, l, n]) => `<button class="gb sm" role="tab" data-k="${k}" aria-selected="${k === tab}">${icon(TAB[k])}${l}${n ? `<small>${n}</small>` : ''}</button>`).join('');
+  const tong = CAY.reduce((n, g) => n + choNhom(g), 0), nut = (cap, q, chon, n, xong) => `<button class="gb sm" role="tab" data-cap="${cap}" data-k="${q.id}" aria-selected="${chon}">${icon(q.icon)}${q.label}${n ? so(n) : xong ? `<small class="xong" aria-label="đã duyệt hết">✓</small>` : ''}</button>`;
+  $('#tabs').innerHTML = cacNhom().map((g) => nut('nhom', g, g.id === nhom, g.id === 'cho' ? tong : choNhom(g), g.id !== 'opt')).join('');
+  $('#tabs2').innerHTML = dangNhom().tab.map((t) => (nhom === 'cho' ? nut('tab', t, t.id === tab, t.id === 'tatca' ? tong : choNhom(t), true) : nut('tab', t, t.id === tab, cho(t), coHinh(t)))).join('');
 }
-$('#tabs').onclick = (e) => { const b = e.target.closest('button'); if (b) { tab = b.dataset.k; location.hash = tab; draw(); } };
+function toi(g, t, m = 'all', luu = true) {
+  nhom = g; const G = dangNhom(); tab = (G.tab.find((q) => q.id === t) ?? G.tab.find((q) => q.id === nho[g]) ?? (g === 'cho' ? null : G.tab.find((q) => cho(q))) ?? G.tab[0]).id; muc = m ?? 'all'; if (g !== 'cho') nho[g] = tab; try { localStorage.setItem('xuong.tab', JSON.stringify(nho)); } catch { /* chế độ riêng tư */ }
+  const h = `#${g}/${tab}${muc === 'all' ? '' : '/' + muc}`; if (luu && location.hash !== h) history.pushState(null, '', h); draw(); scrollTo(0, 0); for (const b of document.querySelectorAll('#tabs [aria-selected=true],#tabs2 [aria-selected=true],#filters [data-g=m][aria-pressed=true]')) { const h = b.parentElement; h.scrollLeft = b.offsetLeft - h.offsetLeft - 60; }
+}
+$('#tabs').onclick = $('#tabs2').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.cap === 'nhom') toi(b.dataset.k); else toi(nhom, b.dataset.k); $(b.dataset.cap === 'nhom' ? '#tabs' : '#tabs2').querySelector('[aria-selected=true]')?.focus({ preventScroll: true }); };
+/** Các mục đang phải bày ra: [{ m, list, ten }]. */
+function mucBay() {
+  const loc = (m) => m.list.filter((i) => status === 'all' || rev(m.kind, i.id).status === status);
+  if (nhom === 'cho') return CAY.filter((g) => tab === 'tatca' || g.id === tab).flatMap((g) => g.tab.flatMap((t) => (t.muc ?? []).map((m) => ({ m, list: m.list.filter((i) => conCho(rev(m.kind, i.id))), ten: [g.label, t.label, m.label].filter((x, i, l) => l.indexOf(x) === i).join(' › ') })))).filter((q) => q.list.length);
+  return (dangTab().muc ?? []).filter((m) => muc === 'all' || m.id === muc).map((m) => ({ m, list: loc(m), ten: m.label })).filter((q) => q.list.length);
+}
+let bay = [];
 function draw() {
-  queue.length = 0; stop(); drawTabs(); const f = $('#filters'), m = $('#list'); f.innerHTML = ''; m.innerHTML = '';
-  if (tab === 'opt') return drawOptions(m);
-  if (tab === 'nhac') return drawMusic(m, (id) => rev('nhac', id), (id, p) => setRev('nhac', id, p));
-  const xl = NHOM[tab]?.kinds, chip = (g, k, l, cur) => `<button class="gb sm light" data-g="${g}" data-k="${k}" aria-pressed="${cur === k}">${l}</button>`;
-  if (ver === 4 && tab !== 'hero') ver = 0; f.innerHTML = (['So sánh các version', 'Version 1', 'Version 2', 'Version 3', ...(tab === 'hero' ? ['Quân cờ'] : [])].map((l, i) => chip('v', i, l, ver)).join('') + '<i></i>') + (tab === 'hub' || xl ? '' : chip('w', 'all', 'Cả ba thế giới', world) + Object.entries(WORLDS).map(([k, l]) => chip('w', k, l, world)).join('') + '<i></i>') + chip('s', 'all', 'Mọi trạng thái', status) + Object.entries(STATUS).map(([k, l]) => chip('s', k, l, status)).join('');
-  let any = false; if (xl) for (const [k, q] of Object.entries(xl)) { const list = q.list.filter((i) => status === 'all' || rev(k, i.id).status === status); for (const { label, note, set } of q.sets ?? [q]) { const l = set ? list.filter((i) => i.set === set) : list; if (!l.length) continue; any = true; m.insertAdjacentHTML('beforeend', `<h2 class="world">${label}</h2><p class="lead">${note}</p>`); const g = document.createElement('div'); g.className = `grid ${ver ? 'mot' : 'ba'} ${k}`; m.append(g); for (const it of l) g.append(card(k, it)); } } else
-  for (const [w, wl] of Object.entries(WORLDS)) {
-    const list = KINDS[tab].list.filter((i) => i.world === w && (tab === 'hub' || world === 'all' || world === w) && (status === 'all' || rev(tab, i.id).status === status)); if (!list.length) continue; any = true;
-    m.insertAdjacentHTML('beforeend', tab === 'hub' ? '' : `<h2 class="world">${wl}</h2>`); const g = document.createElement('div'); g.className = `grid ${tab}${ver ? '' : ' ba'}${!ver && tab === 'hero' ? ' bon' : ''}`; m.append(g); for (const it of list) if (!ver || vers(it).includes(ver)) g.append(card(tab, it));
+  queue.length = 0; stop(); drawTabs(); const f = $('#filters'), m = $('#list'), t = dangTab(); f.innerHTML = ''; m.innerHTML = ''; bay = [];
+  if (t.opt) return drawOptions(m, t.opt);
+  if (t.id === 'nhac') return drawMusic(m, (id) => rev('nhac', id), (id, p) => setRev('nhac', id, p));
+  const chip = (g, k, l, cur) => `<button class="gb sm light" data-g="${g}" data-k="${k}" aria-pressed="${cur === k}">${l}</button>`, hang = (ten, l) => (l.length > 1 ? `<div class="loc" role="group" aria-label="${ten}"><b>${ten}</b>${l.join('')}</div>` : '');
+  if (ver === 4 && tab !== 'hero') ver = 0; bay = mucBay(); const coBan = (nhom === 'cho' ? bay.map((q) => q.m) : t.muc).some((q) => q.list.some((i) => !i.mot));
+  f.innerHTML = (nhom !== 'cho' && t.muc.length > 1 ? hang('Mục', [chip('m', 'all', 'Tất cả', muc), ...t.muc.map((q) => chip('m', q.id, `${q.label}<span class="dem"></span>`, muc))]) : '')
+    + (coBan ? hang('Bản', ['So sánh', 'V1', 'V2', 'V3', ...(tab === 'hero' ? ['Quân cờ'] : [])].map((l, i) => chip('v', i, l, ver))) : '') + (nhom === 'cho' ? '' : hang('Trạng thái', [chip('s', 'all', 'Tất cả', status), ...Object.entries(STATUS).map(([k, l]) => chip('s', k, l, status))]));
+  for (const { m: q, list, ten } of bay) {
+    const k = q.kind, s = document.createElement('section'), g = document.createElement('div'); s.className = 'muc-hinh'; s.innerHTML = `<div class="dau"><h2 class="world">${ten}</h2><button class="gb sm yel ca" hidden></button></div>${q.note ? `<p class="lead">${q.note}</p>` : ''}`; g.className = `grid ${k} ${ver ? 'mot' : 'ba'}${!ver && k === 'hero' ? ' bon' : ''}`; for (const it of list) if (it.mot || !ver || vers(it).includes(ver)) g.append(card(k, it)); s.append(g); m.append(s); s.querySelector('.ca').onclick = () => duyetCa(q, list);
   }
-  if (!any) m.textContent = 'Không có hình nào khớp bộ lọc này.'; pump();
+  if (nhom === 'cho' && tab === 'tatca' && cho({ id: 'nhac' })) m.insertAdjacentHTML('beforeend', '<p class="lead">Nhạc nền còn chỗ chờ duyệt, mở ở Dùng chung › Nhạc nền.</p>');
+  if (!bay.length) m.innerHTML = `<p class="trong">${nhom === 'cho' ? 'Không còn hình nào chờ anh duyệt.' : 'Không có hình nào khớp bộ lọc này.'}</p>`; demMuc(); pump();
 }
-$('#filters').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; b.dataset.g === 'v' ? (ver = +b.dataset.k) : b.dataset.g === 'w' ? (world = b.dataset.k) : (status = b.dataset.k); draw(); };
+/** Số chờ trên từng mục, và nút duyệt cả mục. Chỉ sửa chữ, không vẽ lại hình, để đang duyệt thì trang không nhảy. */
+function demMuc() {
+  const t = dangTab(); if (t?.muc) document.querySelectorAll('#filters [data-g=m]').forEach((b) => { const q = t.muc.find((x) => x.id === b.dataset.k), d = b.querySelector('.dem'); if (q && d) d.innerHTML = so(mucCho(q)); });
+  document.querySelectorAll('.muc-hinh').forEach((s, i) => { const b = s.querySelector('.ca'), q = bay[i]; if (!q) return; const n = canDuyet(q.m, q.list).length; b.hidden = n < 2; b.textContent = `Duyệt cả ${n} hình${q.list.every((x) => x.mot) ? '' : ver ? `, bản ${VN[ver]}` : many(q.m.kind) ? ', đủ các bản' : ', bản V3'}`; });
+}
+/** Hình bấm "Cần sửa" hay đang tắt thì nút duyệt cả mục không đụng tới. */
+const canDuyet = (m, list) => list.filter((i) => (i.mot || !ver || vers(i).includes(ver)) && rev(m.kind, i.id).on !== false && rev(m.kind, i.id).status === 'cho');
+let hoan = null;
+function duyetCa(m, list) {
+  const l = canDuyet(m, list).map((i) => [i, { ...rev(m.kind, i.id) }]); for (const [i] of l) { const vs = i.mot ? [3] : ver ? [ver] : many(m.kind) ? vers(i) : [3]; setRev(m.kind, i.id, { status: 'duyet', v: vs.at(-1), ...(many(m.kind) ? { vs } : {}) }, false); }
+  veLai(); clearTimeout(hoan); const b = $('#bao-duyet'); b.innerHTML = `<span>Đã duyệt ${l.length} hình trong "${m.label}".</span><button class="gb sm yel">Hoàn tác</button>`; b.hidden = false; hoan = setTimeout(() => { b.hidden = true; }, 12000);
+  b.querySelector('button').onclick = () => { for (const [i, cu] of l) setRev(m.kind, i.id, { vs: undefined, ...cu }, false); b.hidden = true; veLai(); };
+}
+const veLai = () => { document.querySelectorAll('.card').forEach((c) => c.paint?.()); drawTabs(); demMuc(); };
+$('#filters').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.g === 'm') return toi(nhom, tab, b.dataset.k); b.dataset.g === 'v' ? (ver = +b.dataset.k) : (status = b.dataset.k); draw(); };
 function card(kind, it) {
   const el = document.createElement('article'), vs = it.mot ? [3] : ver ? [ver] : vers(it), ten = (v) => (it.mot ? '' : VN[v]), cams = KINDS[kind].cams, cmp = KINDS[kind].so ?? [0], pics = !it.one ? vs.map((v) => [v, VN[v]]) : it.mot ? cams.map((l, i) => [3, l, i]) : ver ? cams.map((l, i) => [ver, l, i]) : cmp.flatMap((i) => vs.map((v) => [v, cams[i] && cmp.length > 1 ? `${VN[v]} · ${cams[i]}` : VN[v], i])), size = wide(kind) ? [960, 540] : [600, 540]; el.style.setProperty('--bg', BG[it.world]);
   el.innerHTML = `<div class="pics">${!ver && it.from > 1 && !it.mot ? `<div class="pic none">Nhân vật mới, chỉ có từ V2</div>` : ''}${pics.map(([v, l]) => `<button class="pic" data-v="${v}" aria-label="Xoay xem ${it.name} ${l}"><canvas width="${size[0]}" height="${size[1]}"></canvas>${l ? `<b>${l}</b>` : ''}</button>`).join('')}</div><div class="info"><h3><span>${it.name}</span><input class="sw" type="checkbox" role="switch" aria-label="Bật ${it.name}"></h3><p>${it.type ? `<b>${it.type}.</b> ` : ''}${it.note}</p><div class="acts">${vs.map((v) => `<button class="gb sm light ok" data-v="${v}">${icon('check')}<span>${`Duyệt ${ten(v)}`.trim()}</span></button>`).join('')}<button class="gb sm light fix">${icon('fix')}<span>Cần sửa</span></button></div><textarea aria-label="Ghi chú sửa cho ${it.name}" placeholder="Anh muốn sửa gì? Ghi rõ version nếu cần" maxlength="500"></textarea></div>`;
@@ -97,11 +136,11 @@ function card(kind, it) {
   const set = (p) => { setRev(kind, it.id, p); paint(); }, now = () => rev(kind, it.id);
   el.querySelectorAll('.ok').forEach((b) => { b.onclick = () => { const v = +b.dataset.v, r = now(); if (many(kind)) { const l = okV(r), vs = l.includes(v) ? l.filter((k) => k !== v) : [...l, v].sort(); set(vs.length ? { status: 'duyet', vs, v: vs.at(-1) } : { status: 'cho', vs: undefined }); return; } set({ status: r.status === 'duyet' && r.v === v ? 'cho' : 'duyet', v }); }; }); el.querySelector('.fix').onclick = () => { set({ status: now().status === 'sua' ? 'cho' : 'sua', ...(ver ? { v: ver } : {}) }); if (!ta.hidden) ta.focus(); };
   sw.onchange = () => set({ on: sw.checked }); ta.onchange = () => set({ note: ta.value }); el.querySelectorAll('button.pic').forEach((b) => { b.onclick = () => open(kind, it, +b.dataset.v); });
-  paint(); const cs = [...el.querySelectorAll('button.pic canvas')]; if (it.one) for (const v of vs) { const at = pics.flatMap((p, i) => (p[0] === v ? [i] : [])); queue.push({ c: at.map((i) => cs[i]), shot: at.map((i) => pics[i][2]), kind, it, v }); } else cs.forEach((c, i) => queue.push({ c: [c], kind, it, v: pics[i][0] })); return el;
+  el.paint = paint; paint(); const cs = [...el.querySelectorAll('button.pic canvas')]; if (it.one) for (const v of vs) { const at = pics.flatMap((p, i) => (p[0] === v ? [i] : [])); queue.push({ c: at.map((i) => cs[i]), shot: at.map((i) => pics[i][2]), kind, it, v }); } else cs.forEach((c, i) => queue.push({ c: [c], kind, it, v: pics[i][0] })); return el;
 }
-function drawOptions(m) {
+function drawOptions(m, nhomCh) {
   const d = document.createElement('div'); d.className = 'opts'; m.append(d);
-  for (const g of OPTIONS) {
+  for (const g of OPTIONS) if (nhomCh.includes(g.group)) {
     const f = document.createElement('fieldset'); f.innerHTML = `<legend>${g.group}</legend>`; d.append(f);
     for (const o of g.items) {
       const row = document.createElement('label'); row.className = 'row'; const v = data.options[o.key];
@@ -131,6 +170,7 @@ $('#big').onpointerdown = (e) => { if (!live) return; live.spin = false; live.x 
 async function fresh() { try { const d = await (await fetch('/api/admin')).json(); if (JSON.stringify(d) === JSON.stringify(data)) return; const typing = document.activeElement?.matches?.('textarea,input[type=number]'); data = d; if (!typing) draw(); } catch { /* server tắt thì giữ nguyên */ } }
 addEventListener('focus', fresh); document.addEventListener('visibilitychange', () => { if (!document.hidden) fresh(); });
 try { data = await (await fetch('/api/admin')).json(); } catch { $('#saved').textContent = 'Không đọc được dữ liệu từ server'; }
-const isTab = (h) => (KINDS[h] && !XL[h]) || ['opt', 'nhac', ...Object.keys(NHOM)].includes(h); if (isTab(location.hash.slice(1))) tab = location.hash.slice(1); draw(); juice(); window.__admin = { queue, studio, drop, R };
-
-addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h !== tab && isTab(h)) { tab = h; draw(); } fresh(); });
+/** Mở theo địa chỉ. Không ghi gì thì vào hộp Chờ duyệt nếu còn việc. */
+function theoDiaChi() { const d = docDiaChi(CAY, location.hash) ?? (CAY.some((g) => choNhom(g)) ? ['cho'] : ['chung']); toi(d[0], d[1], d[2], false); history.replaceState(null, '', `#${nhom}/${tab}${muc === 'all' ? '' : '/' + muc}`); }
+theoDiaChi(); juice(); window.__admin = { queue, studio, drop, R };
+addEventListener('popstate', () => { theoDiaChi(); fresh(); });

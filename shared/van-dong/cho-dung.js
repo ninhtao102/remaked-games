@@ -16,6 +16,15 @@ export const thanDai = (p, ti) => { const v = giua(p.diem, VAI), h = giua(p.diem
 /** Bạn đứng lệch giữa làn `i` bao nhiêu, tính bằng phần bề ngang hình, dương là lệch về bên phải màn hình. */
 export const lechLan = (p, i, n) => 1 - giua(p.diem, HONG)[0] - (i + 0.5) / n;
 
+/**
+ * Có bạn nghỉ thì chỉ nhìn các làn đang chơi, ô nhìn nới rộng về phía làn trống để bạn ăn bước xa không bị mất dấu.
+ * chon: các làn đang chơi. Trả về [mép trái, bề rộng] của làn i, tính trong hình gốc.
+ */
+export function oRong(i, n, chon) {
+  const g = 1 - (i + 0.5) / n, xa = (l) => (l.length ? Math.min(0.3125, 0.625 * Math.min(...l.map((k) => Math.abs(k - i))) / n) : 0.3125); // làn số lớn nằm bên trái hình gốc
+  const x0 = Math.max(0, g - xa(chon.filter((k) => k > i))), x1 = Math.min(1, g + xa(chon.filter((k) => k < i))); return [x0, x1 - x0];
+}
+
 /** Hai làn chồm sang nhau nên một người có thể bị thấy hai lần. Giữ ở làn gần hơn, làn kia coi như trống. */
 export function boTrung(l) {
   const n = l.length, ra = [...l]; for (let i = 0; i < n - 1; i++) { const a = ra[i], b = ra[i + 1]; if (!a || !b) continue; if (Math.abs(giua(a.diem, HONG)[0] - giua(b.diem, HONG)[0]) < 0.3 / n) ra[Math.abs(lechLan(a, i, n)) <= Math.abs(lechLan(b, i + 1, n)) ? i + 1 : i] = null; } return ra;

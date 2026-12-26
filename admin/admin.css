@@ -1,17 +1,26 @@
 body{background:#f4ecdc;color:var(--than);min-height:100vh}
-header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:12px 28px;background:var(--than);color:var(--giay)}
+header{position:sticky;top:0;z-index:3;background:var(--than);color:var(--giay)}
+.hang1{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;padding:12px 28px 8px}
 h1{font:800 28px/1 var(--display);margin:0;color:var(--hoe)}
-#tabs{display:flex;gap:12px;flex-wrap:wrap;padding-bottom:4px}
+#tabs,#tabs2{display:flex;gap:10px;flex-wrap:wrap;padding-bottom:4px}
 #tabs .gb{--c:#5b4a3a;font-size:16px;color:#fff6e2;--than:#120c07}
 #tabs .gb[aria-selected=true]{--c:var(--vang);color:#2b2118}
-#tabs small{font-weight:500;opacity:.75;margin-left:4px;font-variant-numeric:tabular-nums}
+#tabs2{background:#e6d6b6;padding:10px 28px 12px;border-bottom:3px solid var(--than)}
+#tabs2 .gb{--c:#fff6e2;color:#2b2118;font-size:15px}
+#tabs2 .gb[aria-selected=true]{--c:var(--vang)}
+#tabs small,#tabs2 small,.dem small{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:2px;border-radius:99px;background:#b3301a;color:#fff;font:700 13px/1 var(--text);font-variant-numeric:tabular-nums}
+#tabs small.xong,#tabs2 small.xong{background:none;color:inherit;min-width:0;padding:0;opacity:.7}
+.dem small{margin-left:6px}
 #saved{margin-left:auto;font-weight:700;font-size:14px}
-#filters{display:flex;gap:12px 10px;flex-wrap:wrap;padding:18px 28px 0}
+#filters{display:flex;flex-wrap:wrap;gap:12px 44px;padding:16px 28px 0}#filters .loc:has([data-g=m]){flex-basis:100%}
+.loc{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.loc>b{font-size:14px;margin-right:4px}
 #filters:empty{display:none}
 #filters .gb{--r:99px}
 #filters .gb[aria-pressed=true]{--c:var(--vang)}
-#filters i{width:14px}
 main{padding:18px 28px 60px}
+.muc-hinh{margin-bottom:30px}.dau{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 10px}.dau .world{margin:0}
+.trong{font-size:18px;font-weight:700}
+#bao-duyet{position:fixed;z-index:4;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:16px;align-items:center;max-width:94vw;background:var(--than);color:var(--giay);font-weight:700;padding:12px 14px 14px 20px;border-radius:16px}#bao-duyet[hidden]{display:none}
 .world{margin:20px 0 12px;font:800 24px/1 var(--display)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:18px}
 .grid.map{grid-template-columns:repeat(auto-fill,minmax(440px,1fr))}
@@ -55,7 +64,7 @@ dialog::backdrop{background:rgb(30 20 12/.7)}
 #big{display:block;width:100%;height:auto;cursor:grab;touch-action:none}
 dialog footer{display:flex;align-items:center;gap:14px;padding:12px 18px 16px}
 #vname{font:800 22px var(--display)}#vnote{flex:1}
-@media (max-width:560px){main,header,#filters{padding-left:14px;padding-right:14px}.grid.map,.grid.ba,.grid.ba.xe,.opts{grid-template-columns:1fr}.grid.duong .pics{grid-auto-flow:row!important;grid-template-columns:1fr!important}}
+@media (max-width:560px){main,.hang1,#tabs2,#filters{padding-left:14px;padding-right:14px}.grid.map,.grid.ba,.grid.ba.xe,.opts{grid-template-columns:1fr}.grid.duong .pics{grid-auto-flow:row!important;grid-template-columns:1fr!important}}
 @media (prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
 .grid.ba.bon{grid-template-columns:repeat(auto-fill,minmax(760px,1fr))}
 .grid.hub,.grid.ba.hub{grid-template-columns:1fr}
@@ -94,3 +103,5 @@ dialog footer{display:flex;align-items:center;gap:14px;padding:12px 18px 16px}
 .grid.mot.trung{grid-template-columns:repeat(auto-fill,minmax(480px,1fr))}
 .trung .acts,.vach .acts,.canh .acts,.phuc .acts,.man .acts,.vd .acts{max-width:420px}
 @media (max-width:560px){.grid.phuc.phuc,.grid.man.man,.grid.vd.vd,.grid.mot.trung{grid-template-columns:1fr}.grid.ba.trung .pics,.grid.ba.vach .pics,.grid.ba.canh .pics,.grid.vach .pics,.grid.canh .pics{grid-auto-flow:row;grid-template-columns:1fr}}
+/* Cửa sổ hẹp: mỗi cấp tab nằm một hàng, vuốt ngang */
+@media (max-width:760px){#tabs,#tabs2,.loc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-top:3px;padding-bottom:7px;max-width:100%}#tabs .gb,#tabs2 .gb,.loc .gb{flex:none;white-space:nowrap}.loc>b{flex:none}.hang1{padding-bottom:4px}#tabs2{padding-top:8px}#filters{gap:6px}#filters .loc{flex-basis:100%}#tabs{flex-basis:100%}#saved:empty{display:none}}

@@ -24,7 +24,7 @@ export function openSettings(ui, root) {
     root.append(s); sfx('open');
     const $ = (q) => s.querySelector(q), rows = [...s.querySelectorAll('[data-k]')], prev = ui.menu, layout = ui.input.lastLayout; ui.input.layout(PAD);
     const on = () => musicOn() && !isMuted(), turn = (v) => { if (v && isMuted()) toggleMute(); setMusic(v); };
-    const o1 = (k, q) => s.querySelector(`[data-k=${k}] ${q}`), ten = (k) => (k === 'xong' ? 'Xong' : o1(k, 'strong').textContent); let hen = 0; const thuGiong = () => { clearTimeout(hen); if (!docOn()) return; hen = setTimeout(() => noi(CAU.thu), 260); }; // chỉnh xong thì nói thử một câu
+    const o1 = (k, q) => s.querySelector(`[data-k=${k}] ${q}`), ten = (k) => (k === 'xong' ? 'Xong' : o1(k, 'strong').textContent); let hen = 0; const thuGiong = () => { clearTimeout(hen); if (!docOn()) return; hen = setTimeout(() => noi(CAU.thu, { ngay: true }), 260); }; // chỉnh xong thì nói thử một câu
     const act = {
       nhac: (d) => { const v = d ? d > 0 : !on(); if (v === on()) return false; turn(v); boing(o1('nhac', '.gat')); },
       vol: (d) => { const v = musicVol() + (d || 1); if (v < 0 || v > TOP) return false; if (d >= 0 && !on()) turn(true); setMusicVol(v); },
@@ -46,13 +46,13 @@ export function openSettings(ui, root) {
     let shut = false;
     const close = () => { if (shut) return; shut = true; clearTimeout(hen); im(); for (const e of ['nhac', 'muted', 'giong']) removeEventListener(e, paint); s.remove(); ui.menu = prev; if (prev) prev.ready = Math.max(prev.ready, performance.now() + 250); if (layout) ui.input.layout(layout); done(); };
     const menu = ui.menu = { i: 0, back: true, settings: true, ready: performance.now() + 250, stuck: false, close, el: () => rows[menu.i],
-      move: (d) => { if (d === 'left' || d === 'right') { run(rows[menu.i].dataset.k, d === 'left' ? -1 : 1); return; } const n = Math.max(0, Math.min(rows.length - 1, menu.i + (d === 'up' ? -1 : 1))); if (n !== menu.i) { menu.i = n; sfx('move'); paint(); noi(ten(rows[n].dataset.k), { cho: 0.18 }); } else if (!menu.stuck) { menu.stuck = true; sfx('edge'); shake(rows[n], 5); } },
+      move: (d) => { if (d === 'left' || d === 'right') { run(rows[menu.i].dataset.k, d === 'left' ? -1 : 1); return; } const n = Math.max(0, Math.min(rows.length - 1, menu.i + (d === 'up' ? -1 : 1))); if (n !== menu.i) { menu.i = n; sfx('move'); paint(); noi(ten(rows[n].dataset.k), { cho: 0.18, ngay: true }); } else if (!menu.stuck) { menu.stuck = true; sfx('edge'); shake(rows[n], 5); } },
       choose: (i) => { if (i < 0) { close(); return; } const k = rows[i].dataset.k; if (k === 'xong') { sfx('ok'); spark(rows[i], 14); } run(k, 0); } };
     rows.forEach((r, i) => { r.onpointermove = (e) => { if ((e.movementX || e.movementY) && menu.i !== i) { menu.i = i; paint(); } }; });
     s.onclick = (e) => {
       menu.stuck = false; const row = e.target.closest('[data-k]'), b = e.target.closest('button'), bar = e.target.closest('.cot i,.muctoc i'); if (!row) return; menu.i = rows.indexOf(row);
       if (bar && row.dataset.k !== 'vol') { const v = Number(bar.dataset.v); if (!docOn()) setDoc(true); if (row.dataset.k === 'docam') setDocAm(v); else setDocToc(v); sfx('move'); thuGiong(); } else if (bar) { const v = Number(bar.dataset.v); if (!on()) turn(true); setMusicVol(v); sfx('move'); paint(); } else if (b) { if (row === b) menu.choose(menu.i); else run(row.dataset.k, Number(b.dataset.d ?? 0)); }
     };
-    for (const e of ['nhac', 'muted', 'giong']) addEventListener(e, paint); paint(); noi(['Cài đặt', ten(rows[0].dataset.k)], { cho: 0.2 }); if (ui.lai?.on) s.querySelector('.keys').replaceChildren(ui.lai.dongNhac());
+    for (const e of ['nhac', 'muted', 'giong']) addEventListener(e, paint); paint(); noi(['Cài đặt', ten(rows[0].dataset.k)], { cho: 0.2, ngay: true }); if (ui.lai?.on) s.querySelector('.keys').replaceChildren(ui.lai.dongNhac());
   });
 }

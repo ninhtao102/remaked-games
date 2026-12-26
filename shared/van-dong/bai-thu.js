@@ -1,7 +1,10 @@
 // Bài thử vận động: đọc lệnh, chấm xem máy hiểu đúng không (docs/14-van-dong.md). Mỗi bước: { noi, nho, giay, dau, cham(r), gia }.
 // `dau`: bỏ qua bấy nhiêu giây đầu cho người ta kịp đổi thế. `gia`: thế của người giả khi chạy thử không cần camera.
 const X = ['xuong', 'xuong'], L = ['len', 'len'], T = ['len', 'xuong'], P = ['xuong', 'len'];
-export const TRO = { trung: 'Trò 1, trứng đá', xichlo: 'Xích Lô kiểu võ', na: 'Trò 2, bắn ná' };
+export const TRO = { trung: 'Trò 1, trứng đá', xichlo: 'Xích Lô kiểu võ', na: 'Trò 2, bắn ná', nem: 'Trò 3, ném: vung tay', buoc: 'Trò 3, ăn: bước thật', xoay: 'Trò 3, ăn: xoay ngực' };
+/** Trò nào chỉ đủ chỗ cho hai bạn đứng. */
+export const HAI = new Set(['xichlo', 'nem', 'buoc', 'xoay']);
+const BON = [['SANG TRÁI', -1, 0], ['SANG PHẢI', 1, 0], ['LÊN TRƯỚC', 0, 1], ['LÙI LẠI', 0, -1]];
 const goc = [['Nhìn thẳng màn hình', '', 0, (h) => Math.abs(h) < 20], ['Xoay PHẢI một nửa', 'mắt vẫn nhìn màn hình', 32, (h) => h > 15 && h < 80], ['Xoay PHẢI hết cỡ', 'khoảng 60 độ là đủ', 60, (h) => h > 60], ['Nhìn thẳng màn hình', '', 0, (h) => Math.abs(h) < 20], ['Xoay TRÁI một nửa', 'mắt vẫn nhìn màn hình', -32, (h) => h < -15 && h > -80], ['Xoay TRÁI hết cỡ', 'khoảng 60 độ là đủ', -60, (h) => h < -60]];
 
 /** that: người thật cần thời gian đọc lệnh rồi mới đổi thế (anh đổi thế sau khi chữ hiện 0,7 tới 1,5 giây, tivi nối AirPlay), và xuống tấn lâu thì mỏi, nên lệnh chậm hơn, ít lượt hơn. */
@@ -17,19 +20,25 @@ export function kich(tro, rnd = Math.random, that = false) {
     for (let i = 0; i < (that ? 2 : 3); i++) ra.push({ noi: 'ĐỨNG THẲNG DẬY', nho: 'hai tay vẫn thẳng', giay: 1.6, dau: 1, muc: 'Đứng dậy thì xe dừng', cham: (r) => !r.ga, gia: { tay: ['thang', 'thang'] } }, { noi: 'XUỐNG TẤN', nho: '', giay: 1.4, gia: chay });
     const l = [-1, 1].flatMap((d) => Array(that ? 5 : 10).fill(d)); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
     for (const d of l) ra.push({ muc: d < 0 ? 'Đấm TRÁI, cua trái' : 'Đấm PHẢI, cua phải', noi: d < 0 ? 'ĐẤM TRÁI' : 'ĐẤM PHẢI', nho: d < 0 ? 'tay phải gạt' : 'tay trái gạt', giay: 1.6, dau: 0.9, cham: (r) => Math.sign(r.x) === d, gia: { tan: 0.8, tay: d < 0 ? ['cheo', 'gat'] : ['gat', 'cheo'] } }, { noi: 'HAI TAY THẲNG', nho: '', giay: 1.1, gia: chay });
+  } else if (tro === 'nem') {
+    const l = [0, 1].flatMap((d) => Array(that ? 6 : 10).fill(d)); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } ra.push({ noi: 'BUÔNG HAI TAY', nho: 'nhịp nhanh dần, nhìn chữ mà vung', giay: 1.6, gia: { tay: X } });
+    l.forEach((d, i) => { const nhanh = i >= l.length / 2; ra.push({ muc: d ? 'Vung tay PHẢI, ném sang phải' : 'Vung tay TRÁI, ném sang trái', noi: d ? 'TAY PHẢI!' : 'TAY TRÁI!', nho: 'vung từ dưới lên ngang mặt', giay: nhanh ? 0.75 : 1, dem: true, ben: d ? 1 : -1, nhip: true, gia: { tay: d ? P : T } }, { noi: 'Hạ tay', nho: '', giay: nhanh ? 0.55 : 0.8, nhip: true, gia: { tay: X } }); });
+  } else if (tro === 'buoc' || tro === 'xoay') {
+    const b = tro === 'buoc', giua = b ? { muc: 'Về giữa thì đứng yên', noi: 'VỀ GIỮA', nho: 'về chỗ lúc lấy mẫu', giay: 1.8, dau: 1.2, cham: (r) => Math.hypot(r.x, r.y) < 0.45, gia: {} } : { muc: 'Buông tay thì đứng yên', noi: 'BUÔNG TAY', nho: 'nhìn thẳng màn hình', giay: 1.7, dau: 1.1, cham: (r) => Math.hypot(r.x, r.y) < 0.3, gia: { tay: X } };
+    for (let lan = 0; lan < (that ? 2 : 3); lan++) for (const [noi, x, y] of BON) ra.push({ muc: { '-1,0': 'Sang trái', '1,0': 'Sang phải', '0,1': 'Lên trên', '0,-1': 'Xuống dưới' }[`${x},${y}`], noi: b ? `BƯỚC ${noi}` : x ? `XOAY ${x < 0 ? 'TRÁI' : 'PHẢI'}, HAI TAY` : y > 0 ? 'NHÌN THẲNG, HAI TAY' : 'NHÌN THẲNG, MỘT TAY', nho: b ? 'một bước thoải mái rồi đứng đó' : 'giơ tay ngang mặt', giay: 1.8, dau: 1.2, cham: (r) => r.x * x + r.y * y > 0.55 && Math.abs(r.x * y) + Math.abs(r.y * x) < 0.5, gia: b ? { di: x * 0.35, toi: y * 0.3 } : { quay: x * 60, tay: y < 0 ? T : L } }, giua);
   } else for (let i = 0; i < 10; i++) ra.push({ muc: 'Co người', noi: 'CO LẠI', nho: 'chụm hai tay trước ngực', giay: 1.8 + rnd() * 0.8, dau: 1.2, cham: (r) => r.co, gia: { tan: i % 2 ? 0.9 : 0, tay: ['chum', 'chum'] } }, { muc: 'Vươn', noi: 'VƯƠN!', nho: 'hai tay lên trời', giay: 1.4, dem: true, gia: { tay: L } });
-  return ra.map((b) => (b.het ? { ...b, dau: b.dau + cham } : { ...b, giay: b.giay + cham, ...(b.dau != null ? { dau: b.dau + cham * 0.9 } : {}) }));
+  return ra.map((b) => (b.nhip ? { ...b, giay: b.giay + (that ? 0.35 : 0) } : b.het ? { ...b, dau: b.dau + cham } : { ...b, giay: b.giay + cham, ...(b.dau != null ? { dau: b.dau + cham * 0.9 } : {}) }));
 }
 
 /** Ghi kết quả của một người qua các bước. */
 export class Cham {
   constructor() { this.muc = {}; this.b = null; }
-  buoc(b) { this.xong(); this.b = b; this.lay = []; this.lan0 = null; this.luc = null; }
+  buoc(b) { this.xong(); this.b = b; this.lay = []; this.lan0 = this.lan1 = this.luc = null; }
   /** r: kết quả động tác ở hình này, s: giây từ đầu bước. */
-  ghi(r, s) { const b = this.b; if (!b?.muc) return; if (b.dem) { this.lan0 ??= r.lan - (r.vuon ? 1 : 0); if (r.lan > this.lan0) { this.luc ??= s; this.lan1 = r.lan - this.lan0; } return; } const ok = b.cham(r); if (ok) this.luc ??= s; else if (!b.het) this.luc = null; if (s >= b.dau) this.lay.push([ok, b.so?.(r)]); }
+  ghi(r, s) { const b = this.b; if (!b?.muc) return; if (b.dem) { this.lan0 ??= r.lan - (r.vuon ? 1 : 0); if (r.lan > this.lan0) { this.luc ??= s; this.lan1 = r.lan - this.lan0; this.ben = r.ben; } return; } const ok = b.cham(r); if (ok) this.luc ??= s; else if (!b.het) this.luc = null; if (s >= b.dau) this.lay.push([ok, b.so?.(r)]); }
   xong() {
     const b = this.b; this.b = null; if (!b?.muc) return; const m = (this.muc[b.muc] ??= { dung: 0, tong: 0, cham: [], so: [] }); m.tong++;
-    const n = this.lay.length, dung = b.dem ? this.luc != null && this.lan1 === 1 : n > 0 && this.lay.filter((q) => q[0]).length / n >= (b.het ? 0.98 : 0.6); if (dung) { m.dung++; if (this.luc != null && !b.het) m.cham.push(this.luc); } else (m.sai ??= []).push(b.noi);
+    const n = this.lay.length, dung = b.dem ? this.luc != null && this.lan1 === 1 && (b.ben == null || b.ben === this.ben) : n > 0 && this.lay.filter((q) => q[0]).length / n >= (b.het ? 0.98 : 0.6); if (dung) { m.dung++; if (this.luc != null && !b.het) m.cham.push(this.luc); } else (m.sai ??= []).push(b.noi);
     if (b.so && n) { const v = this.lay.map((q) => q[1]), tb = v.reduce((a, c) => a + c, 0) / n; m.so.push([b.noi, Math.round(tb), Math.round(Math.max(...v) - Math.min(...v))]); }
   }
 }

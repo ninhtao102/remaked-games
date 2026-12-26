@@ -9,7 +9,7 @@ import { makeToMau } from '../../../shared/art/nguoi-mau.js';
 import { HD, O_CHOI, O_MAU, buocNao, giayVanDong, mayChoiHo, oThe } from '../../../shared/art/bang-van-dong.js';
 import { chuLon, giayHuongDan, thanhTimHet, ruyBang } from '../../../shared/art/bang-tay-du.js';
 import { sfx, voice, music, ambient } from '../../../shared/audio.js';
-import { CAU, CO_TEN, noi } from '../../../shared/doc.js';
+import { CAU, CO_TEN, noi, trongTran } from '../../../shared/doc.js';
 import { calm } from '../../../shared/fx.js';
 import { TrungDa, SO, CHO } from './trung-da-luat.js';
 
@@ -77,9 +77,9 @@ export function tao(M) {
     cot(e) { trung[e.i].lan.quaternion.identity(); goc[e.i] = 0; const c = cot[e.i]; c.position.set(e.x, 0, e.z); c.visible = true; c.tan = 0; sfx('twinkle', { x: nghe(e.i), vol: 0.8 }); sfx('thaXuong', { x: nghe(e.i), vol: 0.9 }); },
     dap(e) { const q = luat.trung[e.i], x = nghe(e.i); cot[e.i].tan = 0.001; dap[e.i] = 1; sfx('land', { x }); sfx('daHuc', { x, vol: 0.6 }); vong.go(q.x, 0.1, q.z, ghe[e.i].color, 2.6, 0.5); bui.burst(q.x, 0.2, q.z, DA, 16, 4, 0.16); day(0.08); input.buzz(nguoi(e.i), 60); },
     'het-che'(e) { const q = luat.trung[e.i]; sfx('pop', { x: nghe(e.i) }); bui.burst(q.x, CAO, q.z, [ghe[e.i].color, '#ffffff'], 14, 3.4, 0.1, 2); },
-    nut() { noi(CAU.nut); sfx('daNut', { vol: 1.2 }); day(0.12); for (const g of ghe) if (!g.may) input.buzz(g.p, 90); },
+    nut() { noi(CAU.nut, { can: true }); sfx('daNut', { vol: 1.2 }); day(0.12); for (const g of ghe) if (!g.may) input.buzz(g.p, 90); },
     sap(e) { sapLuc[e.lop] = 0; sfx('daSap', { vol: 1.2 }); day(0.5); for (const g of ghe) if (!g.may) input.buzz(g.p, 220); for (let k = 0; k < 26; k++) { const a = k / 26 * Math.PI * 2, r = mep(a, e.lop) * 0.96; bui.one(Math.sin(a) * r, 0.1, Math.cos(a) * r, Math.sin(a) * 2, rand(1, 4), Math.cos(a) * 2, DA[k % 4], rand(0.14, 0.34), rand(0.7, 1.2)); } },
-    'mot-tim'() { mat.forEach((_, i) => { if (luat.trung[i].o !== 'loai') mat[i] = 0; }); hien('Còn 1 tim!', 'dem', 1.3, 130); noi(CAU.motTim); sfx('bad'); bao(); },
+    'mot-tim'() { mat.forEach((_, i) => { if (luat.trung[i].o !== 'loai') mat[i] = 0; }); hien('Còn 1 tim!', 'dem', 1.3, 130); noi(CAU.motTim, { can: true }); sfx('bad'); bao(); },
     treu(e) { const o = chim.find((q) => q.loai === e.loai && !q.visible); if (!o) return; o.visible = true; Object.assign(o.userData, { t: 0, h: e.huong, y: rand(-0.5, 0.7), k: rand(5.2, 6.4) }); sfx('whoosh', { x: -e.huong * 0.6 }); sfx(e.loai === 'chim' ? 'phi' : 'boost', { vol: 0.5, x: -e.huong * 0.5 }); },
     xong() {},
   }, sapLuc = { 1: null, 2: null }; let nutKeu = 0;
@@ -109,10 +109,10 @@ export function tao(M) {
     await ui.sleep(LAU * 5); bao(); trung.forEach((o) => { o.mood = 'quyet'; });
     M.man = { tick(dt) { chung(dt); hienTim = Math.min(1, hienTim + dt * 3); theo(dt); }, cam() { nhin(cam, gan); lac(); khung.ong(cam); } }; khung.dat(veBang); ui.canPause = true;
     for (const [s, c] of [['3', 'ba'], ['2', 'hai'], ['1', 'mot']]) { hien(s, 'dem', 0.72, 230); noi(CAU[c]); sfx('count'); sfx('drum', { vol: 0.6 }); await ui.sleep(0.78); } hien('Bắt đầu!', 'dau', 0.9, 170); noi(CAU.batDau); sfx('go'); sfx('drum'); for (const q of ghe) if (!q.may) input.buzz(q.p, 80);
-    let dang = true, het; M.dang = true; M.man.tick = (dt) => {
-      chung(dt); if (dang) { ghe.forEach((q, i) => { if (q.may) return; const e = luat.trung[i], vang = q.p.online === false; if (e.may !== vang) { e.may = vang; khung.moi(); if (vang && e.o !== 'loai') { sfx('lost'); if (q.p.vd) noi(CAU.mayHo); } } if (!vang) luat.gat(i, q.p.x, q.p.y); }); const n = Math.max(1, Math.ceil(dt * 120 - 0.01)); for (let k = 0; k < n && !luat.xong; k++) luat.buoc(dt / n); for (const e of luat.lay()) CO[e.t]?.(e); if (luat.xong) { dang = false; het(); } } else luat.trung.forEach((e) => { if (e.o === 'lan') { e.vx *= Math.exp(-3 * dt); e.vz *= Math.exp(-3 * dt); const r = mep(Math.atan2(e.x, e.z), luat.lop) - 0.4; if (Math.hypot(e.x, e.z) < r) { e.x += e.vx * dt; e.z += e.vz * dt; } } else if (e.o === 'roi' || e.o === 'loai') luat.rot(e, dt); e.che = Math.max(0, e.che - dt); }); theo(dt);
+    let dang = true, het; M.dang = true; trongTran(true); M.man.tick = (dt) => {
+      chung(dt); if (dang) { ghe.forEach((q, i) => { if (q.may) return; const e = luat.trung[i], vang = q.p.online === false; if (e.may !== vang) { e.may = vang; khung.moi(); if (vang && e.o !== 'loai') { sfx('lost'); if (q.p.vd) noi(CAU.mayHo, { can: true }); } } if (!vang) luat.gat(i, q.p.x, q.p.y); }); const n = Math.max(1, Math.ceil(dt * 120 - 0.01)); for (let k = 0; k < n && !luat.xong; k++) luat.buoc(dt / n); for (const e of luat.lay()) CO[e.t]?.(e); if (luat.xong) { dang = false; het(); } } else luat.trung.forEach((e) => { if (e.o === 'lan') { e.vx *= Math.exp(-3 * dt); e.vz *= Math.exp(-3 * dt); const r = mep(Math.atan2(e.x, e.z), luat.lop) - 0.4; if (Math.hypot(e.x, e.z) < r) { e.x += e.vx * dt; e.z += e.vz * dt; } } else if (e.o === 'roi' || e.o === 'loai') luat.rot(e, dt); e.che = Math.max(0, e.che - dt); }); theo(dt);
     };
-    await new Promise((r) => { het = r; }); M.dang = false; const hang = luat.hang(), nhat = hang.filter((h) => h.hang === 1); await ui.sleep(0.55); hien('Kết thúc!', 'ket', 1.7, 170); noi(CAU.ketThuc); sfx('bell'); sfx('drum'); await ui.sleep(1.75); if (nhat.length === 1) await an(nhat[0].i); else { hien('Hòa nhau!', 'dau', 1.6, 160); noi(CAU.hoa); sfx('win'); await ui.sleep(1.7); }
+    await new Promise((r) => { het = r; }); M.dang = false; trongTran(false); const hang = luat.hang(), nhat = hang.filter((h) => h.hang === 1); await ui.sleep(0.55); hien('Kết thúc!', 'ket', 1.7, 170); noi(CAU.ketThuc); sfx('bell'); sfx('drum'); await ui.sleep(1.75); if (nhat.length === 1) await an(nhat[0].i); else { hien('Hòa nhau!', 'dau', 1.6, 160); noi(CAU.hoa); sfx('win'); await ui.sleep(1.7); }
     ui.canPause = false; return hang;
   }
   /** Trứng người thắng nứt rồi vỡ, nhân vật mặc nguyên bộ đồ nhảy ra. */

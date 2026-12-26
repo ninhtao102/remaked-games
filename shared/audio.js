@@ -30,9 +30,11 @@ export const isMuted = () => muted;
 export const audioOn = () => ctx?.state === 'running';
 /** Nhỏ nhạc và tiếng nền khi tạm dừng. */
 export function duck(on) { ducked = on; blend(); }
-/** Nhỏ nhạc và tiếng nền khi giọng đọc đang nói. */
-let nhuongDoc = false; export function nhuong(on) { if (on === nhuongDoc) return; nhuongDoc = on; blend(); }
-function blend() { if (!ctx) return; for (const [b, k] of [[musicBus, 'music'], [ambBus, 'amb']]) b.gain.setTargetAtTime(level(k) * (ducked ? 0.18 : nhuongDoc ? 0.38 : 1), ctx.currentTime, 0.12); }
+/** Nhỏ nhạc, tiếng nền và tiếng động khi giọng đọc đang nói. */
+let nhuongDoc = false, cuoi = 0, keuHet = 0; export function nhuong(on) { if (on === nhuongDoc) return; nhuongDoc = on; blend(); }
+function blend() { if (!ctx) return; for (const [b, k] of [[musicBus, 'music'], [ambBus, 'amb']]) b.gain.setTargetAtTime(level(k) * (ducked ? 0.18 : nhuongDoc ? 0.38 : 1), ctx.currentTime, 0.12); sfxBus.gain.setTargetAtTime(level('sfx') * (nhuongDoc ? 0.6 : 1), ctx.currentTime, 0.08); }
+/** Tiếng kêu của nhân vật còn mấy giây nữa thì dứt. */
+export const conKeu = () => (ctx ? Math.max(0, keuHet - ctx.currentTime) : 0);
 const changed = () => { blend(); dispatchEvent(new Event('nhac')); };
 /** Bật tắt riêng nhạc nền. */
 export const musicOn = () => !mOff;
@@ -50,12 +52,12 @@ function tone(f, t, len, { type = 'triangle', vol = 0.3, to, mid, vib, trem, lp,
   const wob = (r, depth, param) => { const l = ctx.createOscillator(), a = ctx.createGain(); l.frequency.value = r; a.gain.value = depth; l.connect(a).connect(param); l.start(t); l.stop(t + len + 0.02); };
   if (vib) wob(vib[0], vib[1] * k, o.frequency); if (trem) { const q = ctx.createGain(); q.gain.value = 0.55; wob(trem, 0.45, q.gain); end = end.connect(q); }
   if (lp || bp) { const q = ctx.createBiquadFilter(); q.type = lp ? 'lowpass' : 'bandpass'; q.frequency.value = lp ?? bp[0]; q.Q.value = lp ? 0.8 : bp[1]; end = end.connect(q); }
-  end.connect(g).connect(bus); o.start(t); o.stop(t + len + 0.02);
+  end.connect(g).connect(bus); o.start(t); o.stop(t + len + 0.02); cuoi = Math.max(cuoi, t + len);
 }
 function noise(t, len, { f = 1200, to, q = 1, vol = 0.3, type = 'bandpass', bus = out, attack = 0 } = {}) {
   const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(), k = bus === musicBus ? 1 : rate; s.buffer = noiseBuf; s.loop = true; fl.type = type; fl.Q.value = q;
   fl.frequency.setValueAtTime(f * k, t); if (to) fl.frequency.exponentialRampToValueAtTime(to * k, t + len);
-  if (attack) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack); } else g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(fl).connect(g).connect(bus); s.start(t, Math.random() * 0.5); s.stop(t + len + 0.02);
+  if (attack) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack); } else g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(fl).connect(g).connect(bus); s.start(t, Math.random() * 0.5); s.stop(t + len + 0.02); cuoi = Math.max(cuoi, t + len);
 }
 const seq = (l, gap, t, len, o) => l.forEach((f, i) => f && tone(f, t + i * gap, len, o));
 const SFX = {
@@ -140,6 +142,12 @@ const SFX = {
   thutBat: (t) => { tone(190, t, 0.09, { to: 760, vol: 0.5, type: 'sine' }); noise(t + 0.05, 0.05, { f: 1500, q: 1.4, vol: 0.45 }); tone(1500, t + 0.06, 0.22, { to: 2300, vol: 0.1, type: 'sine' }); },
   naBat: (t) => { tone(150, t, 0.42, { to: 92, vol: 0.4, type: 'sawtooth', lp: 900, vib: [26, 30] }); noise(t, 0.05, { f: 2400, q: 1, vol: 0.4 }); noise(t + 0.03, 0.4, { f: 700, to: 3400, q: 1.6, vol: 0.34, attack: 0.05 }); },
   tom: (t) => { tone(210, t, 0.2, { to: 58, vol: 0.55, type: 'sine' }); noise(t, 0.5, { f: 1700, to: 340, q: 0.7, vol: 0.62 }); for (let i = 0; i < 4; i++) tone(520 + Math.random() * 620, t + 0.16 + i * 0.07, 0.06, { to: 1200 + Math.random() * 500, vol: 0.08, type: 'sine' }); },
+  /* baby mango: không sợ cay */
+  nhai: (t) => { tone(300, t, 0.07, { to: 150, vol: 0.34, type: 'sine' }); noise(t, 0.045, { f: 2900, q: 1.1, vol: 0.42 }); noise(t + 0.09, 0.05, { f: 2100, q: 1.3, vol: 0.32 }); tone(760, t + 0.06, 0.13, { to: 1180, vol: 0.13, type: 'sine' }); },
+  otNat: (t) => { noise(t, 0.14, { f: 950, to: 240, q: 1.8, vol: 0.4 }); tone(170, t, 0.1, { to: 80, vol: 0.22, type: 'sine' }); },
+  daVo: (t) => { tone(140, t, 0.16, { to: 52, vol: 0.42, type: 'sine' }); for (let i = 0; i < 4; i++) noise(t + i * 0.035, 0.05, { f: 1700 - i * 260, q: 1, vol: 0.3 - i * 0.05 }); },
+  bocLua: (t) => { noise(t, 0.7, { f: 260, to: 1900, q: 0.8, vol: 0.55, attack: 0.09 }); tone(110, t, 0.5, { to: 330, vol: 0.2, type: 'sawtooth', lp: 900, attack: 0.05 }); for (let i = 0; i < 6; i++) noise(t + 0.2 + i * 0.07, 0.016, { f: 2200 + Math.random() * 2400, q: 2.5, vol: 0.22 }); },
+  xiLua: (t) => { noise(t, 0.55, { f: 5200, to: 1500, q: 0.7, vol: 0.26, attack: 0.03 }); tone(420, t, 0.3, { to: 150, vol: 0.08, type: 'sine' }); },
   /* xích lô */
   bell: (t) => { for (const d of [0, 0.13]) { tone(2100, t + d, 0.34, { vol: 0.13, type: 'sine' }); tone(3150, t + d, 0.2, { vol: 0.07, type: 'sine' }); noise(t + d, 0.012, { f: 5200, vol: 0.14 }); } },
   skid: (t) => { noise(t, 0.26, { f: 1500, to: 900, q: 5, vol: 0.3, attack: 0.03 }); tone(640, t, 0.2, { to: 520, vol: 0.05, type: 'sawtooth', lp: 1500 }); },
@@ -185,7 +193,7 @@ const VOICE = {
   phi: (t) => { noise(t, 0.07, { f: 2600, q: 2.4, vol: 0.26 }); tone(1250, t + 0.08, 0.1, { type: 'sine', vol: 0.2 }); tone(760, t + 0.19, 0.12, { ...HI, to: 900, bp: [1800, 3], vol: 0.6 }); noise(t + 0.31, 0.06, { f: 2600, q: 2.4, vol: 0.2 }); },
 };
 /* Tiếng nào hay lặp thì mỗi lần lệch cao độ một chút; `gap` là khoảng cách tối thiểu giữa hai lần. */
-const VARY = new Set(['stepGrass', 'stepSnow', 'stepWater', 'stepWood', 'stepStone', 'daHuc', 'daLan', 'keoNa', 'thutBat', 'naBat', 'tom', 'fly', 'throw', 'dash', 'catch', 'clang', 'hit', 'pop', 'land', 'bump', 'knockWood', 'knockStone', 'knockIce', 'knockToy', 'jelly', 'swipe', 'splash', 'crackle']);
+const VARY = new Set(['stepGrass', 'stepSnow', 'stepWater', 'stepWood', 'stepStone', 'daHuc', 'daLan', 'keoNa', 'thutBat', 'naBat', 'tom', 'fly', 'throw', 'dash', 'catch', 'clang', 'hit', 'pop', 'land', 'bump', 'knockWood', 'knockStone', 'knockIce', 'knockToy', 'jelly', 'swipe', 'splash', 'crackle', 'nhai', 'otNat', 'daVo']);
 const GAP = { fly: 0.06, crackle: 0.1, stepGrass: 0.05, stepSnow: 0.05, stepWood: 0.05, stepStone: 0.05, stepWater: 0.07, crown: 1.5, train: 3, tally: 0.07, plus: 0.1 }, SOFT = new Set(['fly', 'crackle', 'stepGrass', 'stepSnow', 'stepWood', 'stepStone', 'stepWater', 'daLan', 'charge', 'tally', 'hover']);
 /* Cân to nhỏ sau khi đo bằng measure(): tiếng nào nghe chìm thì nâng, giọng nào át bạn khác thì hạ. */
 const EVEN = { open: 2, whoosh: 2.2, whooshIn: 1.6, throw: 1.7, fly: 1.5, recall: 1.5, swipe: 1.3, dash: 1.3, stepGrass: 1.5, stepSnow: 1.4, splash: 1.5, charm_gio: 1.4, crown: 1.4, vay: 2.4, thach: 1.6, cotket: 1.9, phi: 1.9, xoai: 1.4, voc: 1.4, lac: 1.4, bip: 1.4, luclac: 1.4, may: 1.3, nghe: 0.6 };
@@ -198,13 +206,13 @@ function play(key, make, t, { x = 0, vol = 1, rate: r = 1 } = {}, bus = sfxBus) 
 /** Phát một tiếng. x: bên trái -1 tới bên phải 1, vol: to nhỏ, rate: cao thấp. */
 export function sfx(name, o) {
   if (!SFX[name] || !ctx || ctx.state !== 'running' || muted) return;
-  const t = ctx.currentTime; if (t - (lastPlayed[name] ?? -9) < (GAP[name] ?? 0.035)) return; busy = busy.filter((e) => e > t); if (busy.length > 12 && SOFT.has(name)) return; // đang rối tiếng thì bỏ tiếng nhỏ
+  const t = ctx.currentTime; if (t - (lastPlayed[name] ?? -9) < (GAP[name] ?? 0.035)) return; busy = busy.filter((e) => e > t); if (busy.length > (nhuongDoc ? 6 : 12) && SOFT.has(name)) return; // đang rối tiếng thì bỏ tiếng nhỏ
   lastPlayed[name] = t; busy.push(t + 0.2); play(name, SFX[name], t, o);
 }
-/** Tiếng kêu của nhân vật. */
+/** Tiếng kêu của nhân vật. Mỗi lúc một bạn kêu, giọng đọc đang nói thì thôi. */
 export function voice(id, o) {
   if (OPT['snd.voice'] === false || !VOICE[id] || !ctx || ctx.state !== 'running' || muted) return;
-  const t = ctx.currentTime; if (t - (lastPlayed['v' + id] ?? -9) < 0.12) return; lastPlayed['v' + id] = t; play(id, VOICE[id], t, o);
+  const t = ctx.currentTime; if (nhuongDoc || t < keuHet) return; cuoi = 0; play(id, VOICE[id], t, o); keuHet = cuoi;
 }
 
 /* ---------- Tiếng nền ---------- */
@@ -215,7 +223,7 @@ const bed = (f, type, q, vol, lfo) => () => {
 };
 const BED = {
   rain: bed(2600, 'bandpass', 0.35, 0.2), pour: bed(1500, 'bandpass', 0.3, 0.3), wind: bed(420, 'bandpass', 1.5, 0.42, [0.13, 190]), breeze: bed(380, 'bandpass', 1.3, 0.12, [0.09, 130]),
-  river: bed(520, 'lowpass', 0.6, 0.2, [0.31, 150]), cave: bed(190, 'lowpass', 1, 0.3, [0.07, 50]), space: bed(720, 'bandpass', 7, 0.16, [0.06, 280]),
+  river: bed(520, 'lowpass', 0.6, 0.2, [0.31, 150]), lua: bed(900, 'bandpass', 0.7, 0.1, [7.3, 420]), cave: bed(190, 'lowpass', 1, 0.3, [0.07, 50]), space: bed(720, 'bandpass', 7, 0.16, [0.06, 280]),
 };
 /** Tiếng lẻ thỉnh thoảng mới có: [nghỉ ít nhất, nghỉ nhiều nhất, cách kêu]. */
 const CALL = {

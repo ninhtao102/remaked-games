@@ -40,11 +40,11 @@ export function taoVanDong({ M, khep, xepGhe, xe = false, cau = 'Đứng trướ
     return VD.cho.map((c, i) => { const color = CHO_NGOI[i].color, p = c.p ?? { bot: true, key: 'may:' + c.id, idx: i, name: nameOf(c.id), animal: c.id, x: 0, y: 0 }; if (c.p) c.p.color = color; return { i, p, may: !c.p, id: c.id, ten: c.p && !c.p.vd ? c.p.name : nameOf(c.id), color, bo: c.bo }; });
   };
   VD.doi = () => pad().filter((p) => !VD.cho.some((c) => c.p === p));
-  /** Có bạn vận động nào đang ngồi chơi mà không đứng trong khung hình. */
-  VD.thieu = () => VD.cho.some((c) => c.p?.vd && !c.p.online);
+  /** Có bạn vận động nào đang ngồi chơi mà không đứng trong khung hình. `can`: trò chỉ cần các làn này. */
+  VD.thieu = (can = null) => VD.cho.some((c) => c.p?.vd && !c.p.online && (!can || can.includes(c.p.lan)));
   VD.tat = () => { VD.hong = 0; VD.vd?.dong(); VD.vd = null; VD.cho = []; };
   addEventListener('pagehide', () => { if (muonCam()) VD.vd?.tha(); else VD.vd?.dong(); });
-  const loi = (n) => (e) => { VD.hong = VD.cho.length ? n : 0; const vang = !!e?.vang; ui.banner(vang ? 'Không thấy ai nên đã tắt camera' : n ? 'Camera vừa bị ngắt, máy chơi hộ' : 'Camera vừa bị ngắt', 3, true); noi(vang ? CAU.vangCam : CAU.ngatCam); sfx('lost'); };
+  const loi = (n) => (e) => { VD.hong = VD.cho.length ? n : 0; const vang = !!e?.vang; ui.banner(vang ? 'Không thấy ai nên đã tắt camera' : n ? 'Camera vừa bị ngắt, máy chơi hộ' : 'Camera vừa bị ngắt', 3, true); noi(vang ? CAU.vangCam : CAU.ngatCam, { can: true }); sfx('lost'); };
   const moi = (o) => { VD.vd?.tha(); return (VD.vd = new VanDong(o)); };
   /** Camera chạy nhưng chưa ai nhận nhân vật: chỉ để lái menu. */
   VD.nen = async () => { VD.cho = []; try { await moi({ n: 2, loi: loi(0) }).mo(); } catch { VD.tat(); } };
@@ -62,13 +62,13 @@ export function taoVanDong({ M, khep, xepGhe, xe = false, cau = 'Đứng trướ
   /** Vào chỗ mà đứng chưa đúng thì nói cho biết, mỗi lỗi nói một lần rồi 6 giây sau mới nhắc lại. */
   const nhacCho = () => { let cu = null, tu = 0, noiLuc = -9; return (r, t) => { const tt = ['sat', 'gan', 'xa', 'lech'].find((k) => r.lan.some((l) => l.tt === k)) ?? null; if (tt !== cu) { cu = tt; tu = t; noiLuc = -9; } if (tt && t - tu > 0.7 && t - noiLuc > 6 && t > 1.5) { noiLuc = t; noi(CAU[tt]); } }; };
 
-  /** Màn vào chỗ. `mo`: việc mở camera đang chạy. Trả về true khi vào chỗ xong, false khi thôi. */
-  VD.vaoCho = async ({ mo = null, nhanh = false } = {}) => {
+  /** Màn vào chỗ. `mo`: việc mở camera đang chạy. `can`: trò chỉ cần các làn này, bạn khác đang nghỉ. Trả về true khi vào chỗ xong, false khi thôi. */
+  VD.vaoCho = async ({ mo = null, nhanh = false, can = null } = {}) => {
     const vd = VD.vd; let t = 0, xong = 0, r = { lan: vd.lan.map(() => ({ tt: 'trong' })), du: 0, cach: 1 }, san = !mo, het; const cu = vd.lan.map(() => ''), ket = new Promise((f) => { het = f; }); let hong = null;
     input.layout(PAD.cho); vd.dung(null); VD.kieu = 'cho'; const nhac = nhacCho(); let daNoi = mo && !cam.on ? 'mo' : 'cho'; if (!nhanh || mo) noi(mo && !cam.on ? CAU.moCam : CAU.vaoCho); mo?.then(() => { san = true; t = 0; }, (e) => { hong = e; het(null); });
     await khep(() => { M.man = { ve3d() {}, tick(dt) {
-      t += dt; if (!san) { if (t > 4 && !cam.on && daNoi === 'mo') { daNoi = 'hoi'; noi(CAU.hoiCam); } return; } if (!vd.song) { het(false); return; } if (mo && daNoi !== 'cho') { daNoi = 'cho'; noi(CAU.vaoCho); } r = vd.vaoCho(dt); nhac(r, t); r.lan.forEach((l, i) => { if (l.tt === 'du' && cu[i] !== 'du') sfx('ok', { x: ((i + 0.5) / vd.n - 0.5) * 1.2, rate: 1 + i * 0.12 }); cu[i] = l.tt; });
-      xong = r.du === vd.n ? xong + dt : 0; const bam = t > 0.6 && !ui.menu && input.players.find((p) => p.aHit || p.bHit); if (xong > 0.9 || (bam?.aHit && r.du) || (nhanh && t > 20)) het(true); else if (bam?.bHit) { sfx('back'); het(false); } if (!ui.menu) for (const e of VD.hit) { if (e.bam === 've') { sfx('back'); het(false); } else if (e.bam === 'chon' && r.du && t > 0.6) het(true); }
+      t += dt; if (!san) { if (t > 4 && !cam.on && daNoi === 'mo') { daNoi = 'hoi'; noi(CAU.hoiCam); } return; } if (!vd.song) { het(false); return; } if (mo && daNoi !== 'cho') { daNoi = 'cho'; noi(CAU.vaoCho); } r = vd.vaoCho(dt); if (can) { r.can = r.lan.filter((_, i) => can.includes(i)); r.lan.forEach((l, i) => { l.nghi = !can.includes(i); }); } nhac(can ? { lan: r.can } : r, t); r.lan.forEach((l, i) => { if (l.tt === 'du' && cu[i] !== 'du') sfx('ok', { x: ((i + 0.5) / vd.n - 0.5) * 1.2, rate: 1 + i * 0.12 }); cu[i] = l.tt; });
+      xong = (can ? r.can.every((l) => l.tt === 'du') : r.du === vd.n) ? xong + dt : 0; const bam = t > 0.6 && !ui.menu && input.players.find((p) => p.aHit || p.bHit); if (xong > 0.9 || (bam?.aHit && r.du) || (nhanh && t > 20)) het(true); else if (bam?.bHit) { sfx('back'); het(false); } if (!ui.menu) for (const e of VD.hit) { if (e.bam === 've') { sfx('back'); het(false); } else if (e.bam === 'chon' && r.du && t > 0.6) het(true); }
     } }; khung.dat((c) => manVaoCho(c, { ...r, xe, t, den: false, nhac: !san ? (t > 4 && !vd.mat.luong ? 'Trình duyệt đang hỏi quyền camera, bấm Cho phép trên máy' : 'Đang mở camera, chờ một chút') : t > 10 && r.du && r.du < vd.n ? 'Giơ hai tay, hoặc bấm A, để chơi luôn với các bạn đã vào chỗ' : t > 10 && !r.du ? 'Lùi ra cho camera thấy từ đầu tới chân. Hai tay sau đầu, hoặc bấm B, để thôi' : null })); });
     const k = await ket; VD.kieu = null; if (hong) throw hong; if (k) noi(CAU.du); return k;
   };

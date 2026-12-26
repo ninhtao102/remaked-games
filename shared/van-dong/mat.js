@@ -1,4 +1,5 @@
 // Mắt của game: mở camera, đưa từng hình sang luồng nhận dáng, trả về khớp xương kèm giờ chụp. Hình không rời khỏi máy và không được lưu.
+import { oRong } from './cho-dung.js';
 const TI = 16 / 9;
 /** Làn thứ i của n làn, [mép trái, bề rộng] trong hình gốc. Làn 0 là bạn đứng bên trái màn hình, tức bên phải hình gốc. Làn chồm sang nhau một chút. */
 export const lanCua = (i, n) => { const w = Math.min(1, 1 / n * 1.25), g = 1 - (i + 0.5) / n; return [Math.min(1 - w, Math.max(0, g - w / 2)), w]; };
@@ -8,7 +9,7 @@ export class Mat {
   static async danhSach() { return (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput').map((d) => ({ id: d.deviceId, ten: d.label || 'Camera' })); }
   /** canvas: nguồn hình giả để thử, không có thì mở camera thật. Đang mở sẵn đúng camera đó thì dùng tiếp, chỉ đổi cách chia làn: đổi game không phải mở lại. */
   async mo({ id, canvas, nguoi = 1, lan = false, moHinh = 'full', may = 'GPU' }) {
-    const nguon = canvas ?? id ?? null, tiep = this.song && nguon === this.nguon; if (!tiep) this.dong(); this.cau = { nguoi, lan, moHinh }; const lan1 = this.luot = (this.luot ?? 0) + 1; this.gom = null; this.sau = null; this.ban = true;
+    const nguon = canvas ?? id ?? null, tiep = this.song && nguon === this.nguon; if (!tiep) this.dong(); this.cau = { nguoi, lan, moHinh }; const lan1 = this.luot = (this.luot ?? 0) + 1; this.gom = null; this.sau = null; this.ban = true; this.chi = null;
     if (!tiep) {
       const s = canvas ? canvas.captureStream(30) : await navigator.mediaDevices.getUserMedia({ audio: false, video: { ...(id ? { deviceId: { exact: id } } : {}), width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } });
       if (lan1 !== this.luot) { s.getTracks().forEach((t) => t.stop()); return; }
@@ -24,13 +25,15 @@ export class Mat {
   }
   /** Camera còn đang chạy. */
   get song() { return this.luong?.getVideoTracks()[0]?.readyState === 'live'; }
+  /** Chỉ đọc các làn này, null là đọc hết. */
+  chon(l) { this.chi = l; }
   cho() { const l = this.luot; this.video.requestVideoFrameCallback((now, m) => { if (l !== this.luot || !this.luong) return; this.cho(); this.gui(m.captureTime ?? now); }); }
   async gui(chup) {
     // đang bận thì nhớ hình mới nhất, xong là đọc ngay. Bỏ hẳn hình đó thì máy hơi chậm một chút đã tụt còn nửa số hình (anh đứng thử 26/12)
     if (this.ban) { this.sau = chup; return; } this.ban = true; this.sau = null; const v = this.video, W = this.so.rong = v.videoWidth, H = this.so.cao = v.videoHeight, { nguoi, lan } = this.cau, l = this.luot; if (!W) { this.ban = false; return; }
     try {
-      const lans = lan ? Array.from({ length: nguoi }, (_, i) => lanCua(i, nguoi)) : null, anh = await Promise.all(lans ? lans.map(([x, w]) => createImageBitmap(v, x * W, 0, w * W, H)) : [createImageBitmap(v)]);
-      if (l !== this.luot) { anh.forEach((a) => a.close()); return; } this.cuoi = Math.max(this.cuoi + 1, Math.round(chup)); this.gom = { con: anh.length, ds: [], mat: 0, chup, luc: performance.now() }; anh.forEach((a, i) => this.tho[i].postMessage({ k: 'hinh', l, anh: a, lan: lans?.[i], so: i, t: this.cuoi }, [a]));
+      const chi = lan && this.chi, so = chi || Array.from({ length: lan ? nguoi : 1 }, (_, i) => i), lans = lan ? so.map((i) => (chi ? oRong(i, nguoi, chi) : lanCua(i, nguoi))) : null, anh = await Promise.all(lans ? lans.map(([x, w]) => createImageBitmap(v, x * W, 0, w * W, H)) : [createImageBitmap(v)]);
+      if (l !== this.luot) { anh.forEach((a) => a.close()); return; } this.cuoi = Math.max(this.cuoi + 1, Math.round(chup)); this.gom = { con: anh.length, ds: [], mat: 0, chup, luc: performance.now() }; anh.forEach((a, k) => this.tho[so[k]].postMessage({ k: 'hinh', l, anh: a, lan: lans?.[k], so: so[k], t: this.cuoi }, [a]));
     } catch { this.ban = false; }
   }
   nhan(d) {

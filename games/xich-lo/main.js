@@ -15,7 +15,7 @@ import { makeXeMau } from '/shared/art/xe-mau.js';
 import { HD, O_CHOI, O_MAU, buocNao, giayVanDong, oThe } from '/shared/art/bang-van-dong.js';
 import { HERO } from '/shared/roster.js';
 import { Khung } from '/shared/khung.js';
-import { CAU, CO_TEN, docHuongDan, noi } from '/shared/doc.js';
+import { CAU, CO_TEN, docHuongDan, noi, trongTran } from '/shared/doc.js';
 import { taoVanDong } from '/shared/van-dong/man.js';
 import { DUONG } from './duong.js';
 import { Race, LEVELS, LAPS, ITEMS, CUP, clockText, addCup, cupOrder } from './luat.js';
@@ -97,7 +97,7 @@ const ON = {
   hit(e, c) { hear(c, { bun: 'squelch', mit: 'hit', ong: 'buzz' }[e.kind] ?? 'hit', 0.9); hear(c, 'spin', 0.8); show.burst(c.d, c.off, { mit: ['#b8d84a', '#8cc152', '#ffe36b'], bun: ['#94603a', '#6f4426', '#b8875a'], ong: ['#ffd23f', '#2b2118', '#ffffff'] }[e.kind], 26, 6.5); input.buzz(mine(e.i), 260, { fx: 'hit' }); kick(e.i, 0.35); hud.say(c, { mit: 'Trúng mít!', bun: 'Trượt bùn!', ong: 'Ong đốt!' }[e.kind], { color: '#ffffff' }); if (e.by !== e.i && race.cars[e.by]) { hud.say(race.cars[e.by], 'Trúng rồi!'); input.buzz(mine(e.by), 60, { fx: 'point', text: 'Trúng!' }); } },
   wet(e, c) { hear(c, 'rain', 0.8); hud.say(c, 'Mưa rồi!', { color: '#a8dcff' }); input.buzz(mine(e.i), 120); }, block(e, c) { hear(c, 'shieldBreak', 0.9); show.burst(c.d, c.off, ['#f1dca0', '#e8d5a8', '#ffffff'], 20, 6, 0.16, 2.4); hud.say(c, 'Chắn được!', { color: '#8ff0c8' }); input.buzz(mine(e.i), 90); },
   off(e, c) { hear(c, 'whooshIn', 0.4); }, knock(e) { const near = race.cars.reduce((a, b) => (Math.abs(race.gap(b.d, e.d)) < Math.abs(race.gap(a.d, e.d)) ? b : a)); hear(near, 'knockWood', 0.7); show.burst(e.d, e.off, '#b8d84a', 5, 3, 0.1); }, gone(e) { if (e.kind === 'mit') show.burst(e.d, e.off, ['#b8d84a', '#ffe36b'], 14, 5); },
-  lap(e, c) { if (!eye(e.i)) return; if (e.lap === race.laps && !race.daNoi) { race.daNoi = true; noi(CAU.vongCuoi); } hear(c, 'bell', 1); hud.say(c, e.lap === race.laps ? 'Vòng cuối!' : `Vòng ${e.lap}`, { big: e.lap === race.laps }); input.buzz(mine(e.i), 70, { fx: 'point', text: e.lap === race.laps ? 'Vòng cuối!' : `Vòng ${e.lap}` }); },
+  lap(e, c) { if (!eye(e.i)) return; if (e.lap === race.laps && !race.daNoi) { race.daNoi = true; noi(CAU.vongCuoi, { can: true }); } hear(c, 'bell', 1); hud.say(c, e.lap === race.laps ? 'Vòng cuối!' : `Vòng ${e.lap}`, { big: e.lap === race.laps }); input.buzz(mine(e.i), 70, { fx: 'point', text: e.lap === race.laps ? 'Vòng cuối!' : `Vòng ${e.lap}` }); },
   finish(e, c) { if (!eye(e.i)) return; hud.finish(c); sfx(e.place === 1 ? 'win' : 'stars', { vol: 0.9 }); voice(people[e.i].animal, { vol: 0.8 }); show.burst(c.d + 1, c.off, PCOLORS, 46, 8, 0.2, 1.5); input.buzz(mine(e.i), 300, { fx: e.place <= 3 ? 'win' : 'point', text: 'Hạng ' + e.place }); },
   place(e, c) { if (!eye(e.i) || race.t < 2) return; if (e.to < e.from && (c.saidAt ?? -9) < race.t - 1.2) { c.saidAt = race.t; hear(c, 'plus', 0.7); } if (e.to === 1) { hear(c, 'crown', 0.8); hud.say(c, 'Dẫn đầu!'); } },
 };
@@ -136,10 +136,10 @@ async function run(def, level, who, tag = '', wait = []) {
   await renderer.compileAsync?.(scene, lead).catch(() => {}); stage.render = draw; await frames(3); show.cool(); cover.remove();
   music('arena'); ambient(AIR[def.id] ?? []); sfx('whoosh'); noi(def.name, { cho: 0.4 }); const card = document.createElement('div'); card.className = 'xl-gt'; card.innerHTML = `${tag ? `<small>${tag}</small>` : ''}<h1>${def.name}</h1>${wait.length ? `<p>Lượt sau: ${wait.map((p) => esc(p.name)).join(', ')}</p>` : ''}`; document.querySelector('#ui').append(card);
   let skip = false; const watch = setInterval(() => { skip ||= input.players.some((p) => p.aHit); }, 8); for (let t = 0; t < 3.4 && !skip; t += 0.016) { aim(t / 3.4); await ui.sleep(0.016); } clearInterval(watch); card.remove();
-  phase = 'grid'; hud.root.hidden = false; VD.vd?.dung('xe'); VD.den = DEN[views.length]; input.layout(PADS.race); ui.canPause = true; eyes.forEach((w) => { w.y = null; }); for (const w of eyes) hud.say(w.car, esc(people[w.car.i].name), { secs: 1.6, color: people[w.car.i].color }); await ui.sleep(1.1); race.t = -2.25; await ui.countdown(); race.go(); phase = 'race'; sfx('bell');
+  phase = 'grid'; hud.root.hidden = false; VD.vd?.dung('xe'); VD.den = DEN[views.length]; input.layout(PADS.race); ui.canPause = true; eyes.forEach((w) => { w.y = null; }); for (const w of eyes) hud.say(w.car, esc(people[w.car.i].name), { secs: 1.6, color: people[w.car.i].color }); await ui.sleep(1.1); race.t = -2.25; await ui.countdown(); race.go(); phase = 'race'; trongTran(true); sfx('bell');
   // chờ người thật về hết; bạn cuối còn ở quá xa thì đợi tối đa 40 giây kể từ khi bạn đầu về
-  for (let left = 40; !race.humansDone && left > 0;) { await ui.sleep(0.1); if (eyes.some((w) => w.car.done != null)) left -= 0.1; if (left < 10.05 && left > 9.9) { ui.banner('Còn 10 giây', 1, true); noi(CAU.muoiGiay); } } const late = race.cars.filter((c) => eye(c.i) && c.done == null).map((c) => c.i);
-  await ui.sleep(late.length ? 0.6 : 2.6); phase = 'end'; ui.canPause = false; for (const i of late) race.cars[i].bot = true; race.settle(); VD.vd?.dung(null); return { race, late, order: race.order.map((c) => c.i) };
+  for (let left = 40; !race.humansDone && left > 0;) { await ui.sleep(0.1); if (eyes.some((w) => w.car.done != null)) left -= 0.1; if (left < 10.05 && left > 9.9) { ui.banner('Còn 10 giây', 1, true); noi(CAU.muoiGiay, { can: true }); } } const late = race.cars.filter((c) => eye(c.i) && c.done == null).map((c) => c.i);
+  await ui.sleep(late.length ? 0.6 : 2.6); phase = 'end'; trongTran(false); ui.canPause = false; for (const i of late) race.cars[i].bot = true; race.settle(); VD.vd?.dung(null); return { race, late, order: race.order.map((c) => c.i) };
 }
 const line = (i, place, value) => { const p = people[i]; return { p: { name: p.name, animal: p.animal, color: p.color, bot: p.bot }, place, value }; };
 async function done(o) { hud.root.hidden = true; VD.den = DEN[0]; music('win'); ambient([]); input.layout(PADS.menu); const keep = stage.render, i = await ui.results({ world: ROADS.find((d) => d.id === world.id)?.world, ...o }); stage.render = i === 0 && o.hold ? keep : null; return i; }

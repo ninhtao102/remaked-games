@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CHO, xemCho, boTrung, lechLan, cachXa, bongThat, GoiNhanVat } from '../shared/van-dong/cho-dung.js';
+import { CHO, xemCho, boTrung, oRong, lechLan, cachXa, bongThat, GoiNhanVat } from '../shared/van-dong/cho-dung.js';
 
 /** Khớp trong hình gốc của camera. `x`: chỗ đứng trên MÀN HÌNH, 0 là mép trái. T: thân dài mấy phần chiều cao hình. */
 const ti = 16 / 9, nguoi = ({ x = 0.5, T = 0.2, dau = 0.25, gio = null } = {}) => {
@@ -33,4 +33,10 @@ test('không ai nhận thì gọi bạn khác, hai vòng vẫn im thì thôi', (
 });
 test('bạn cầm điện thoại bấm A để nhận, và máy đợi đủ mọi điện thoại', () => {
   const g = new GoiNhanVat({ lan: [true], pad: ['pad:a'] }); assert.deepEqual(chay(g, 1.3, [X], ['pad:a']), [['pad:a', 0]]); assert.ok(!g.xong); assert.deepEqual(chay(g, 0.5, [X], ['pad:a']), []); assert.deepEqual(chay(g, 3, [P]), [[0, 1]]); assert.ok(g.xong);
+});
+
+test('có bạn nghỉ: chỉ đọc làn đang chơi, ô nhìn nới về phía trống mà không lấn sang giữa làn bên cạnh', () => {
+  const giua = (i, n) => 1 - (i + 0.5) / n; for (const [n, chon] of [[3, [0, 2]], [3, [0, 1]], [3, [1, 2]], [4, [0, 2]], [4, [1, 3]], [4, [0, 1]], [4, [2]]]) for (const i of chon) {
+    const [x, w] = oRong(i, n, chon), g = giua(i, n); assert.ok(x >= 0 && x + w <= 1 + 1e-9 && x < g && x + w > g); assert.ok(w >= 1 / n, 'không hẹp hơn lúc cả nhà cùng chơi'); for (const k of chon) if (k !== i) assert.ok(giua(k, n) < x + 1e-9 || giua(k, n) > x + w - 1e-9);
+  }
 });

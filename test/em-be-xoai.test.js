@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TrungDa, SO, MUC, CHO, seeded } from '../games/em-be-xoai/tro/trung-da-luat.js';
 import { BanNa, diem, MUC as MUC_NA } from '../games/em-be-xoai/tro/ban-na-luat.js';
+import { chiaDoi, chonLuot, CanNem, KhongCay, ThuNem, ThuAn, SO as CAY } from '../games/em-be-xoai/tro/khong-cay-luat.js';
 import { mep, conDung } from '../shared/art/mep.js';
 import { TRO, CHUONG, LAM_ROI, cong, xep, tuiTro } from '../games/em-be-xoai/danh-sach.js';
 
@@ -85,3 +86,72 @@ test('bắn ná: rớt mạng thì máy bấm hộ, nối lại kịp thì tự 
   const g = new BanNa({ rnd: seeded(2) }); chayNa(g, 3); g.thay(0, true); assert.ok(g.nguoi[0].dinh > g.t); g.thay(1, true); g.thay(1, false); assert.equal(g.nguoi[1].dinh, null); chayNa(g, 4); assert.ok(g.nguoi[0].ms != null); assert.equal(g.nguoi[1].o, 'muon');
   const h = new BanNa({ rnd: seeded(2) }); while (h.t < -0.1) h.buoc(DT); h.thay(0, true); chayNa(h, 0.4); assert.ok(['bay', 'muon'].includes(h.nguoi[0].o));
 });
+
+/* ---------- Trò 3, Không sợ cay ---------- */
+const DOI3 = (n, luot) => chiaDoi([0, 1, 2, 3].map((i) => i < n), luot).doi;
+test('không sợ cay: chia đội và vai theo số người, lượt đầu', () => {
+  assert.deepEqual(DOI3(1, 0), [[1, 0], [2, 3]], 'một mình thì được ăn'); assert.deepEqual(DOI3(2, 0), [[0, 1], [2, 3]], 'hai người cùng đội'); assert.deepEqual(DOI3(3, 0), [[0, 1], [3, 2]], 'bạn thứ ba ăn, máy ném'); assert.deepEqual(DOI3(4, 0), [[0, 1], [2, 3]]);
+});
+test('không sợ cay: chơi lại thì đổi vai, từ ba người thì cứ hai lượt đổi bạn cùng đội', () => {
+  for (const n of [1, 2, 3, 4]) for (let l = 0; l < 6; l += 2) { const [a, b] = [DOI3(n, l), DOI3(n, l + 1)]; assert.deepEqual(b, a.map((q) => [...q].reverse()), `${n} người, lượt ${l}`); }
+  for (const n of [1, 2]) for (let l = 0; l < 8; l++) assert.ok([0, n - 1].every((i) => DOI3(n, l)[0].includes(i)), 'ít người thì luôn chung Đội Rồng');
+  for (const n of [3, 4]) { const ban = new Set([0, 2, 4].map((l) => DOI3(n, l).flatMap((q) => [...q].sort().join('')).find((q) => q.includes('0')))); assert.equal(ban.size, 3, 'ba cặp khác nhau rồi mới lặp lại'); }
+  for (let l = 0; l < 6; l++) assert.ok(!DOI3(3, l)[0].includes(3), 'ba người thì Đội Rồng luôn là hai người thật');
+});
+test('không sợ cay: người ngồi chỗ nào cũng xếp đúng, chỗ nào cũng có đội và vai', () => {
+  const { doi, cua } = chiaDoi([false, true, false, true], 0); assert.deepEqual(doi, [[1, 3], [0, 2]]); assert.deepEqual(cua.map((c) => `${c.doi}${c.vai}`), ['10', '00', '11', '01']);
+  for (let k = 0; k < 16; k++) for (let l = 0; l < 6; l++) assert.equal(new Set(chiaDoi([0, 1, 2, 3].map((i) => !!(k >> i & 1)), l).doi.flat()).size, 4);
+});
+test('không sợ cay: giữ cần một phía thì đúng nhịp mới ném tiếp, gạt nhẹ thì không ném', () => {
+  const dem = (nhip, x, s = 6) => { const c = new CanNem(nhip); let n = 0; for (let t = 0; t < s - 1e-9; t += DT) n += Math.abs(c.buoc(DT, x)); return n; }; assert.ok(Math.abs(dem(CAY.nhip, 1) - 6 / CAY.nhip) <= 1); assert.ok(Math.abs(dem(CAY.nhipVd, -1) - 6 / CAY.nhipVd) <= 1); assert.equal(dem(CAY.nhip, 0.4), 0);
+  const c = new CanNem(); assert.equal(c.buoc(DT, -0.8), -1); assert.equal(c.buoc(DT, 0.8), 0, 'chưa hết nhịp'); let r = 0; for (let t = 0; t < 0.5 && !r; t += DT) r = c.buoc(DT, 0.8); assert.equal(r, 1);
+});
+test('không sợ cay: làm thử xong khi ném đủ hai bên, chạy đủ bốn phía', () => {
+  const n = new ThuNem(); assert.ok(n.nem(-1)); assert.ok(!n.nem(-1), 'ném lại một bên không tính thêm'); assert.ok(!n.xong); assert.ok(n.nem(1)); assert.ok(n.xong);
+  const a = new ThuAn(), giu = (x, y, s) => { let r = null; for (let t = 0; t < s; t += DT) r = a.buoc(DT, x, y) ?? r; return r; }; assert.equal(giu(1, 0, 0.08), null, 'lướt qua thì chưa tính'); assert.equal(giu(0.3, 0.2, 1), null, 'gạt nhẹ thì chưa tính'); assert.equal(giu(-1, 0.2, 0.3), 'trai'); assert.equal(giu(0.9, 0, 0.3), 'phai'); assert.equal(giu(0.1, 0.9, 0.3), 'len'); assert.ok(!a.xong); assert.equal(giu(0, -1, 0.3), 'xuong'); assert.ok(a.xong);
+});
+
+/* ---------- Trò 3: cả trận ---------- */
+const HAT = (n = 7) => () => { n = (n * 16807) % 2147483647; return n / 2147483647; }, TRAN = (o = {}) => { const nguoi = o.nguoi ?? [0, 0, 0, 0]; return new KhongCay({ ...chiaDoi(nguoi, 0), nguoi, rnd: HAT(o.hat), ...o }); };
+const NGOI = [1, 1, 0, 0];
+
+test('trò 3: hơn hai bạn vận động thì thay nhau, ai cũng được chơi đều', () => {
+  for (const n of [3, 4]) {
+    const ds = Array.from({ length: n }, (_, i) => ({ key: 'vd:' + i, lan: i })), dem = new Map(), cap = []; for (let k = 0; k < n * 2; k++) { const l = chonLuot(ds, dem, n); assert.equal(new Set(l).size, 2); cap.push(l.join()); for (const q of l) dem.set(q, (dem.get(q) ?? 0) + 1); }
+    assert.ok(Math.max(...dem.values()) - Math.min(...dem.values()) <= 1); if (n === 4) assert.deepEqual(cap.slice(0, 3), ['vd:0,vd:2', 'vd:1,vd:3', 'vd:0,vd:2']); // đứng cách nhau một làn cho đủ chỗ bước
+  }
+  assert.deepEqual(chonLuot([{ key: 'b', lan: 1 }], new Map()), ['b']);
+});
+
+test('trò 3: ném đúng sân được điểm, ném nhầm bị trừ, không xuống dưới 0', () => {
+  const g = TRAN({ nguoi: NGOI }), D = g.dsDoi[0]; g.day = Array(400).fill('ot'); assert.ok(g.nem(0, -1)); assert.equal(D.diem, 50); assert.ok(!g.nem(0, -1), 'chưa hết nhịp'); g.buoc(0.45); g.nem(0, 1); assert.equal(D.diem, 0); g.buoc(0.45); g.nem(0, 1); assert.equal(D.diem, 0); assert.equal(D.nac, 0);
+  g.day[D.i] = 'da'; g.buoc(0.45); g.nem(0, 1); assert.equal(D.diem, 50);
+});
+
+test('trò 3: đủ năm nấc thì bốc lửa năm giây, điểm nhân một rưỡi, cháy nhiều nhất mười giây', () => {
+  const g = TRAN({ nguoi: NGOI }), D = g.dsDoi[0]; g.day = Array(400).fill('ot'); for (let k = 0; k < 5; k++) { D.con = 0; g.nem(0, -1); } assert.equal(D.chay, 5); assert.equal(D.nac, 0); assert.equal(D.diem, 250); D.con = 0; g.nem(0, -1); assert.equal(D.diem, 325);
+  for (let k = 0; k < 14; k++) { D.con = 0; g.nem(0, -1); } assert.equal(D.chay, 10); assert.equal(g.lay().filter((e) => e.t === 'lua' && e.moi).length, 1);
+});
+
+test('trò 3: đứng trong vệt thì đớp được, đứng gần đá thì trúng và khựng', () => {
+  const g = TRAN({ nguoi: NGOI }), b = g.banAn(0), mon = (loai, dx) => ({ id: 1, d: 0, san: 0, loai, x: b.x + dx, z: b.z, con: 0 }); g.cham(mon('ot', 0.69)); assert.equal(g.dsDoi[0].diem, 100); g.cham(mon('ot', 0.72)); assert.equal(g.dsDoi[0].diem, 100); g.cham(mon('da', 1.35)); assert.equal(b.khung, 0); g.cham(mon('da', 1.2)); assert.equal(g.dsDoi[0].diem, 0); assert.equal(b.khung, CAY.khung);
+  const x = b.x; g.gat(1, 1, 0); g.buoc(0.1); assert.equal(b.x, x); g.buoc(0.35); g.buoc(0.1); assert.ok(b.x > x); for (let k = 0; k < 90; k++) g.buoc(1 / 60); assert.ok(Math.abs(b.x - (-CAY.x + CAY.rong / 2 - CAY.le)) < 1e-6, 'không ra khỏi viền đá');
+});
+
+test('trò 3: giữ cần thì ném đều theo nhịp, gạt một cái chỉ ném một món, vung sớm thì chờ hết nhịp', () => {
+  const dem = (g) => g.lay().filter((e) => e.t === 'nem' && e.d === 0).length, chay = (g, s, f) => { for (let k = 0; k < Math.round(s * 60); k++) { f?.(k); g.buoc(1 / 60); } return dem(g); };
+  let g = TRAN({ nguoi: NGOI }); assert.equal(chay(g, 1.8, () => g.gat(0, -1, 0)), 4); g.gat(0, 0, 0); assert.equal(chay(g, 1), 0);
+  g = TRAN({ nguoi: NGOI }); g.gat(0, 1, 0); g.buoc(1 / 60); g.gat(0, 0, 0); assert.equal(chay(g, 1.5), 1);
+  g = TRAN({ nguoi: NGOI, vd: true }); g.vung(0, -1); g.buoc(1 / 60); g.vung(0, 1); assert.equal(chay(g, 0.5), 1); assert.equal(chay(g, 0.6), 1);
+});
+
+test('trò 3: vận động thì nhân vật chạy tới đúng chỗ bạn đang đứng', () => { const g = TRAN({ nguoi: NGOI, vd: true }), b = g.banAn(0); for (let k = 0; k < 90; k++) { g.dung(1, 1, 1); g.buoc(1 / 60); } assert.ok(Math.abs(b.x - (-CAY.x + 2.85)) < 1e-6 && Math.abs(b.z - (CAY.z - 1.85)) < 1e-6); });
+
+test('trò 3: máy đấu máy trọn trận, đủ 60 giây, đá nhiều dần, không quá ba tảng liền, mức cao thì điểm cao', () => {
+  const tb = {}; for (const muc of ['de', 'thuong', 'ac']) { let s = 0; for (let h = 1; h <= 12; h++) { const g = TRAN({ muc, hat: h * 991 }); let n = 0; const giay = [], ten = []; while (!g.xong && n++ < 4000) { g.buoc(1 / 60); for (const e of g.lay()) { ten.push(e.t); if (e.t === 'giay') giay.push(e.con); if (e.t === 'nem') { assert.ok(Math.abs(e.m.x - g.giua(e.san)) <= CAY.rong / 2 - CAY.mep && Math.abs(e.m.z - CAY.z) <= CAY.sau / 2 - CAY.mep); } } }
+    assert.equal(n, 3600); assert.deepEqual(giay, [9, 8, 7, 6, 5, 4, 3, 2, 1]); for (const k of ['nhieu', 'muoi', 'xong']) assert.equal(ten.filter((q) => q === k).length, 1); assert.ok(!/(da,){4}/.test(g.day.join() + ',')); const nua = g.day.length >> 1, da = (l) => l.filter((q) => q === 'da').length / l.length; if (h === 1) assert.ok(da(g.day.slice(nua)) > da(g.day.slice(0, nua)) - 0.05);
+    const d = g.dsDoi.map((D) => D.diem); g.buoc(5); assert.deepEqual(g.dsDoi.map((D) => D.diem), d, 'hết giờ thì thôi tính điểm'); s += d[0] + d[1]; const l = g.hang(); assert.equal(l.length, 4); assert.equal(l.reduce((a, q) => a + q.thuong, 0), g.thang === null ? 12 : 6); } tb[muc] = s; }
+  assert.ok(tb.de < tb.thuong && tb.thuong < tb.ac);
+});
+
+test('trò 3: rớt mạng thì máy chơi hộ ngay, quay lại thì trả', () => { const g = TRAN({ nguoi: NGOI }); g.thay(0, true); g.thay(1, true); for (let k = 0; k < 600; k++) g.buoc(1 / 60); assert.ok(g.lay().some((e) => e.t === 'nem' && e.d === 0)); g.thay(0, false); for (let k = 0; k < 600; k++) g.buoc(1 / 60); assert.ok(!g.lay().some((e) => e.t === 'nem' && e.d === 0)); });

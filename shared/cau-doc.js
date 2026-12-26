@@ -13,12 +13,16 @@ export const CAU = {
   phoiVd: 'Phối đồ thôi! Tay trái lên ngực, tay phải chỉ để đổi đồ. Xong thì giơ thẳng hai tay!', phoi: 'Phối đồ thôi! Lên xuống để chọn chỗ mặc, trái phải để đổi đồ!', dep: 'Đẹp quá!',
   // hướng dẫn chơi bằng điện thoại
   hdTrung: 'Gạt cần để lăn trứng. Húc bạn khác rơi khỏi vách núi! Vành đá ngoài sẽ nứt rồi rơi đấy!', hdNa: 'Bấm A để nhấc cây thụt. Mỗi lượt chỉ được bấm một lần. Càng sát số không càng nhiều điểm!', hdXe: 'Xe tự chạy, bạn chỉ cần lái! Giữ B khi vào cua để lấy đà, bấm A để dùng đồ!', hdNon: 'Giữ nút để lấy đà, thả ra để ném! Nón sẽ tự bay về với bạn!',
+  // trò 3, Không sợ cay
+  hdNem: 'Bạn ném: ớt thì gạt về sân mình, đá thì gạt sang sân bên kia!', hdAn: 'Bạn ăn: chạy tới vệt vàng để đớp ớt, tránh vệt đỏ có dấu chéo!', thuNem: 'Bạn ném thử mỗi bên một cái nhé!', thuAn: 'Bạn ăn chạy thử một vòng nhé!',
+  vungNem: 'Vung tay để ném nào!', gatNem: 'Gạt cần để ném nào!', buocAn: 'Bước theo vệt vàng nào!', gatAn: 'Gạt cần để chạy nào!', conBen: 'Còn một bên nữa thôi!', conPhia: 'Thử nốt mấy phía còn lại nhé!', nhamDa: 'Đá thì ném sang sân bên kia nhé!',
+  rong: 'Đội Rồng!', ho: 'Đội Hổ!', rongLua: 'Đội Rồng bốc lửa!', hoLua: 'Đội Hổ bốc lửa!', rongThang: 'Đội Rồng thắng!', hoThang: 'Đội Hổ thắng!', doiVai: 'Đổi vai nào!', luiRa: 'Bạn nghỉ lùi ra ngoài nhé, lượt sau tới bạn!', nhieuDa: 'Đá rơi nhiều hơn rồi, cẩn thận nhé!',
   thuTrung: 'Ai cũng gạt thử một vòng nhé!', thuNa: 'Ai cũng bấm thử một cái nhé!', duoc: 'Được rồi! Vào trận thôi!', dienThoai: 'Trò này chơi bằng điện thoại. Quét mã ở sảnh để vào chơi nhé!',
   // trong trận
   ba: 'Ba!', hai: 'Hai!', mot: 'Một!', di: 'Đi thôi!', batDau: 'Bắt đầu!', ketThuc: 'Kết thúc!', hoa: 'Hòa nhau rồi!', motTim: 'Ai cũng chỉ còn một tim thôi! Cố lên!', nut: 'Vách núi sắp nứt! Chạy vào trong mau!', muoiGiay: 'Còn mười giây nữa thôi!', luotCuoi: 'Lượt cuối rồi! Cố lên!', vongCuoi: 'Vòng cuối rồi! Tăng tốc nào!', tamDung: 'Tạm dừng!', choiTiep: 'Chơi tiếp nào!',
   cungNhat: 'Cùng về nhất!', voTay: 'Cả nhà vỗ tay nào!', nghi: 'Nghỉ chút nha!', ketQua: 'Xem kết quả nào!',
 };
 /** Câu có tên nhân vật. Tên bạn tự gõ thì chưa có tiếng ghi sẵn, giọng của máy đọc thay. */
-export const CO_TEN = { ten: (t) => t, goi: (t) => `Ai chơi ${t}? Giơ một tay!`, nhan: (t) => `${t} đã có chủ!`, loai: (t) => `${t} bị loại rồi!`, nhat: (t) => `${t} về nhất!`, voDich: (t) => `${t} vô địch!`, tru: (t) => `${t} trụ cuối!`, cup: (t) => `${t} đoạt cúp!`, tiec: (t) => `${t} vô địch bữa tiệc!` };
+export const CO_TEN = { ten: (t) => t, goi: (t) => `Ai chơi ${t}? Giơ một tay!`, nhan: (t) => `${t} đã có chủ!`, loai: (t) => `${t} bị loại rồi!`, nhat: (t) => `${t} về nhất!`, voDich: (t) => `${t} vô địch!`, tru: (t) => `${t} trụ cuối!`, cup: (t) => `${t} đoạt cúp!`, tiec: (t) => `${t} vô địch bữa tiệc!`, nem: (t) => `${t} ném!`, an: (t) => `${t} ăn!`, nghi: (t) => `${t} nghỉ lượt này!` };
 /** Câu trên màn hình thành câu để đọc: bỏ thẻ, đổi ký hiệu, gộp khoảng trắng. */
 export const chuan = (s) => String(s ?? '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/&amp;/g, '&').normalize('NFC').replace(/\s+/g, ' ').trim();

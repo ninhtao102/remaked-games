@@ -11,7 +11,7 @@ import { HD, O_CHOI, O_MAU, buocNao, giayVanDong, mayChoiHo, oThe } from '../../
 import { tronBo } from '../../../shared/art/trang-phuc.js';
 import { versionMac } from '../../../shared/who.js';
 import { sfx, voice, music, ambient } from '../../../shared/audio.js';
-import { CAU, noi } from '../../../shared/doc.js';
+import { CAU, noi, trongTran } from '../../../shared/doc.js';
 import { calm } from '../../../shared/fx.js';
 import { BanNa, SO } from './ban-na-luat.js';
 
@@ -76,7 +76,7 @@ export function tao(M) {
 
   /* ---------- Chuyện xảy ra trong trận ---------- */
   let dauCu = null; const CHUYEN = {
-    luot() { /* đồng hồ chạy thì im, chỉ nói ở đầu lượt */ noi(luat.n >= SO.luot ? CAU.luotCuoi : `Lượt ${luat.n}!`); bang = null; na.forEach((n) => n.den('keo')); sfx('keoNa'); sfx('swipe', { vol: 0.6 }); bao(); },
+    luot() { /* đồng hồ chạy thì im, chỉ nói ở đầu lượt */ noi(luat.n >= SO.luot ? CAU.luotCuoi : `Lượt ${luat.n}!`, { can: true }); bang = null; na.forEach((n) => n.den('keo')); sfx('keoNa'); sfx('swipe', { vol: 0.6 }); bao(); },
     chay() { sfx('drum', { vol: 0.5 }); },
     giay(e) { sfx(e.con > 3 ? 'tick' : 'count', { vol: e.con > 3 ? 1 : 0.55, rate: e.con > 3 ? 1 : 1 + (3 - e.con) * 0.08 }); },
     khong() { sfx('go', { vol: 0.55 }); },
@@ -103,7 +103,7 @@ export function tao(M) {
     khung.dat((c) => { if (k < 3.9) { const i = Math.min(3, Math.floor(k)), u = k - i; c.globalAlpha = Math.min(1, Math.min(u, 1 - u) * 7); ruyBang(c, 640, 624, 400, 88, ghe[i].ten, { mau: CHO_NGOI[i].color }); c.globalAlpha = 1; } });
     M.man = { tick(dt) { chung(dt); k = Math.min(5, k + dt / LAU); const i = Math.floor(k); if (i < 4 && i !== ai) { ai = i; voice(ghe[i].id, { vol: 0.8, x: nghe(i) }); sfx('swipe', { vol: 0.5 }); } na.forEach((n) => n.tick(dt, 0.2)); }, cam() { const i = Math.min(3, Math.floor(k)), u = i === 3 ? clamp((k - 3.75) / 1.2, 0, 1) : clamp((k - i - 0.72) / 0.28, 0, 1), s = em(u), A = DI[i], B = DI[i + 1]; cam.fov = i === 3 ? tron(34, NHIN.fov, s) : 34; cam.position.set(...A.tu.map((q, n) => tron(q, B.tu[n], s))); cam.lookAt(...A.toi.map((q, n) => tron(q, B.toi[n], s))); khung.ong(cam); } };
     await ui.sleep(LAU * 5);
-    luat = new BanNa({ ban: ghe.map((g) => ({ may: g.may })), muc }); let dang = true, het; M.dang = true; ui.canPause = true; khung.dat(veBang);
+    luat = new BanNa({ ban: ghe.map((g) => ({ may: g.may })), muc }); let dang = true, het; M.dang = true; trongTran(true); ui.canPause = true; khung.dat(veBang);
     M.man = { tick(dt) {
       if (dang) {
         const nay = luat.t + dt, luc = performance.now(); // nay: đồng hồ của trận ở đúng khung hình này; ngón tay chạm trước đó bao lâu thì lùi lại bấy nhiêu
@@ -112,7 +112,7 @@ export function tao(M) {
       }
       chung(dt); hienBang = Math.min(1, hienBang + dt * 3); const gap = clamp(1 + luat.t / -SO.chay, 0, 1); na.forEach((n) => n.tick(dt, gap));
     }, cam() { nhin(cam); lac(); khung.ong(cam); } };
-    await new Promise((r) => { het = r; }); M.dang = false; const hang = luat.hang(), nhat = hang.filter((h) => h.hang === 1); hien('Kết thúc!', 'ket', 1.7, 170); noi(CAU.ketThuc); sfx('bell'); sfx('drum'); await ui.sleep(1.75); if (nhat.length === 1) await an(nhat[0].i); else { hien('Hòa nhau!', 'dau', 1.6, 160); noi(CAU.hoa); sfx('win'); await ui.sleep(1.7); }
+    await new Promise((r) => { het = r; }); M.dang = false; trongTran(false); const hang = luat.hang(), nhat = hang.filter((h) => h.hang === 1); hien('Kết thúc!', 'ket', 1.7, 170); noi(CAU.ketThuc); sfx('bell'); sfx('drum'); await ui.sleep(1.75); if (nhat.length === 1) await an(nhat[0].i); else { hien('Hòa nhau!', 'dau', 1.6, 160); noi(CAU.hoa); sfx('win'); await ui.sleep(1.7); }
     ui.canPause = false; return hang;
   }
   /** Bạn thắng phóng từ dưới hồ lên, vượt qua hàng ná, đáp xuống bãi cỏ mặc nguyên bộ đồ. */

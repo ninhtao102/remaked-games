@@ -73,6 +73,11 @@ body{background:var(--giay);color:var(--than);-webkit-user-select:none;user-sele
 #pad.nut #mang{display:none}
 #mang{display:flex;gap:5px}#mang i{width:clamp(34px,9.5vmin,46px)}#mang svg{display:block;width:100%;fill:#ff4d3d}#mang .het svg{fill:#0005}
 #tim.loai{opacity:.75}
+/* trò chia đội: vai của mình trên nền màu đội */
+#pad.vai #mang{align-items:center;padding:7px 22px 9px;border-radius:99px;font:800 clamp(24px,6.6vmin,32px)/1.1 var(--display);color:#fff6df;box-shadow:0 0 0 4px var(--than);background:#d23a26}
+#pad.ngang #base path:nth-of-type(odd){display:none}
+@media (orientation:portrait){#pad.vai #tim{top:calc(84px + env(safe-area-inset-top))}}
+#pad.vai #tim[data-doi="ho"] #mang{background:#2a68c4}
 @media (orientation:landscape) and (max-height:480px){#tim{left:auto;right:4%;top:calc(50% - 60px);flex-direction:column}#pad.mot #base{scale:1}}
 /* hiệu ứng nhỏ, docs/11-am-thanh-hieu-ung.md */
 #base path{transition:fill .1s}

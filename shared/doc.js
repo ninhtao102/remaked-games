@@ -1,7 +1,8 @@
 // Giọng đọc hướng dẫn (docs/15-dieu-khien-va-giong-doc.md): câu nào có tiếng ghi sẵn thì phát, chưa có thì giọng tiếng Việt của máy đọc thay.
-// Câu mới cắt câu cũ, không xếp hàng. Lúc đọc thì nhạc nhỏ lại.
+// Mỗi lúc chỉ một giọng, trong trận thì nói ít (shared/luot-noi.js). Lúc đọc thì nhạc và tiếng động nhỏ lại, nhân vật thôi kêu.
 import { OPT } from './who.js';
-import { isMuted, nhuong } from './audio.js';
+import { conKeu, isMuted, nhuong } from './audio.js';
+import { LN, xetNoi } from './luot-noi.js';
 import { CAU, CO_TEN, chuan } from './cau-doc.js';
 export { CAU, CO_TEN };
 
@@ -28,7 +29,13 @@ export const sanSangDoc = nap;
 /** Đang đọc dở câu nào. */
 let dangDoc = null; export const dangNoi = () => dangDoc;
 
-export function im() { luot++; dangDoc = null; if (el) { el.pause(); el = null; } try { speechSynthesis.cancel(); } catch { /* máy không có giọng */ } nhuong(false); }
+/* Sảnh và game là hai trang chồng nhau: trang này nói thì trang kia im. */
+let tran = false, ban = false, hetLuc = -1e9, cho1 = 0, henXa = 0; const nay = () => performance.now() / 1000, kenh = typeof BroadcastChannel === 'function' ? new BroadcastChannel('giong-doc') : null;
+if (kenh) kenh.onmessage = ({ data }) => { clearTimeout(henXa); if (data === 'noi') { if (ban) tat(); nhuong(true); henXa = setTimeout(() => { if (!ban) nhuong(false); }, 15000); } else if (!ban) nhuong(false); };
+/** Vào trận thì bật, hết trận thì tắt. Trong trận: không câu nào cắt câu nào, hai câu thường cách nhau ít nhất 6 giây. */
+export function trongTran(on) { tran = !!on; if (!on) cho1++; }
+function tat() { luot++; if (ban) hetLuc = nay(); ban = false; dangDoc = null; if (el) { const a = el, v = a.volume; el = null; a.volume = v * 0.35; setTimeout(() => a.pause(), 45); } try { speechSynthesis.cancel(); } catch { /* máy không có giọng */ } }
+export function im() { const co = ban; tat(); nhuong(false); if (co) kenh?.postMessage('thoi'); }
 function giongMay(s, l) {
   return new Promise((xong) => {
     const S = window.speechSynthesis, v = S?.getVoices().filter((q) => q.lang.replace('_', '-').startsWith('vi')).sort((a, b) => b.localService - a.localService)[0]; if (!v) { xong(); return; }
@@ -39,11 +46,18 @@ function mot(s, l) {
   const m = muc[s]; if (!m) { thieu.add(s); return giongMay(s, l); }
   return new Promise((xong) => { const a = el = new Audio(`/shared/giong/${m[0]}.mp3`); a.preservesPitch = true; a.playbackRate = a.defaultPlaybackRate = TOC[toc][1]; a.volume = am / 10; const het = setTimeout(xong, 15000), ra = () => { clearTimeout(het); xong(); }; a.onended = a.onerror = a.onpause = ra; a.play().catch(ra); });
 }
-/** Đọc một câu hoặc nhiều câu liền nhau. cho: đợi mấy giây rồi mới đọc, trong lúc đó có câu khác thì thôi. nhe: đang đọc câu khác thì thôi, không cắt. */
-export async function noi(ds, { cho = 0, nhe = false } = {}) {
-  if (!bat || am === 0 || isMuted() || (nhe && dangDoc)) return false; const cau = [].concat(ds).map(chuan).filter(Boolean); if (!cau.length) return false; im(); const l = luot;
-  if (cho) await new Promise((r) => setTimeout(r, cho * 1000)); await nap; if (l !== luot || document.hidden) return false; nhuong(true);
-  for (const s of cau) { dangDoc = s; await mot(s, l); if (l !== luot) return false; } dangDoc = null; el = null; nhuong(false); return true;
+const nghi = (s) => new Promise((r) => setTimeout(r, s * 1000));
+/**
+ * Đọc một câu hoặc nhiều câu liền nhau. cho: đợi mấy giây rồi mới đọc, trong lúc đó có câu khác thì thôi.
+ * nhe: câu nhắc, đang đọc câu khác thì thôi. can: câu không được mất trong trận, chờ câu trước xong rồi nói. ngay: phải nói liền, cắt câu cũ (menu, kết thúc trận).
+ */
+export async function noi(ds, { cho = 0, nhe = false, can = false, ngay = false } = {}) {
+  if (!bat || am === 0 || isMuted()) return false; const cau = [].concat(ds).map(chuan).filter(Boolean); if (!cau.length) return false;
+  const xet = () => xetNoi({ tran, dang: ban, nghi: nay() - hetLuc }, { nhe, can, ngay }); let k = xet(); if (k === 'bo') return false;
+  if (k === 'cho') { const m = ++cho1, tu = nay(); while (ban && nay() - tu < LN.cho) { await nghi(0.05); if (m !== cho1) return false; } await nghi(LN.nghi); if (m !== cho1) return false; k = ban ? 'cat' : 'noi'; } else cho1++;
+  if (k === 'cat') tat(); const l = ++luot; ban = true; const thoi = () => { if (l === luot) im(); return false; };
+  if (cho || k === 'cat') await nghi(Math.max(cho, k === 'cat' ? 0.06 : 0)); if (l !== luot) return false; nhuong(true); const keu = conKeu(); if (keu > 0) await nghi(Math.min(0.7, keu)); await nap; if (l !== luot) return false; if (document.hidden) return thoi();
+  kenh?.postMessage('noi'); for (const s of cau) { dangDoc = s; await mot(s, l); if (l !== luot) return false; } im(); return true;
 }
 addEventListener('muted', () => { if (isMuted()) im(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) im(); }); addEventListener('pagehide', im);
 

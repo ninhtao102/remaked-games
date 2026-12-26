@@ -18,7 +18,7 @@ Tên tiếng Việt: **Em bé Xoài: Phiêu lưu thế giới mới**. Anh đặ
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | **Chui ra từ trứng đá** | Hatched From Stone Eggs | Mỗi bạn trong một quả trứng đá, lăn húc nhau khỏi vách núi. 5 mạng | 4 người đấu nhau | cần | [duyệt 25/12](em-be-xoai-01-trung-da.md) | [đã viết](em-be-xoai-01-trung-da.md#luật-chơi) | duyệt 25/12 | xong 25/12 | xong 25/12 | anh duyệt 25/12 | 25/12 |
 | 2 | **Bắn ná lên ngôi vua** | Catapult To Kinghood | Đồng hồ đếm từ 5,000 về 0,000, nhấc cây thụt càng sát số 0 càng nhiều điểm, nhấc xong thì ná bắn đi. 5 lượt | 4 người đấu nhau | 1 nút | [duyệt 25/12](em-be-xoai-02-ban-na.md), vận động để sau | [đã viết](em-be-xoai-02-ban-na.md#luật-chơi) | duyệt 25/12 | xong 25/12 | xong 25/12 | anh duyệt 25/12 | 25/12 |
-| 3 | **Không sợ cay** | Ain't Scared Of Spicy Food | Một bạn ném ớt cho đồng đội và ném đá sang đối thủ, bạn kia chạy ăn ớt, né đá. Ăn nhiều thì bốc lửa | 2 đấu 2 | cần + 1 nút |  |  |  |  |  |  |  |
+| 3 | **Không sợ cay** | Ain't Scared Of Spicy Food | Một bạn ném ớt cho đồng đội và ném đá sang đối thủ, bạn kia chạy ăn ớt, né đá. Làm đúng liên tiếp thì cả đội bốc lửa | 2 đấu 2 | cần | [duyệt 26/12](em-be-xoai-03-khong-so-cay.md) | 26/12 | duyệt 26/12 | [xong 26/12](em-be-xoai-03-khong-so-cay.md#màn-hướng-dẫn-xong-2612) | [xong 26/12](em-be-xoai-03-khong-so-cay.md#màn-chơi-xong-2612) | anh duyệt 26/12 | 26/12 |
 | 4 | **Nhổ cột vàng** | Pulling The "Gold Pillar" | Dưới long cung, giữ nút rồi đẩy cần lên, ai nhổ cột ra nhanh nhất | 4 người đấu nhau | cần + giữ nút |  |  |  |  |  |  |  |
 | 5 | **Nhảy bên bờ biển** | Dance Battle By The Sea | Mũi tên chạy tới vòng thì gạt cần đúng hướng, đúng nhịp. Cuối bài xoay cần lấy thêm điểm | 2 đấu 2 | hai cần |  |  |  |  |  |  |  |
 | 6 | **Lẻn vào âm phủ** | Sneak Your Way Into The Underworld | Đang rơi, vẽ đúng hình cái lỗ trên tường trước khi đâm vào | 4 người đấu nhau | giữ nút + vẽ |  |  |  |  |  |  |  |
@@ -79,7 +79,36 @@ Tay cầm hiện có một cần và hai nút, đủ cho phần lớn trò. Còn
 - Làm **từng trò một**, bắt đầu từ trò 1: [kế hoạch và luật](em-be-xoai-01-trung-da.md).
 - **Tối đa 4 người chơi.**
 - Nhân vật của hệ thống dùng được. Vào Baby Mango thì được phối đồ theo thầy trò Đường Tăng.
-- Luồng mỗi trò: kế hoạch → **duyệt** → luật chơi → nhân vật, vật phẩm, bản đồ, khung cảnh → **duyệt** → màn hướng dẫn → màn chơi → test → **duyệt** → ghi trò mới vào [README](../../README.md) kèm ảnh chụp lúc chơi thật → đẩy code.
+- Luồng mỗi trò: kế hoạch → **duyệt** → luật chơi → nhân vật, vật phẩm, bản đồ, khung cảnh → **duyệt** → màn hướng dẫn → màn chơi → test → **duyệt** → ghi trò mới vào [README](../../README.md) kèm ảnh chụp lúc chơi thật → đẩy code. Từ trò 3, mỗi bước có thêm [vận động và giọng đọc](#vận-động-và-giọng-đọc-trong-luồng-anh-dặn-26122026).
+
+## Vận động và giọng đọc trong luồng (anh dặn 26/12/2026)
+Từ trò 3 trở đi, hai phần này làm cùng lúc với phần bấm nút, không ghép sau. **Số chỗ dừng chờ anh duyệt vẫn là ba.**
+
+| Bước | Thêm phần vận động | Thêm phần giọng đọc |
+|---|---|---|
+| Kế hoạch | chấm tám câu ở dưới, kết luận hợp hay không, đề xuất động tác | bảng câu: lúc nào, đọc gì, lúc nào phải im |
+| **Anh duyệt kế hoạch** | chọn động tác | sửa câu chữ |
+| Luật chơi | ngưỡng nhận động tác, có bài kiểm | chốt câu, viết vào `shared/cau-doc.js` |
+| Hình | bạn mẫu làm động tác mới, tờ động tác | |
+| **Anh duyệt hình** | xem bạn mẫu làm | |
+| Màn hướng dẫn | làm thử từng động tác, máy ghi mẫu từng bạn | đọc sẵn thành file, khớp từng bước với hình |
+| Màn chơi | chơi lẫn với điện thoại, ra khỏi khung thì máy chơi hộ | câu trong trận, câu nhắc khi bị kẹt |
+| Test | người giả đủ mọi động tác, chạy lại số đo người thật đã lưu | `npm test` không thiếu câu, câu không chồng nhau |
+| **Anh duyệt bản chơi** | anh đứng thử, em chỉnh ngưỡng theo số đo | anh nghe |
+
+**Tám câu phải chấm ở kế hoạch**
+1. **Nhịp:** việc nhanh nhất trong trò cách nhau bao lâu? Người thật vung tay lên rồi hạ mất ít nhất 0,67 giây. Đổi thế theo lệnh thì tay mất khoảng 0,7 giây, chân 1,5 đến 2 giây.
+2. **Canh giờ:** có phải đúng từng phần mười giây không? Có thì phải trừ độ trễ theo giờ chụp hình như trò 2.
+3. **Đủ lệnh:** trò cần mấy hướng, mấy nút, mỗi thứ có một động tác khác hẳn nhau không?
+4. **Trùng:** chạy động tác mới trên số đo cũ, xem có lẫn với tạm dừng hay với động tác khác không.
+5. **Chỗ đứng:** mỗi bạn cần rộng bao nhiêu, khung hình 3,4 mét chứa được mấy bạn?
+6. **Sức:** một trận phải làm bao nhiêu lần, bé nhỏ có làm nổi không?
+7. **Công bằng:** bạn vận động có thua bạn cầm điện thoại không? Thua thì chỉnh nhịp cho cả bàn, không cộng điểm riêng.
+8. **An toàn:** có chạy về phía TV, vung trúng bạn bên cạnh không?
+
+Kết luận ghi một trong ba: **hợp**, **hợp nếu chỉnh luật** (nói rõ chỉnh gì), **chỉ chơi bằng điện thoại**. Trò không hợp thì không ép, vẫn có giọng đọc và vẫn lái menu bằng người.
+
+**Giọng đọc, trò nào cũng phải có:** tên trò và cách chơi một câu, ai làm vai gì, từng bước hướng dẫn, câu còn ít giờ, ai thắng, câu nhắc khi bị kẹt. Trong trận nói ít. Trò canh nhịp hoặc nghe nhạc thì im lúc đang chơi.
 
 ## Chế độ chơi (anh chốt 25/12: đủ hai chế độ, mở sẵn hết)
 Game gốc có **hai chế độ**: Adventure và Party.

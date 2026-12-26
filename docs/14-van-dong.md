@@ -108,6 +108,7 @@ Tính với camera nhìn rộng 60 độ (số em giả định, phải đo came
 |---|---|---|
 | Trò 1, trò 2 | khoảng 0,8 mét, tay chỉ giơ lên | tối đa 4 bạn |
 | Xích Lô | khoảng 1,5 mét, vì có đấm sang bên | tối đa 2 bạn vận động, thêm bạn thì cầm điện thoại |
+| Trò 3 | bạn ăn 1,2 mét, bạn ném 0,8 mét | mỗi lượt 2 bạn, có 3 hoặc 4 bạn thì [thay nhau](games/em-be-xoai-03-khong-so-cay.md#thay-nhau-khi-có-3-hoặc-4-bạn-vận-động) |
 
 Người lớn giơ tay cao hơn 2 mét nên đứng 3 mét sẽ bị cụt tay, phải lùi tới 3,5 mét hoặc hơn. Camera đặt trên nóc TV thì hơi chúc xuống.
 
@@ -223,6 +224,8 @@ File: `shared/art/nguoi-mau.js`, `shared/art/bang-van-dong.js`, `shared/art/mui-
 | Ra khỏi khung, vào lại | máy chơi hộ rồi trả lại |
 | Ngắt camera, tắt camera | đèn báo tắt theo, menu đúng |
 | Độ mượt trên máy này | game 60 hình một giây, nhận dáng 26 đến 27 hình một giây, trễ khoảng 28 phần nghìn giây |
+
+**Có bạn nghỉ lượt (trò 3):** bạn nghỉ ra khỏi khung hình 1,5 giây thì máy chỉ còn đọc làn của hai bạn đang chơi. Màn vào chỗ ghi "Nghỉ lượt này" ở làn của bạn nghỉ, không gọi bạn đó vào vạch.
 
 Thử không cần camera: thêm `?gia=1` vào cuối địa chỉ game.
 

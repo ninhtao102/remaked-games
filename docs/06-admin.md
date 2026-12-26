@@ -2,8 +2,26 @@
 
 Web riêng ở `http://localhost:8090`, **chỉ mở được trên máy chạy server**, nên trẻ cầm điện thoại không vào nhầm. Không đăng nhập.
 
+## Ba cấp tab
+Từ 26/12, tab chia thành **nhóm › tab › mục**, theo ý anh cho dễ xem, dễ xử lý.
+
+| Nhóm | Tab bên trong |
+|---|---|
+| **Chờ duyệt** | gom mọi hình còn chờ hoặc cần sửa của mọi nhóm; mở trang là vào đây nếu còn việc |
+| **Dùng chung** | Sảnh, Nhân vật, Nhạc nền |
+| **Nón Bay** | Bản đồ, Vật phẩm |
+| **Xích Lô** | Xe, Đường đua, Món đồ |
+| **Baby Mango** | mỗi trò một tab, rồi Trang phục. Trò mới tự có tab |
+| **Điều khiển** | Vận động |
+| **Cấu hình** | Chung, Nón Bay, Xích Lô, Baby Mango, Điều khiển |
+
+- Cấp ba là hàng **Mục**: ba thế giới, bộ trang phục, hay từng phần của một trò.
+- Số đỏ là số hình còn chờ anh, dấu ✓ là đã duyệt hết. Hình đang tắt không tính.
+- **Duyệt cả … hình** ở đầu mỗi mục: duyệt hết phần còn chờ, đủ các bản hoặc đúng bản đang lọc (nhân vật, bản đồ, vật phẩm chỉ chọn một bản nên lấy V3). Bỏ qua hình "Cần sửa" và hình đang tắt. Bấm nhầm thì có **Hoàn tác** trong 12 giây.
+- Mỗi mục có địa chỉ riêng, ví dụ `#mango/tro3/ot`, bấm Quay lại của trình duyệt được. Địa chỉ cũ như `#hero` vẫn mở đúng.
+- Cây tab nằm ở `admin/nhom.js`, kiểm bằng `test/xuong-tab.test.js`.
+
 ## Duyệt hình
-- Bốn mục: **Sảnh** (1), **Nhân vật** (25), **Bản đồ** (8 sân Nón Bay), **Vật phẩm** (21). Lọc theo version, thế giới và trạng thái.
 - Hình là mô hình 3D thật sẽ dùng trong game. Bấm vào để xoay xem.
 - Mỗi hình đặt cạnh nhau ba version V1, V2, V3 (nhân vật thêm Quân cờ). Bấm **Duyệt** để chọn đúng một bản, riêng sảnh và Xích Lô chọn được nhiều bản. Hoặc **Cần sửa** kèm ghi chú. Có công tắc bật tắt.
 - Nhân vật có thêm cột **Quân cờ**. Sảnh có ô chọn giờ, mùa, thời tiết, lễ hội ngay trong khung xoay.
@@ -16,16 +34,16 @@ Ba kiểu xe, chín đường đua (sáu đường khắp Việt Nam, ba đườ
 - Bấm vào hình đường đua rồi **Chạy thử một vòng** để ngồi sau xe chạy hết đường. Đây là xe tự chạy cho anh xem cảnh, không phải game.
 - Cấu hình riêng: version hình (tự chọn hoặc chọn tay) và **hỗ trợ lái** (chỉ mức Dễ, luôn bật, luôn tắt).
 
-## Tab Baby Mango
-Hình theo từng trò của [Baby Mango](games/em-be-xoai.md). Trò 2 (Bắn ná lên ngôi vua) có 11 hình, nằm trên cùng: ná và cây thụt, hồ dưới chân thác, sáu màn và bảng. Trò 1 có 29 hình: 16 món trang phục, 5 thứ về trứng đá, vách núi, khung cảnh và 6 màn, bảng. Trứng, vách và khung cảnh có **ba version**, duyệt được nhiều bản. Trang phục và các bảng chỉ có một bản vì nhân vật quân cờ cũng chỉ có một bản. Bấm vào hình để xem chuyển động: trứng lăn, vỏ vỡ, đá nứt rồi rơi.
+## Nhóm Baby Mango
+Hình theo từng trò của [Baby Mango](games/em-be-xoai.md). Trò 2 (Bắn ná lên ngôi vua) có 11 hình, ở tab riêng: ná và cây thụt, hồ dưới chân thác, sáu màn và bảng. Trò 1 có 29 hình: 16 món trang phục, 5 thứ về trứng đá, vách núi, khung cảnh và 6 màn, bảng. Trứng, vách và khung cảnh có **ba version**, duyệt được nhiều bản. Trang phục và các bảng chỉ có một bản vì nhân vật quân cờ cũng chỉ có một bản. Bấm vào hình để xem chuyển động: trứng lăn, vỏ vỡ, đá nứt rồi rơi.
 
 Cấu hình riêng `bm.v`: version hình của Baby Mango, tự chọn theo sức máy hoặc chọn tay.
 
-## Tab Vận động
+## Điều khiển › Vận động
 Tám hình của phần [chơi bằng vận động](14-van-dong.md#hình): bạn mẫu, hai màn vào chỗ, màn giơ tay nhận nhân vật, ba tờ hướng dẫn, nhãn lúc chơi. Mỗi thứ một bản, bấm vào hình để xem chuyển động.
 
 ## Nghe và duyệt nhạc
-Mục **Nhạc nền**: ba chỗ (sảnh, khi chơi, kết quả), mỗi chỗ duyệt được nhiều bài, game phát lần lượt. Xem [12-nhac-nen.md](12-nhac-nen.md).
+**Dùng chung › Nhạc nền**: ba chỗ (sảnh, khi chơi, kết quả), mỗi chỗ duyệt được nhiều bài, game phát lần lượt. Xem [12-nhac-nen.md](12-nhac-nen.md).
 
 ## Cấu hình
 Khai báo một chỗ ở `shared/options.js`. Mục nào game chưa dùng tới thì admin ghi rõ "chưa nối vào game", không giả vờ là đã chạy.

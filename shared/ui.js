@@ -41,11 +41,11 @@ export class UI {
           const top = (b) => b.offsetTop, cur = btns[menu.i]; let n = menu.i;
           if (d === 'left') n = Math.max(0, n - 1); if (d === 'right') n = Math.min(btns.length - 1, n + 1);
           if (d === 'up' || d === 'down') { const c = btns.map((b, i) => ({ i, dy: top(b) - top(cur), dx: Math.abs(b.offsetLeft - cur.offsetLeft) })).filter((o) => (d === 'up' ? o.dy < -5 : o.dy > 5)).sort((a, b) => Math.abs(a.dy) - Math.abs(b.dy) || a.dx - b.dx)[0]; if (c) n = c.i; }
-          if (n !== menu.i) { menu.i = n; sfx('move'); menu.paint(); noi(cau(options[n]), { cho: 0.18 }); } else if (!menu.stuck) { menu.stuck = true; sfx('edge'); shake(cur, 5); } // hết đường: kêu một lần cho tới khi thả cần
+          if (n !== menu.i) { menu.i = n; sfx('move'); menu.paint(); noi(cau(options[n]), { cho: 0.18, ngay: true }); } else if (!menu.stuck) { menu.stuck = true; sfx('edge'); shake(cur, 5); } // hết đường: kêu một lần cho tới khi thả cần
         },
         choose: (i) => { if (options[i]?.off) { sfx('edge'); shake(btns[i], 6); menu.ready = performance.now() + 250; return; } if (i >= 0) { sfx('ok'); spark(btns[i], 16); } s.remove(); this.menu = prev; done(i); } };
-      btns.forEach((b, i) => { b.onclick = () => menu.choose(i); /* chuột nằm yên mà menu hiện ra ngay dưới thì không tính */ b.onpointermove = (e) => { if ((e.movementX || e.movementY) && menu.i !== i) { sfx('move'); noi(cau(options[i]), { cho: 0.25 }); } menu.i = i; menu.paint(); }; });
-      menu.paint(); noi([].concat(doc, cau(options[menu.i])), { cho: 0.2 });
+      btns.forEach((b, i) => { b.onclick = () => menu.choose(i); /* chuột nằm yên mà menu hiện ra ngay dưới thì không tính */ b.onpointermove = (e) => { if ((e.movementX || e.movementY) && menu.i !== i) { sfx('move'); noi(cau(options[i]), { cho: 0.25, ngay: true }); } menu.i = i; menu.paint(); }; });
+      menu.paint(); noi([].concat(doc, cau(options[menu.i])), { cho: 0.2, ngay: true });
     });
   }
   banner(text, secs = 1, small = false) { const b = el(`<div class="banner ${small ? 'small' : ''}">${text}</div>`); root.append(b); this.sleep(secs).then(() => b.remove()); return b; }

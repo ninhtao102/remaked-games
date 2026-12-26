@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SO, gocNguc, goc90, bu, nguoc, LanTrung, LaiVo, CoVuon, Mau, XepNguoi, GioTay, latNguoc } from '../shared/van-dong/dong-tac.js';
+import { SO, gocNguc, goc90, bu, nguoc, LanTrung, LaiVo, CoVuon, Mau, XepNguoi, GioTay, latNguoc, VungTay, BuocThat } from '../shared/van-dong/dong-tac.js';
 
 /** Người que đứng trước camera. quay: độ, dương là quay sang phải của mình. tay: [trái, phải], mỗi tay { v: hướng cánh tay trên, c: hướng cẳng tay } theo [ra trước, ra ngoài, lên]. */
 const XUONG = { v: [0, 0.1, -1], c: [0, 0, -1] }, LEN = { v: [0, 0.2, 1], c: [0, 0, 1] }, THANG = { v: [1, 0, 0], c: [1, 0, 0] }, CHEO = { v: [0.6, 0.8, 0], c: [0.6, 0.8, 0] }, HONG = { v: [-0.5, 0.4, -0.8], c: [0.8, -0.2, 0.1] }, GAT = { v: [0.4, 0.3, -0.8], c: [0.4, -0.9, 0.3] }, CHUM = { v: [0.3, 0.2, -0.9], c: [0.5, -0.7, 0.6] };
@@ -107,4 +107,23 @@ test('Hình hướng dẫn đứng như soi gương: tay trái ở bên trái m�
   const buoc = (hd, viec) => b(HD[hd].buoc.find((q) => q.viec === viec).d); assert.ok(cao(buoc('trung', 'toi'), 0) && cao(buoc('trung', 'toi'), 1)); assert.equal([0, 1].filter((i) => cao(buoc('trung', 'lui'), i)).length, 1);
   const trai = buoc('xe', 'trai'), phai = buoc('xe', 'phai'); assert.ok(trai.nam[0][0] < -0.5 && xa(trai, 1) < 0.2); assert.ok(phai.nam[1][0] > 0.5 && xa(phai, 0) < 0.2);
   assert.equal(HD.trung.buoc.find((q) => q.viec === 'phai').d.quay, 60); assert.equal(HD.trung.buoc.find((q) => q.viec === 'trai').d.quay, -60);
+});
+test('trò 3, ném: vung tay nào ném bên đó, phải hạ tay mới ném tiếp, hai tay cùng lúc thì bỏ', () => {
+  const m = mauCua({}), k = new VungTay(m); let t = 0; const lam = (tay, bao = 0.4) => { const r = giu(k, nguoi({ tay }), t, bao); t += bao; return r; };
+  lam([XUONG, XUONG]); let r = lam([LEN, XUONG]); assert.deepEqual([r.lan, r.ben], [1, -1]); r = lam([LEN, XUONG], 1); assert.equal(r.lan, 1); r = lam([LEN, LEN]); assert.equal(r.lan, 1);
+  lam([XUONG, XUONG]); r = lam([XUONG, LEN]); assert.deepEqual([r.lan, r.ben], [2, 1]); lam([XUONG, XUONG]); r = lam([LEN, LEN]); assert.equal(r.lan, 2);
+  lam([XUONG, XUONG]); lam([LEN, XUONG], 0.07); r = lam([XUONG, XUONG]); assert.deepEqual([r.lan, r.ben], [3, -1]);
+});
+test('trò 3, ăn: bước thật bốn phía, bé hay lớn, gần hay xa, đứng lệch đều đúng; giơ tay hay xoay người thì không tự chạy', () => {
+  for (const goc of [{}, { cao: 0.7, xa: 2.6 }, { cao: 1.1, xa: 3.6, x: 0.32 }]) {
+    const xa = goc.xa ?? 3, x0 = goc.x ?? 0.5, m = mauCua(goc), dung = (sang, toi, o = {}) => giu(new BuocThat(m), nguoi({ ...goc, ...o, xa: xa - toi, x: 0.5 + ((x0 - 0.5) * xa / 0.87 - sang) * 0.87 / (xa - toi) }), 0);
+    const gan = (a, b, s) => assert.ok(Math.abs(a - b) < 0.12, `${s}: ${a.toFixed(2)} thay vì ${b}`);
+    for (const [s, l] of [[0.35, 0], [-0.35, 0], [0, 0.3], [0, -0.3], [0.2, 0.2], [0, 0]]) { const r = dung(s, l); gan(r.met[0], s, `ngang ${JSON.stringify(goc)} ${s} ${l}`); gan(r.met[1], l, `dọc ${JSON.stringify(goc)} ${s} ${l}`); assert.equal(Math.sign(r.x), Math.sign(s)); assert.equal(Math.sign(r.y), Math.sign(l)); }
+    for (const o of [{ tay: [LEN, LEN] }, { quay: 25 }]) { const r = dung(0, 0, o); assert.ok(Math.hypot(r.x, r.y) < 0.15, JSON.stringify([o, r])); }
+  }
+});
+test('trò 3, ăn: làm thử ghi sải bước riêng, bé bước ngắn vẫn tới mép sân', () => {
+  const m = mauCua({}), k = new BuocThat(m), dung = (sang, toi, t) => giu(k, nguoi({ xa: 3 - toi, x: 0.5 - sang * 0.87 / (3 - toi) }), t); k.hoc(); let t = 0; for (const [s, l] of [[-0.25, 0], [0.27, 0], [0, 0.24], [0, -0.26], [0, 0]]) { dung(s, l, t); t += 1; }
+  const truoc = new BuocThat({ ...m, sai: undefined }), r0 = giu(truoc, nguoi({ xa: 3, x: 0.5 - 0.25 * 0.87 / 3 }), 0); const [ngang, doc] = k.chot(); assert.ok(ngang < 0.3 && ngang >= SO.sai[0], String(ngang)); assert.ok(doc < 0.3 && doc >= SO.sai[0], String(doc)); const r = dung(0.25, 0, t); assert.ok(r.x > 0.9 && r.x > r0.x, `${r.x} so với ${r0.x}`);
+  const q = new BuocThat(mauCua({})); q.hoc(); assert.deepEqual(q.chot(), [SO.ngang, SO.doc], 'chưa bước thì giữ mức chung');
 });

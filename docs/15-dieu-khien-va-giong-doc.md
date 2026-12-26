@@ -66,7 +66,22 @@ Góc dưới có bóng của bạn đang cầm lái, nhỏ thôi. Bật điều 
 | Trục trặc | "Camera chưa thấy chân", "Bấm Cho phép trên máy" |
 | Chưa biết làm gì | đứng yên ở menu 8 giây* thì nhắc cử chỉ một lần |
 
-Câu mới cắt câu cũ, không xếp hàng. Lúc đọc thì nhạc tự nhỏ lại. Tên riêng người chơi gõ vào điện thoại thì đọc bằng giọng của máy.
+Ở menu, câu mới cắt câu cũ, không xếp hàng. Lúc đọc thì nhạc tự nhỏ lại. Tên riêng người chơi gõ vào điện thoại thì đọc bằng giọng của máy.
+
+### Trong trận không đọc đè nhau
+Anh dặn 26/12: "Lúc chơi game k đọc tiếng đè vào nhau, tránh loạn và ồn". Áp dụng cho **mọi game**, cả trò cũ lẫn trò sau này.
+
+| Luật | Cụ thể |
+|---|---|
+| Mỗi lúc một giọng | Giọng đọc đang nói thì nhân vật không kêu. Nhân vật đang kêu thì giọng đọc đợi kêu xong, nhiều nhất 0,7 giây. Hai nhân vật không kêu cùng lúc |
+| Không cắt ngang | Câu thường tới lúc đang có câu khác thì **bỏ**, không xếp hàng |
+| Nói thưa | Câu thường cách câu trước ít nhất 6 giây* |
+| Câu không được mất | "Vách núi sắp nứt", "Còn mười giây", "Vòng cuối", "Lượt 2", mất camera: đợi câu đang đọc xong rồi nói, nhiều nhất 3 giây* |
+| Được cắt câu khác | chỉ menu tạm dừng |
+| Tiếng động | nhỏ đi còn 6 phần 10 lúc giọng đọc nói, tiếng lặt vặt bớt đi một nửa |
+| Sảnh và game | là hai trang chồng nhau: trang này nói thì trang kia im |
+
+Trong code: luật ở `shared/luot-noi.js`, vào trận gọi `trongTran(true)`, hết trận gọi `trongTran(false)`. `noi(câu, { can: true })` là câu không được mất, `{ nhe: true }` là câu nhắc, `{ ngay: true }` là phải nói liền. `npm test` báo nếu một game quên bật tắt.
 
 ### Bật tắt
 Bảng Cài đặt có thêm ba hàng, chỉnh xong là nói thử một câu:

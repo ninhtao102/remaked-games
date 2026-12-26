@@ -17,7 +17,7 @@ export function tinh(nguon) { const ra = []; for (const m of nguon.matchAll(/\b(
 const so = (a, b, f) => Array.from({ length: b - a + 1 }, (_, i) => f(a + i));
 const DONG = ['Xong', 'Tắt tiếng', ...so(1, 8, (n) => `${n} bạn`), ...[5, 10, 15, 30].map((n) => `${n} phút`), ...so(1, 20, (n) => `Chơi ${n} trò`), ...so(1, 20, (n) => `Hết trò ${n}!`), ...so(1, 3, (n) => `Hết đường ${n}!`), ...so(1, 9, (n) => `Lượt ${n}!`), ...['Phe Đỏ', 'Phe Xanh'].flatMap((t) => [`${t} vô địch!`, `${t} thắng hiệp!`]), ...['Dễ', 'Thường', 'Ác mộng'].flatMap((t) => [t, `Máy: ${t}`]), ...CHUONG.map((q) => `Chương ${q.so}: ${q.ten}`)];
 export function tatCa() {
-  const l = [...Object.values(CAU), ...FILE.flatMap((f) => tinh(doc(f))), ...DONG, ...TRO.map((t) => t.ten), ...CHUONG.map((q) => q.ten), ...TRO.filter((t) => t.nap).map((t) => t.cau + '!'), ...HEROES.flatMap((h) => Object.values(CO_TEN).map((f) => f(h.name))), ...Object.values(HD).flatMap((h) => [...h.buoc.map((b) => b.chu), ...h.the.map((q) => q.a), h.thu + '!', h.nho + '!'])];
+  const l = [...Object.values(CAU), ...FILE.flatMap((f) => tinh(doc(f))), ...DONG, ...TRO.map((t) => t.ten), ...CHUONG.map((q) => q.ten), ...TRO.filter((t) => t.nap || t.thu).map((t) => t.cau + '!'), ...HEROES.flatMap((h) => Object.values(CO_TEN).map((f) => f(h.name))), ...Object.values(HD).flatMap((h) => [...h.buoc.map((b) => b.chu), ...h.the.map((q) => q.a), h.thu + '!', h.nho + '!'])];
   const cd = doc('shared/caidat.js'); for (const m of cd.matchAll(/<strong>([^<$]+)<\/strong>/g)) l.push(m[1]); for (const m of cd.matchAll(/doc: '([^']+)'/g)) l.push(m[1]);
   return [...new Set(l.map(chuan).filter(Boolean))];
 }

@@ -4,7 +4,7 @@ import { makeHero } from '/shared/art/heroes.js';
 import { Input } from '/shared/input.js';
 import { UI, esc, lineup, rankBy, goHome, addStars } from '/shared/ui.js';
 import { music, sfx, voice, ambient } from '/shared/audio.js';
-import { CAU, CO_TEN, noi } from '/shared/doc.js';
+import { CAU, CO_TEN, noi, trongTran } from '/shared/doc.js';
 import { taoLaiSan } from '/shared/van-dong/lai-san.js';
 import { SMALL, calm, floatText } from '/shared/fx.js';
 import { ARENAS as OLD, NEW_ARENAS, W, D } from './arenas.js';
@@ -218,10 +218,10 @@ async function match(def, total) {
   let winner = null;
   if (mode === 'trong') { const ring = mesh(G.ring(0.86), new THREE.MeshBasicMaterial({ color: '#fff3d9' }), 0, 0.05, 0, 2.1); root.add(ring); zone = { x: arena.floors ? -7.6 : 0, z: 0, ring, tick: 1, move: 16 }; }
   for (let r = 0; winner == null; r++) {
-    phase = 'ready'; startRound(r); await ui.countdown(); phase = 'play';
-    if (mode === 'trong') { await until(() => acts.some((a) => a.score >= goal)); winner = acts.find((a) => a.score >= goal); break; }
+    phase = 'ready'; startRound(r); await ui.countdown(); phase = 'play'; trongTran(true);
+    if (mode === 'trong') { await until(() => acts.some((a) => a.score >= goal)); winner = acts.find((a) => a.score >= goal); trongTran(false); break; }
     const sides = sidesLeft; await until(() => { const s = Math.ceil(75 - time); if (s <= 10 && s >= 0 && s < sec && sides() > 1) { sec = s; clock ??= ui.clock(); clock.set(s); sfx('tick', { rate: s <= 3 ? 1.4 : 1 }); } return sides() <= 1 || time > 75; }); clockOff();
-    await ui.sleep(0.5); phase = 'cheer'; const left = acts.filter((a) => a.alive);
+    await ui.sleep(0.5); phase = 'cheer'; trongTran(false); const left = acts.filter((a) => a.alive);
     if (sides() !== 1) { ui.banner('Hòa!', 1.2, true); noi(CAU.hoa); } else if (mode === 'phe') { teamScore[left[0].team]++; noi(TEAMS[left[0].team].name + ' thắng hiệp!'); ui.banner(TEAMS[left[0].team].name + ' thắng hiệp!', 1.4, true); } else { left[0].score++; ui.banner(left[0].name + ' trụ cuối!', 1.4, true); noi(CO_TEN.tru(left[0].name)); say3(left[0].x, 2.4, left[0].z, '+1', left[0].color, 1.4); input.buzz(left[0].p, 60, { fx: 'point', text: '+1' }); }
     if (sides() === 1) voice(left[0].p.animal, { x: pan(left[0].x) });
     sfx('win', { vol: 0.8 }); await ui.sleep(1.7);

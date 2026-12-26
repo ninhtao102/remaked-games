@@ -8,7 +8,7 @@ Bộ web game chơi chung trong nhà cho trẻ con. TV hoặc máy tính là mà
 |---|---|---|---|
 | [Nón Bay](#nón-bay) | Đấu trường ném nón | 1 đến 8 | Chơi được trọn vẹn |
 | [Xích Lô Thần Tốc](#xích-lô-thần-tốc) | Đua xích lô, chia màn hình | 1 đến 4 | Chơi được trọn vẹn |
-| [Baby Mango: New World Adventure](#baby-mango-new-world-adventure) | 43 mini game theo chuyện Tây Du | 1 đến 4 | Xong trò 1 và 2, đang làm từng trò |
+| [Baby Mango: New World Adventure](#baby-mango-new-world-adventure) | 43 mini game theo chuyện Tây Du | 1 đến 4 | Xong trò 1, 2 và 3, đang làm từng trò |
 
 Thiếu người thì máy vào chơi cùng.
 
@@ -85,7 +85,7 @@ Em bé Xoài và các bạn đi thỉnh kinh qua 43 mini game. Trước khi chơ
 - **Phiêu lưu:** đi theo chuyện, 36 trò chia bốn chương.
 - **Tiệc:** chơi theo giờ, tự xếp danh sách trò, hoặc chọn đúng một trò.
 
-Trò nào làm xong thì sáng lên trong menu. Hiện có trò 1 và trò 2.
+Trò nào làm xong thì sáng lên trong menu. Hiện có trò 1, 2 và 3.
 
 ### Trò 1: Chui ra từ trứng đá
 
@@ -110,6 +110,20 @@ Bốn bạn nằm trong bốn cái ná, tay ôm cây thụt cắm xuống đất
 | Màn hướng dẫn | Vừa nhấc cây thụt | Điểm từng lượt |
 |---|---|---|
 | ![Cách chơi trò 2](docs/anh/baby-mango-ban-na-cach-choi.webp) | ![Nhân vật lóe sáng rồi bay lên](docs/anh/baby-mango-ban-na-bay.webp) | ![Thời gian và điểm của bốn bạn](docs/anh/baby-mango-ban-na-diem.webp) |
+
+### Trò 3: Không sợ cay
+
+Hai đội đấu nhau 60 giây. Mỗi đội có một bạn ném đứng trên bệ và một bạn ăn chạy dưới sân. Bạn ném thả ớt về sân mình, thả đá sang sân bên kia. Bạn ăn chạy tới vệt vàng để đớp ớt, tránh vệt đỏ có dấu X. Làm đúng liền năm lần thì cả đội bốc lửa, điểm được nhân rưỡi.
+
+![Hai đội ném ớt, ném đá, Đội Hổ đang bốc lửa](docs/anh/baby-mango-khong-cay.webp)
+
+- Chỉ dùng **cần gạt**: bạn ném gạt sang trái hoặc phải, bạn ăn gạt để chạy.
+- Ném nhầm hoặc trúng đá thì bị trừ điểm. Càng về cuối đá rơi càng nhiều.
+- Chơi lại thì đổi vai. Một hoặc hai bạn cũng chơi được, máy vào thay chỗ trống.
+
+| Chia hai đội | Màn hướng dẫn | Đội thua xì khói |
+|---|---|---|
+| ![Đội Rồng gặp Đội Hổ](docs/anh/baby-mango-khong-cay-hai-doi.webp) | ![Cách chơi của bạn ném](docs/anh/baby-mango-khong-cay-cach-choi.webp) | ![Đội Hổ thắng, Đội Rồng xì khói](docs/anh/baby-mango-khong-cay-an-mung.webp) |
 
 Danh sách 43 trò và tiến độ: [docs/games/em-be-xoai.md](docs/games/em-be-xoai.md).
 

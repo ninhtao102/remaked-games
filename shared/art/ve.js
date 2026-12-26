@@ -176,7 +176,7 @@ export function drawFace(c, f, mood = 'thuong', shut = 0) {
   if (f.blush) { c.fillStyle = f.blush; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(g + s * (gap + 56), 246, 38, 22, 0, 0, 7); c.fill(); } }
   for (const s of f.one ? [1] : [-1, 1]) {
     c.save(); c.translate(f.one ? g : g + s * gap, ey); c.scale(s * K * (f.one ? 1.75 : 1), K * (f.one ? 1.6 : 1));
-    const open = Math.max(0.04, ({ ngac: 1.16, quyet: 0.74, buon: 0.84 }[mood] ?? 1) * (1 - shut));
+    const open = Math.max(0.04, ({ ngac: 1.16, ha: 1.16, quyet: 0.74, buon: 0.84 }[mood] ?? 1) * (1 - shut));
     if (mood === 'vui' || shut > 0.85) { c.strokeStyle = line; c.lineWidth = 15; c.beginPath(); mood === 'vui' ? c.arc(0, 18, 38, PI * 1.12, PI * 1.88) : c.arc(0, -16, 42, PI * 0.17, PI * 0.83); c.stroke(); } else {
       c.save(); c.beginPath(); c.ellipse(0, 0, 45, 56 * open, 0, 0, 7); c.clip(); c.fillStyle = '#fffdf6'; c.fillRect(-60, -80, 120, 160); c.fillStyle = 'rgba(70,40,110,.16)'; c.fillRect(-60, -80, 120, 80 - 38 * open);
       const q = c.createLinearGradient(0, -40, 0, 46); q.addColorStop(0, line); q.addColorStop(0.5, f.iris); q.addColorStop(1, f.iris2 ?? '#ffffff'); c.fillStyle = q; c.beginPath(); c.ellipse(-4, 4, 34, 44, 0, 0, 7); c.fill(); c.strokeStyle = line; c.lineWidth = 4; c.stroke();
@@ -184,10 +184,11 @@ export function drawFace(c, f, mood = 'thuong', shut = 0) {
       c.strokeStyle = line; c.lineWidth = 6; c.beginPath(); c.ellipse(0, 0, 46, 57 * open, 0, 0, 7); c.stroke(); c.lineWidth = 14; c.beginPath(); c.ellipse(0, 0, 46, 57 * open, 0, PI * 1.05, PI * 1.95); c.stroke();
       if (f.lash) { c.lineWidth = 9; c.beginPath(); c.moveTo(41, -20 * open); c.lineTo(62, -36 * open); c.moveTo(45, -5); c.lineTo(66, -13); c.stroke(); }
     }
-    if (f.brow !== null && !f.one) { const [a, b] = { quyet: [-60, -94], buon: [-104, -76], ngac: [-106, -110], vui: [-82, -88] }[mood] ?? [-80, -86]; c.strokeStyle = f.brow ?? line; c.lineWidth = 15; c.beginPath(); c.moveTo(-28, a); c.quadraticCurveTo(6, Math.min(a, b) - 12, 38, b); c.stroke(); }
+    if (f.brow !== null && !f.one) { const [a, b] = { quyet: [-60, -94], buon: [-104, -76], ngac: [-106, -110], ha: [-104, -108], vui: [-82, -88] }[mood] ?? [-80, -86]; c.strokeStyle = f.brow ?? line; c.lineWidth = 15; c.beginPath(); c.moveTo(-28, a); c.quadraticCurveTo(6, Math.min(a, b) - 12, 38, b); c.stroke(); }
     c.restore();
   }
   if (f.mouth === 'none') return; const y = f.my ?? 278; c.strokeStyle = line; c.lineWidth = 11; c.beginPath();
+  if (mood === 'ha') { c.fillStyle = '#7c2231'; c.ellipse(g, y + 12, 50, 54, 0, 0, 7); c.fill(); c.save(); c.clip(); c.fillStyle = '#f07d86'; c.beginPath(); c.ellipse(g, y + 56, 38, 30, 0, 0, 7); c.fill(); c.fillStyle = '#fffdf6'; c.fillRect(g - 34, y - 46, 68, 20); c.restore(); c.beginPath(); c.ellipse(g, y + 12, 50, 54, 0, 0, 7); c.stroke(); return; } // há miệng đớp
   if (f.mouth === 'cat') { c.moveTo(g - 36, y - 10); c.quadraticCurveTo(g - 18, y + 16, g, y - 10); c.quadraticCurveTo(g + 18, y + 16, g + 36, y - 10); c.stroke(); return; }
   if (mood === 'buon') { c.arc(g, y + 32, 34, PI * 1.22, PI * 1.78); c.stroke(); return; }
   if (mood === 'ngac') { c.fillStyle = '#7c2231'; c.ellipse(g, y + 6, 17, 23, 0, 0, 7); c.fill(); c.stroke(); return; }

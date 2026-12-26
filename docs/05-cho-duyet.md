@@ -2,11 +2,13 @@
 
 Cập nhật 26/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm, 25 nhân vật quân cờ, ba bản sảnh), âm thanh, hiệu ứng nhỏ, nhạc nền và nút Cài đặt. Phần còn lại trong `docs/` vẫn là đề xuất.**
 
+**Trò 3 của Baby Mango**, [Không sợ cay](games/em-be-xoai-03-khong-so-cay.md): anh duyệt hết 22 hình 26/12, ảnh đại diện là Be. Màn hướng dẫn và màn chơi xong cùng ngày, đã mở trong menu. **Anh duyệt trò 3 ngày 26/12.** Còn chờ anh đứng thử hai kiểu điều khiển bạn ăn ở `/van-dong`. Anh chốt 26/12: 3 hoặc 4 bạn vận động thì thay nhau, mỗi lượt hai bạn.
+
 **Đã làm xong 26/12, chờ anh đứng thử lần 2:** [điều khiển bằng người và giọng đọc](15-dieu-khien-va-giong-doc.md), bật từ sảnh, giọng Trúc Ly. Ba hình `vd:cu-chi`, `vd:cam-lai`, `vd:tam-dung` anh duyệt 26/12. Anh đứng thử vận động lần 1 ngày 26/12, [số liệu](14-van-dong.md#anh-đứng-thử-lần-1-2612).
 
 **Còn chờ anh đứng thử lại:** [trò 1, trò 2](14-van-dong.md#đã-ghép-vào-baby-mango-2612) và [Xích Lô](14-van-dong.md#đã-ghép-vào-xích-lô-2612) chơi bằng vận động, cùng [trang thử](14-van-dong.md#trang-thử). Tám hình vận động anh duyệt 26/12; tờ hướng dẫn Xích Lô sau đó có thêm squat và lunge theo lời anh dặn.
 
-Trò 2 của Baby Mango, [Bắn ná lên ngôi vua](games/em-be-xoai-02-ban-na.md), anh duyệt 25/12, phần vận động ghép 26/12. Trò kế tiếp là trò 3, Không sợ cay.
+Trò 2 của Baby Mango, [Bắn ná lên ngôi vua](games/em-be-xoai-02-ban-na.md), anh duyệt 25/12, phần vận động ghép 26/12.
 
 **Đã duyệt 25/12:** trò 1 của Baby Mango, [Chui ra từ trứng đá](games/em-be-xoai-01-trung-da.md), gồm cả áo rêu đã bỏ giáp vai.
 

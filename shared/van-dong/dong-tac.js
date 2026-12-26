@@ -20,6 +20,8 @@ export const SO = {
   lech: [0.25, 0.17], // người thật gạt chỉ hạ tay lưng chừng (đo anh 26/12): tay này thấp hơn tay kia chừng này là đấm, là thôi. Chỉ xét lúc chân không cua
   cheo: 38, vua: 0.6, // độ đấm chéo để cua gắt; cua vừa là mấy phần tay lái
   nghi: 0.5, // vươn xong bao lâu mới được tính co lại
+  cung: 0.1, // trò 3: hai tay lên gần như cùng lúc thì không biết ném bên nào, bỏ
+  ngang: 0.35, doc: 0.3, yen: 0.08, troi: 0.5, tieu: 1.4, sai: [0.22, 0.45], // trò 3, bước thật: mấy mét là hết nửa sân ngang, dọc; lệch chừng này đầu coi như đứng yên; đường chân trời ở giữa hình; ống kính webcam thường gặp; sải bước riêng của từng bạn ngắn nhất, dài nhất
   drift: 0.5, lo: 0.6, len: 1.5, // giữ cua gắt bao lâu thì drift; lỡ thế bao lâu thì xe chưa chậm
 };
 const MUI = 0, TAI = [7, 8], VAI = [11, 12], KHUYU = [13, 14], CO = [15, 16], HONG = [23, 24], CHAN = [27, 28]; // [trái, phải] của người chơi
@@ -58,10 +60,13 @@ export const dangChan = (p) => { const k = p.khop, T = dai(giua(k, VAI), giua(k,
 /** Vượt ngưỡng thì cua vừa, càng sâu càng gắt, tới 1 là hết cỡ. */
 const muc = (v, [tu, , het]) => SO.vua + (1 - SO.vua) * kep((v - tu) / (het - tu));
 
+/** Chỗ đứng trong hình: hông ngang ở đâu, hai bàn chân cao thấp ở đâu, thân dài mấy mét. */
+const choDung = (p) => ({ x: giua(p.diem, HONG)[0], y: giua(p.diem, CHAN)[1], m: dai(giua(p.khop, VAI), giua(p.khop, HONG)) || 0.5 });
+
 /** Lấy mẫu lúc đứng thẳng buông tay: trung bình nhiều hình. */
 export class Mau {
-  constructor() { this.n = 0; this.than = 0; this.chan = 0; this.vaiNgang = 0; this.goc = 0; this.nghieng = 0; this.buoc = 0; }
-  them(p, ti = 16 / 9) { const c = chan(p), k = 1 / ++this.n, tron = (cu, moi) => cu + (moi - cu) * k; this.than = tron(this.than, than(p, ti)); this.chan = tron(this.chan, c.dai); this.vaiNgang = tron(this.vaiNgang, (p.diem[VAI[0]][0] - p.diem[VAI[1]][0]) * ti / than(p, ti)); this.goc = tron(this.goc, bu(gocNguc(p))); const d = dangChan(p); this.nghieng = tron(this.nghieng, d.nghieng); this.buoc = tron(this.buoc, d.buoc); return this; }
+  constructor() { this.n = 0; this.than = 0; this.chan = 0; this.vaiNgang = 0; this.goc = 0; this.nghieng = 0; this.buoc = 0; this.cho = { x: 0, y: 0, m: 0 }; }
+  them(p, ti = 16 / 9) { const c = chan(p), k = 1 / ++this.n, tron = (cu, moi) => cu + (moi - cu) * k; this.than = tron(this.than, than(p, ti)); this.chan = tron(this.chan, c.dai); this.vaiNgang = tron(this.vaiNgang, (p.diem[VAI[0]][0] - p.diem[VAI[1]][0]) * ti / than(p, ti)); this.goc = tron(this.goc, bu(gocNguc(p))); const d = dangChan(p); this.nghieng = tron(this.nghieng, d.nghieng); this.buoc = tron(this.buoc, d.buoc); const q = choDung(p), c0 = this.cho; for (const i of ['x', 'y', 'm']) c0[i] = tron(c0[i], q[i]); return this; }
   get du() { return this.n >= 12; }
 }
 
@@ -139,6 +144,34 @@ export class CoVuon {
     if (luc != null) { this.co = false; this.lan++; this.luc = luc; } this.truoc = muc;
     return { co: this.co, vuon: luc != null, luc: this.luc, lan: this.lan, chum, xom, khom };
   }
+}
+
+/** Trò 3, bạn ném: vung tay nào từ dưới vai lên ngang mặt là ném sang bên đó, hạ cả hai tay mới ném tiếp được. `ben`: -1 trái, 1 phải. */
+export class VungTay {
+  constructor(mau, ti = 16 / 9) { this.gio = new GioTay(ti); this.san = false; this.cho = null; this.ben = 0; this.lan = 0; this.luc = -9; }
+  xem(p, t) {
+    const [a, b] = this.gio.xem(p), ha = !a && !b; let vuon = false; if (ha && !this.cho) this.san = true;
+    if (!ha && this.san) { this.san = false; if (a !== b) this.cho = { ben: a ? -1 : 1, t }; }
+    if (this.cho) { if (a && b && t - this.cho.t < SO.cung) this.cho = null; else if (ha || t - this.cho.t >= SO.cung) { this.ben = this.cho.ben; this.luc = this.cho.t; this.lan++; this.cho = null; vuon = true; } }
+    return { nem: vuon ? this.ben : 0, ben: this.ben, lan: this.lan, luc: this.luc, vuon, san: this.san, tay: [a, b] };
+  }
+}
+
+/** Trò 3, bạn ăn: bước thật. Đứng lệch khỏi chỗ lấy mẫu bao nhiêu thì nhân vật tới đúng chỗ đó trong sân: x phải, y lên (tới gần TV), -1..1.
+ *  Ngang đo bằng hông. Dọc đo bằng bàn chân cao thấp trong hình, thêm chút độ dài thân vì camera đặt cao thấp không biết trước. */
+export class BuocThat {
+  constructor(mau, ti = 16 / 9) { this.mau = mau; this.ti = ti; this.o = null; this.luc = null; this.xaNhat = null; }
+  xem(p, t) {
+    const c = choDung(p), T = than(p, this.ti); if (!this.mau?.than || !this.mau.cho?.m) { const cu = this.mau?.than ? this.mau : null, q = new Mau().them(p, this.ti); this.mau = cu ? Object.assign(cu, { cho: q.cho }) : q; } const m = this.mau, T0 = m.than, met = m.cho.m / T0; // met: một phần hình cao bằng mấy mét, lúc đứng giữa
+    const ro = Math.min(p.diem[27][3], p.diem[28][3]) > 0.4, kt = T0 / T, kc = ro ? (m.cho.y - SO.troi) / Math.max(0.05, c.y - SO.troi) : kt, xa = kep(kc * 0.65 + kt * 0.35, 0.6, 1.6); // xa: gấp mấy lần khoảng cách lúc lấy mẫu
+    const moi = [-((c.x - 0.5) * xa - (m.cho.x - 0.5)) * this.ti * met, (1 - xa) * SO.tieu * met], k = this.o ? 1 - Math.exp(-14 * Math.min(t - this.luc, 0.5)) : 1; this.luc = t; this.o = moi.map((v, i) => (this.o?.[i] ?? 0) + (v - (this.o?.[i] ?? 0)) * k);
+    if (this.xaNhat) this.o.forEach((v, i) => { const q = this.xaNhat[i]; q[v < 0 ? 0 : 1] = Math.max(q[v < 0 ? 0 : 1], Math.abs(v)); });
+    const [ngang, doc] = m.sai ?? [SO.ngang, SO.doc], ra = (v, het) => kep((Math.abs(v) - SO.yen) / (het - SO.yen)) * Math.sign(v) || 0; return { x: ra(this.o[0], ngang), y: ra(this.o[1], doc), met: this.o };
+  }
+  /** Lúc làm thử: ghi bạn này bước xa tới đâu về mỗi phía. */
+  hoc() { this.xaNhat = [[0, 0], [0, 0]]; }
+  /** Làm thử xong: sải bước của riêng bạn này thành mức hết nửa sân, nên bé và người lớn chơi chung một luật. Bước ngắn hơn ở bên nào thì lấy bên đó. Phía nào chưa bước thì giữ mức chung. */
+  chot() { const l = this.xaNhat; this.xaNhat = null; if (!l || !this.mau) return null; return (this.mau.sai = l.map(([a, b], i) => { const co = [a, b].filter((v) => v > SO.yen * 2); return co.length ? kep(Math.min(...co) * 0.9, SO.sai[0], SO.sai[1]) : [SO.ngang, SO.doc][i]; })); }
 }
 
 /** Ai là ai: giữ đúng thứ tự người khi máy trả danh sách lộn xộn. Ghép theo chỗ đứng gần nhất. */

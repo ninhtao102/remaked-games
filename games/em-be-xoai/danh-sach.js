@@ -8,11 +8,13 @@ const L = [
   ['Thi ăn ớt', 'Nút nào sáng thì bấm'], ['Nhà trâu đá bóng', 'Quạt bóng vào khung thành'], ['Trò biến hình', 'Nhớ mặt nhân vật'], ['Ghép tranh', 'Đặt mảnh đúng ô'], ['Đấu súng với Hồ Ly', 'Thấy trái tim thì bấm'], ['Thi bơi', 'Bơi đúng kiểu'], ['Đuổi theo Ngưu Ma Vương', 'Ném cho tới khi hết máu'],
 ];
 /** Màn chơi của trò đã làm: số thứ tự → hàm nạp file. */
-const MAN = { 1: () => import('./tro/trung-da.js'), 2: () => import('./tro/ban-na.js') };
+const MAN = { 1: () => import('./tro/trung-da.js'), 2: () => import('./tro/ban-na.js'), 3: () => import('./tro/khong-cay.js') };
+/** Trò đang làm dở: chưa hiện trong menu, mở bằng ?thu=số. */
+const DO_DANG = {};
 const TRUM = [11, 21, 28, 36, 43];
-export const TRO = L.map(([ten, cau], i) => ({ so: i + 1, ten, cau, trum: TRUM.includes(i + 1), nap: MAN[i + 1] ?? null }));
+export const TRO = L.map(([ten, cau], i) => ({ so: i + 1, ten, cau, trum: TRUM.includes(i + 1), nap: MAN[i + 1] ?? null, thu: DO_DANG[i + 1] ?? null }));
 export const CHUONG = [['Từ trứng đá tới bàn tay Phật', 1, 11, '#43b649'], ['Lên đường thỉnh kinh', 12, 21, '#ff9f1c'], ['Hỏa Diệm Sơn', 22, 28, '#ee4b33'], ['Tới Tây Thiên', 29, 36, '#9a5be0']].map(([ten, tu, den, color], i) => ({ so: i + 1, ten, color, tro: TRO.slice(tu - 1, den) }));
-export const LAM_ROI = TRO.filter((t) => t.nap);
+export const LAM_ROI = TRO.filter((t) => t.nap), LAM_DO = TRO.filter((t) => t.thu && !t.nap);
 
 /* ---------- Cộng kinh thư ---------- */
 /** Cộng thưởng của một trò vào bảng. `hang`: [{ i, thuong }], i là chỗ ngồi 0..3. */
