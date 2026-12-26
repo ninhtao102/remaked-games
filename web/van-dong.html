@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thử vận động, Xóm Quậy</title>
+<link rel="icon" href="/web/icon.svg">
+<link rel="stylesheet" href="/shared/ui.css">
+<link rel="stylesheet" href="/web/van-dong.css">
+</head>
+<body>
+<main id="mo">
+  <h1>Thử chơi bằng vận động</h1>
+  <p>Đứng trước camera, máy sẽ vẽ khung xương và cho biết đang hiểu động tác gì. Trang này để đo thử, chưa phải game.</p>
+  <div class="hang" id="chon-tro" role="group" aria-label="Thử động tác của"></div>
+  <div class="hang" id="chon-nguoi" role="group" aria-label="Mấy người đứng thử"></div>
+  <label class="cam">Camera <select id="cam"><option value="">Camera mặc định</option></select></label>
+  <button class="gb yel to" id="bat">Bật camera</button>
+  <p class="nho">Đứng cách màn hình chừng 3 mét cho camera thấy từ đầu tới bàn chân. Dọn đồ vướng quanh chỗ đứng, hai người thì đứng cách nhau một sải tay.</p>
+  <p class="nho">Hình camera chỉ xử lý trên máy này, không gửi đi, không lưu lại. Tắt trang là tắt camera.</p>
+  <button class="gb light sm" id="gia">Xem người giả làm mẫu, không cần camera</button>
+  <p id="bao" role="alert"></p>
+</main>
+<section id="san" hidden>
+  <div class="hinh"><canvas id="soi"></canvas><div id="lenh" aria-live="polite"><b></b><span></span><i></i></div><div id="den"><i></i><span></span></div></div>
+  <div id="nguoi"></div>
+  <nav><div class="hang" id="doi-tro" role="group" aria-label="Đổi trò"></div><button class="gb sm" id="bai">Bắt đầu bài thử</button><button class="gb light sm" id="mau">Lấy mẫu lại</button><button class="gb light sm" id="tat">Tắt camera</button><span id="so"></span></nav>
+</section>
+<dialog id="kq"><h2>Kết quả bài thử</h2><div></div><p class="nho"></p><button class="gb" autofocus>Đóng</button></dialog>
+<script type="module" src="/web/van-dong.js"></script>
+</body>
+</html>

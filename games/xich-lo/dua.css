@@ -66,3 +66,8 @@
 #ui .opt .art :is(.xl-ot,.xl-ba){background:none;margin:0;border-radius:0}
 #ui .opt .art .xl-ot{display:flex;width:100%;height:100%;padding:0;align-items:center;justify-content:center}
 #ui .opt .art .xl-ot img{position:static;width:auto;height:78%;max-height:120px;margin:0 -3%}
+/* đang ở màn vận động thì cất ảnh nền của menu */
+.xl-vd .xl-cho{display:none}
+/* chơi vận động: giơ hai tay để dùng đồ */
+.xl-do .key.gio{width:9.5cqmin;height:9.5cqmin;padding:.8cqmin;display:grid;place-items:center;box-sizing:border-box;-webkit-text-stroke:0}
+.xl-do .key.gio svg{width:100%;height:100%}

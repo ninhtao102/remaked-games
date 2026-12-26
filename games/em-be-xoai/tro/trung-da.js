@@ -4,6 +4,9 @@ import { atDetail, free } from '../../../shared/art/ve.js';
 import { CHO_NGOI, makeTrung, makeManh, makeBong, makeCot, makeBay } from '../../../shared/art/trung-da.js';
 import { NHIN } from '../../../shared/art/vach-nui.js';
 import { mep } from '../../../shared/art/mep.js';
+import { lanMau, makeMuiTen, nhinLan } from '../../../shared/art/mui-ten.js';
+import { makeToMau } from '../../../shared/art/nguoi-mau.js';
+import { HD, O_CHOI, O_MAU, buocNao, giayVanDong, mayChoiHo, oThe } from '../../../shared/art/bang-van-dong.js';
 import { chuLon, giayHuongDan, thanhTimHet, ruyBang } from '../../../shared/art/bang-tay-du.js';
 import { sfx, voice, music, ambient } from '../../../shared/audio.js';
 import { calm } from '../../../shared/fx.js';
@@ -17,7 +20,7 @@ export function tao(M) {
   scene.add(root); root.add(bui, vong); nen.vach.lai();
   const { trung, bong, cot, chim } = atDetail(v, () => ({ trung: ghe.map((g, i) => makeTrung(v, { id: g.id, hv: g.hv, bo: g.bo, color: g.color, label: i + 1 })), bong: ghe.map((g) => makeBong(v, { color: g.color })), cot: ghe.map((g) => makeCot(v, { color: g.color })), chim: ['chim', 'dua', 'chim', 'dua'].map((l) => Object.assign(makeBay(l, v), { loai: l })) }));
   trung.forEach((o, i) => { o.position.set(CHO[i][0], CAO, CHO[i][1]); root.add(o); }); for (const o of [...bong, ...cot, ...chim]) { o.visible = false; root.add(o); }
-  let t = 0, luat = null, rung = 0, gan = 1, chuTo = null, cuoi = null; const nghe = (i) => clamp((luat ? luat.trung[i].x : CHO[i][0]) / 11, -0.7, 0.7), day = (n) => { if (!calm()) rung = Math.max(rung, n); };
+  const mui = []; let t = 0, luat = null, rung = 0, gan = 1, chuTo = null, cuoi = null; const nghe = (i) => clamp((luat ? luat.trung[i].x : CHO[i][0]) / 11, -0.7, 0.7), day = (n) => { if (!calm()) rung = Math.max(rung, n); };
   const goc = trung.map(() => 0), duong = trung.map(() => 0), dap = trung.map(() => 0);
   /** Lăn đúng quãng đường đã đi; đi chậm lại thì tự đứng thẳng, quay mặt ra ngoài. */
   function lan(i, vx, vz, dt, dung = true) {
@@ -42,15 +45,25 @@ export function tao(M) {
     },
     /** Đã gạt thử cần đủ hai hướng chưa. */
     thu(p, s) { const l = Math.hypot(p.x, p.y); if (l < 0.5) return false; s.huong ??= new Set(); s.huong.add(Math.round(Math.atan2(p.x, p.y) / (Math.PI / 2))); s.lau = (s.lau ?? 0) + 1; return s.huong.size > 1 && s.lau > 14; },
+    /** Chơi bằng vận động: bạn mẫu làm từng động tác, trứng lăn theo. Ai cũng tiến một lúc, lùi một lúc là xong. */
+    vd: ghe.some((g) => g.p.vd) ? vanDong() : null,
     choi, dong() { free(root); nen.vach.lai(); },
     get luat() { return luat; }, trung,
   };
+
+  function vanDong() {
+    const to = makeToMau(HD.trung, { buocNao, oThe, O_MAU }), m = makeMuiTen(), cho = { x: -1.8, z: 0 }; m.position.y = -0.5;
+    return { kieu: 'trung', hd: {
+      tick(dt) { if (!m.parent) trung[0].add(m); chung(dt); trung.forEach((o, i) => { o.visible = i === 0; }); lanMau(trung[0], m, to.tick(dt, t), dt, cho); }, cam() { nhinLan(cam); khung.ong(cam, 640 - O_CHOI.x - O_CHOI.w / 2, 360 - O_CHOI.y - O_CHOI.h / 2); },
+      ve3d() { const R = stage.renderer; R.setViewport(0, 0, innerWidth, innerHeight); this.cam(); R.render(scene, cam); to.ve(R, (o) => khung.o(o)); R.setViewport(0, 0, innerWidth, innerHeight); }, ve: (c, o) => giayVanDong(c, HD.trung, { ...o, t, den: false }),
+    }, thu(p, s, dt) { if (p.lam === 'tien') s.tien = (s.tien ?? 0) + dt; if (p.lam === 'lui') s.lui = (s.lui ?? 0) + dt; return s.tien > 0.4 && s.lui > 0.35; }, don() { m.removeFromParent(); free(to.scene); } };
+  }
 
   /* ---------- Thanh tim, chữ lớn, tay cầm ---------- */
   const mat = [9, 9, 9, 9], noi = (s, loai, giay, size = 170) => { chuTo = { s, loai, size, t: 0, giay }; khung.moi(); }, bao = () => ghe.forEach((g, i) => { if (!g.may) M.tim(g.p, i + 1, Math.max(0, luat.trung[i].tim), luat.trung[i].o === 'loai'); }); let baoLuc = 0, hienTim = 0;
   function veBang(c) {
     const l = luat.trung, top = Math.max(...l.map((e) => e.tim)), dan = l.filter((e) => e.tim === top).length === 1; let dong = false; c.save(); c.translate(0, (1 - hienTim) * 130); if (hienTim < 1) dong = true;
-    thanhTimHet(c, { ds: l.map((e, i) => { const q = mat[i] / 0.7; if (q < 1) dong = true; return { con: Math.max(0, e.tim), loai: e.o === 'loai' && q >= 1, dan: dan && e.tim === top, vua: q < 1 ? Math.max(0.01, q) : 0 }; }) }); c.restore(); if (chuTo) { dong = true; chuLon(c, chuTo.s, { size: chuTo.size, loai: chuTo.loai, k: Math.min(1, chuTo.t * 5) }); } return dong;
+    thanhTimHet(c, { ds: l.map((e, i) => { const q = mat[i] / 0.7; if (q < 1) dong = true; return { con: Math.max(0, e.tim), loai: e.o === 'loai' && q >= 1, dan: dan && e.tim === top, vua: q < 1 ? Math.max(0.01, q) : 0 }; }) }); c.restore(); ghe.forEach((g, i) => { if (g.p.vd && l[i].may && l[i].o !== 'loai' && !luat.xong) { dong = true; mayChoiHo(c, 209 + i * 292, 588, { t, so: i + 1 }); } }); if (chuTo) { dong = true; chuLon(c, chuTo.s, { size: chuTo.size, loai: chuTo.loai, k: Math.min(1, chuTo.t * 5) }); } return dong;
   }
 
   /* ---------- Chuyện xảy ra trong trận ---------- */
@@ -73,6 +86,7 @@ export function tao(M) {
     luat.trung.forEach((e, i) => {
       const o = trung[i]; o.visible = !(e.o === 'xuong' && e.y >= 40) && e.y > -30; o.position.set(e.x, CAO + e.y, e.z); lan(i, e.vx, e.vz, dt, e.o === 'lan'); dap[i] = Math.max(0, dap[i] - dt * 4); const q = Math.sin(dap[i] * Math.PI) * 0.16; o.lan.scale.set(1 + q, 1 - q, 1 + q);
       const le = e.o === 'lan' ? mep(Math.atan2(e.x, e.z), luat.lop) - Math.hypot(e.x, e.z) : 0; const mat2 = e.o !== 'lan' || le < 1 || e.khung > 0 ? 'ngac' : Math.hypot(e.vx, e.vz) > 5 ? 'quyet' : 'thuong'; if (mat2 !== o.mood && t > (o.doi ?? 0)) { o.mood = mat2; o.doi = t + 0.4; } o.tick(dt, { run: e.o === 'lan' ? Math.min(1, Math.hypot(e.vx, e.vz) / SO.nhanh + (Math.hypot(e.gx, e.gz) > 0.1 ? 0.3 : 0)) : 1 }); if (o.label) o.label.visible = e.o !== 'loai' && e.y > -3;
+      if (mui[i]) mui[i].chi(ghe[i].p.huong, M.dang && e.o === 'lan' && !e.may ? ghe[i].p.lam : 'yen', dt);
       const b = bong[i]; b.visible = e.che > 0; if (b.visible) { b.position.copy(o.position); b.tick(dt, t); b.mo(Math.min(1, e.che * 5)); } const c = cot[i]; if (c.visible) { c.tick(dt, t); if (c.tan) { c.tan += dt; c.mo(1 - c.tan / 0.4); if (c.tan > 0.4) { c.visible = false; c.tan = 0; } } else c.mo(1); }
       mat[i] += dt;
     });
@@ -83,7 +97,7 @@ export function tao(M) {
 
   /* ---------- Cả trận ---------- */
   async function choi(muc) {
-    luat = new TrungDa({ ban: ghe.map((g) => ({ may: g.may })), muc }); t = 0; trung.forEach((o, i) => { o.visible = true; o.position.set(CHO[i][0], CAO, CHO[i][1]); o.lan.rotation.set(0, 0, 0); }); music('arena'); ambient(['wind', 'bird']);
+    luat = new TrungDa({ ban: ghe.map((g) => ({ may: g.may })), muc }); t = 0; G.vd?.don(); ghe.forEach((g, i) => { if (g.p.vd) { mui[i] = makeMuiTen(); mui[i].position.y = -0.5; trung[i].add(mui[i]); } }); trung.forEach((o, i) => { o.visible = true; o.position.set(CHO[i][0], CAO, CHO[i][1]); o.lan.rotation.set(0, 0, 0); }); music('arena'); ambient(['wind', 'bird']);
     // lướt qua từng mặt rồi lùi ra xa
     const DI = [...CHO.map(([x, z], i) => ({ tu: [x * 0.42, 2.3, z + (i < 2 ? 4.3 : 4.6)], toi: [x * 1.02, 1.15, z] })), { tu: [0, NHIN.pos[1], NHIN.pos[2]], toi: NHIN.look }], g = { k: 0 }, tron = (a, b, u) => a + (b - a) * u, LAU = 0.95; let fov = 40, ai = -1;
     khung.dat((c) => { if (g.k < 3.9) { const i = Math.min(3, Math.floor(g.k)), u = g.k - i, a = Math.min(1, Math.min(u, 1 - u) * 7); c.globalAlpha = a; ruyBang(c, 640, 624, 400, 88, ghe[i].ten, { mau: CHO_NGOI[i].color }); c.globalAlpha = 1; } });
@@ -93,7 +107,7 @@ export function tao(M) {
     M.man = { tick(dt) { chung(dt); hienTim = Math.min(1, hienTim + dt * 3); theo(dt); }, cam() { nhin(cam, gan); lac(); khung.ong(cam); } }; khung.dat(veBang); ui.canPause = true;
     for (const s of ['3', '2', '1']) { noi(s, 'dem', 0.72, 230); sfx('count'); sfx('drum', { vol: 0.6 }); await ui.sleep(0.78); } noi('Bắt đầu!', 'dau', 0.9, 170); sfx('go'); sfx('drum'); for (const q of ghe) if (!q.may) input.buzz(q.p, 80);
     let dang = true, het; M.dang = true; M.man.tick = (dt) => {
-      chung(dt); if (dang) { ghe.forEach((q, i) => { if (q.may) return; const e = luat.trung[i], vang = q.p.online === false; if (e.may !== vang) { e.may = vang; if (vang && e.o !== 'loai') sfx('lost'); } if (!vang) luat.gat(i, q.p.x, q.p.y); }); const n = Math.max(1, Math.ceil(dt * 120 - 0.01)); for (let k = 0; k < n && !luat.xong; k++) luat.buoc(dt / n); for (const e of luat.lay()) CO[e.t]?.(e); if (luat.xong) { dang = false; het(); } } else luat.trung.forEach((e) => { if (e.o === 'lan') { e.vx *= Math.exp(-3 * dt); e.vz *= Math.exp(-3 * dt); const r = mep(Math.atan2(e.x, e.z), luat.lop) - 0.4; if (Math.hypot(e.x, e.z) < r) { e.x += e.vx * dt; e.z += e.vz * dt; } } else if (e.o === 'roi' || e.o === 'loai') luat.rot(e, dt); e.che = Math.max(0, e.che - dt); }); theo(dt);
+      chung(dt); if (dang) { ghe.forEach((q, i) => { if (q.may) return; const e = luat.trung[i], vang = q.p.online === false; if (e.may !== vang) { e.may = vang; khung.moi(); if (vang && e.o !== 'loai') sfx('lost'); } if (!vang) luat.gat(i, q.p.x, q.p.y); }); const n = Math.max(1, Math.ceil(dt * 120 - 0.01)); for (let k = 0; k < n && !luat.xong; k++) luat.buoc(dt / n); for (const e of luat.lay()) CO[e.t]?.(e); if (luat.xong) { dang = false; het(); } } else luat.trung.forEach((e) => { if (e.o === 'lan') { e.vx *= Math.exp(-3 * dt); e.vz *= Math.exp(-3 * dt); const r = mep(Math.atan2(e.x, e.z), luat.lop) - 0.4; if (Math.hypot(e.x, e.z) < r) { e.x += e.vx * dt; e.z += e.vz * dt; } } else if (e.o === 'roi' || e.o === 'loai') luat.rot(e, dt); e.che = Math.max(0, e.che - dt); }); theo(dt);
     };
     await new Promise((r) => { het = r; }); M.dang = false; const hang = luat.hang(), nhat = hang.filter((h) => h.hang === 1); await ui.sleep(0.55); noi('Kết thúc!', 'ket', 1.7, 170); sfx('bell'); sfx('drum'); await ui.sleep(1.75); if (nhat.length === 1) await an(nhat[0].i); else { noi('Hòa nhau!', 'dau', 1.6, 160); sfx('win'); await ui.sleep(1.7); }
     ui.canPause = false; return hang;

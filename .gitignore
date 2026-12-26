@@ -4,3 +4,5 @@ node_modules/
 data/
 # nhạc Pixabay: không được phát tán riêng file, xem docs/12-nhac-nen.md
 shared/music/*.mp3
+# mô hình nhận dáng của Google, tải bằng node tools/tai-van-dong.mjs
+shared/van-dong/mo-hinh/

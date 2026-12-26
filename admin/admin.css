@@ -88,9 +88,9 @@ dialog footer{display:flex;align-items:center;gap:14px;padding:12px 18px 16px}
 .grid.ba.duong .pics{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
 /* Baby Mango */
 .grid.phuc.phuc{grid-template-columns:repeat(auto-fill,minmax(520px,1fr))}
-.grid.man.man{grid-template-columns:repeat(auto-fill,minmax(520px,1fr))}
+.grid.man.man,.grid.vd.vd{grid-template-columns:repeat(auto-fill,minmax(520px,1fr))}
 .grid.trung,.grid.vach,.grid.canh,.grid.ba.trung,.grid.ba.vach,.grid.ba.canh{grid-template-columns:1fr}
 .grid.ba.trung .pics,.grid.ba.vach .pics,.grid.ba.canh .pics{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
 .grid.mot.trung{grid-template-columns:repeat(auto-fill,minmax(480px,1fr))}
-.trung .acts,.vach .acts,.canh .acts,.phuc .acts,.man .acts{max-width:420px}
-@media (max-width:560px){.grid.phuc.phuc,.grid.man.man,.grid.mot.trung{grid-template-columns:1fr}.grid.ba.trung .pics,.grid.ba.vach .pics,.grid.ba.canh .pics,.grid.vach .pics,.grid.canh .pics{grid-auto-flow:row;grid-template-columns:1fr}}
+.trung .acts,.vach .acts,.canh .acts,.phuc .acts,.man .acts,.vd .acts{max-width:420px}
+@media (max-width:560px){.grid.phuc.phuc,.grid.man.man,.grid.vd.vd,.grid.mot.trung{grid-template-columns:1fr}.grid.ba.trung .pics,.grid.ba.vach .pics,.grid.ba.canh .pics,.grid.vach .pics,.grid.canh .pics{grid-auto-flow:row;grid-template-columns:1fr}}

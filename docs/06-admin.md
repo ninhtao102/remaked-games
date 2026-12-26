@@ -8,7 +8,7 @@ Web riêng ở `http://localhost:8090`, **chỉ mở được trên máy chạy 
 - Mỗi hình đặt cạnh nhau ba version V1, V2, V3 (nhân vật thêm Quân cờ). Bấm **Duyệt** để chọn đúng một bản, riêng sảnh và Xích Lô chọn được nhiều bản. Hoặc **Cần sửa** kèm ghi chú. Có công tắc bật tắt.
 - Nhân vật có thêm cột **Quân cờ**. Sảnh có ô chọn giờ, mùa, thời tiết, lễ hội ngay trong khung xoay.
 - Trong khung xoay có nút đổi V1, V2, V3 để so ngay tại chỗ; nhân vật có nút cho chạy.
-- Lưu ngay vào `data/admin.json`. Em đọc file này để biết anh muốn sửa gì.
+- Lưu ngay vào `data/admin.json`. Em đọc file này để biết anh muốn sửa gì. Có hai server cùng mở thì server nào cũng đọc lại file trước khi lưu, không xóa mất phần duyệt của nhau.
 
 ## Mục Xích Lô
 Ba kiểu xe, chín đường đua (sáu đường khắp Việt Nam, ba đường của ba thế giới), giỏ quà và bảy món đồ của [Xích Lô Thần Tốc](games/xich-lo.md), gom vào một chỗ. Mỗi thứ có **ba version** đặt cạnh nhau, duyệt được **nhiều bản cùng lúc** như sảnh. Đường đua chụp cả toàn cảnh lẫn góc nhìn trên đường; khung xem lớn đổi version được.
@@ -20,6 +20,9 @@ Ba kiểu xe, chín đường đua (sáu đường khắp Việt Nam, ba đườ
 Hình theo từng trò của [Baby Mango](games/em-be-xoai.md). Trò 2 (Bắn ná lên ngôi vua) có 11 hình, nằm trên cùng: ná và cây thụt, hồ dưới chân thác, sáu màn và bảng. Trò 1 có 29 hình: 16 món trang phục, 5 thứ về trứng đá, vách núi, khung cảnh và 6 màn, bảng. Trứng, vách và khung cảnh có **ba version**, duyệt được nhiều bản. Trang phục và các bảng chỉ có một bản vì nhân vật quân cờ cũng chỉ có một bản. Bấm vào hình để xem chuyển động: trứng lăn, vỏ vỡ, đá nứt rồi rơi.
 
 Cấu hình riêng `bm.v`: version hình của Baby Mango, tự chọn theo sức máy hoặc chọn tay.
+
+## Tab Vận động
+Tám hình của phần [chơi bằng vận động](14-van-dong.md#hình): bạn mẫu, hai màn vào chỗ, màn giơ tay nhận nhân vật, ba tờ hướng dẫn, nhãn lúc chơi. Mỗi thứ một bản, bấm vào hình để xem chuyển động.
 
 ## Nghe và duyệt nhạc
 Mục **Nhạc nền**: ba chỗ (sảnh, khi chơi, kết quả), mỗi chỗ duyệt được nhiều bài, game phát lần lượt. Xem [12-nhac-nen.md](12-nhac-nen.md).

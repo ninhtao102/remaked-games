@@ -10,6 +10,7 @@
 - **Khởi hành:** bấm A đúng lúc hiện "ĐI!" được tăng tốc.
 - Vệt mũi tên tăng tốc, dốc nhảy; đang tăng tốc thì băng qua cỏ không chậm, đó là đường tắt.
 - **Hỗ trợ lái** (mặc định bật ở mức Dễ): kéo nhẹ xe về giữa đường.
+- **Lái kiểu võ qua camera** (26/12): ô Vận động ở menu, 1 hoặc 2 bạn. Xuống tấn hai tay thẳng thì chạy; đấm, squat hay lunge bên nào thì cua bên đó. Luật và số đo ở [phần vận động](../14-van-dong.md#đã-ghép-vào-xích-lô-2612). Mới thử bằng người giả.
 
 ## Ba kiểu xích lô
 Nhân vật thuộc thế giới nào thì đạp xe của thế giới đó. Ba kiểu **chạy như nhau**, chỉ khác hình. Màu xe là màu người chơi.

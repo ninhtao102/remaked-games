@@ -17,12 +17,12 @@ const HTTP_PORT = Number(process.env.PORT) || config.httpPort;
 const HTTPS_PORT = Number(process.env.HTTPS_PORT) || config.httpsPort;
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.mp3': 'audio/mpeg' };
+  '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm' };
 
 // Chỉ những thư mục này được phục vụ ra mạng nhà.
 const MOUNTS = {
   '/web/': 'web', '/controller/': 'controller', '/shared/': 'shared', '/games/': 'games',
-  '/vendor/three/': 'node_modules/three',
+  '/vendor/three/': 'node_modules/three', '/vendor/mediapipe/': 'node_modules/@mediapipe/tasks-vision',
   '/vendor/baloo/': 'node_modules/@fontsource/baloo-2/files',
   '/vendor/vietnam/': 'node_modules/@fontsource/be-vietnam-pro/files',
 };
@@ -37,11 +37,14 @@ function lanIP() {
 const store = new Store(path.join(ROOT, 'data/admin.json'));
 const room = new Room(() => playable(store.art()));
 
+// Thư viện nhận dáng của Google tự gửi số liệu sử dụng về Google. Luồng nhận dáng nằm trong thư mục này nên chỉ được nối về máy nhà.
+const VAN_DONG = path.join(ROOT, 'shared/van-dong') + path.sep;
+
 function serveFile(res, file) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404).end('Không tìm thấy'); return; }
     const type = MIME[path.extname(file)] ?? 'application/octet-stream', song = type === 'audio/mpeg';
-    const head = { 'Content-Type': type, 'Content-Length': st.size, 'Cache-Control': song || file.includes('node_modules') ? 'max-age=86400' : 'no-store', ...(song ? { 'Accept-Ranges': 'bytes' } : {}) };
+    const head = { 'Content-Type': type, 'Content-Length': st.size, 'Cache-Control': song || file.includes('node_modules') ? 'max-age=86400' : 'no-store', ...(song ? { 'Accept-Ranges': 'bytes' } : {}), ...(file.startsWith(VAN_DONG) ? { 'Content-Security-Policy': "connect-src 'self'" } : {}) };
     // Trình duyệt chỉ tua được nhạc khi server trả đúng từng khúc file.
     const m = song && /^bytes=(\d*)-(\d*)$/.exec(res.req.headers.range ?? '');
     if (m && (m[1] || m[2])) {
@@ -88,6 +91,7 @@ async function handler(req, res) {
     return serveFile(res, path.join(ROOT, 'web/index.html'));
   }
   if (p === '/pad') return serveFile(res, path.join(ROOT, 'controller/index.html'));
+  if (p === '/van-dong') return serveFile(res, path.join(ROOT, 'web/van-dong.html'));
   if (p === '/favicon.ico') return serveFile(res, path.join(ROOT, 'web/icon.svg'));
   if (p === '/api/info') return json(urls());
   if (p === '/api/options') return json({ ...store.options(), art: store.art() });
@@ -117,6 +121,14 @@ async function handler(req, res) {
     try { room.message(conn, JSON.parse(body)); } catch { /* gói hỏng thì bỏ qua */ }
     res.writeHead(204).end();
     return;
+  }
+  // Số đo khớp xương của trang thử vận động, chỉ nhận từ chính máy đang chạy. Không có hình.
+  if (p === '/api/van-dong' && req.method === 'POST') {
+    if (!sameOrigin(req) || !/^(::1|(::ffff:)?127\.)/.test(req.socket.remoteAddress ?? '')) { res.writeHead(403).end(); return; }
+    const l = []; let n = 0; for await (const c of req) { l.push(c); n += c.length; if (n > 8e6) { res.writeHead(413).end(); return; } }
+    let d; try { d = JSON.parse(Buffer.concat(l)); } catch { res.writeHead(400).end(); return; } if (!['trung', 'xichlo', 'na'].includes(d?.tro)) { res.writeHead(400).end(); return; }
+    const dir = path.join(ROOT, 'data/van-dong'); await fs.promises.mkdir(dir, { recursive: true }); await fs.promises.writeFile(path.join(dir, `${new Date().toISOString().replace(/[:.]/g, '-')}-${d.tro}${d.gia ? '-gia' : ''}.json`), JSON.stringify(d));
+    for (const f of (await fs.promises.readdir(dir)).sort().slice(0, -40)) await fs.promises.rm(path.join(dir, f)); json({ ok: true }); return;
   }
   serveStatic(p, res);
 }

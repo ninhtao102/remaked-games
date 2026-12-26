@@ -20,7 +20,7 @@ export const KINDS = {
 const DIEM = [4113, 2090, 0, 1564], GIO = [93, 274, null, 486], TONG = [[3105, 1830, 2599, 973], [7218, 3920, 2599, 2537]];
 
 /** Cả sân: bờ hồ, khung cảnh, bốn ná có người. */
-function san(v, { scene, hemi, key }, nguoi = true) {
+export function san(v, { scene, hemi, key }, nguoi = true) {
   hemi.color.set(NANG.tren); hemi.groundColor.set(NANG.duoi); hemi.intensity = NANG.nen; key.color.set(NANG.color); key.intensity = NANG.power; key.position.set(...NANG.pos); Object.assign(key.shadow.camera, { left: -11, right: 11, top: 11, bottom: -9, near: 1, far: 40 }); key.shadow.bias = -0.0006; key.shadow.radius = 3;
   const root = new THREE.Group(), ho = makeBoHo(v), canh = makeCanhHo(v), na = AI.map(([id, b], i) => makeNa(v, { so: i, id, hv: versionMac(id), bo: tronBo(b), color: C[i], nguoi })); root.add(ho, canh, ...na); scene.add(root); return { root, na, tick: (dt, t, gap = 0) => { ho.tick(dt, t); canh.tick(dt, t); na.forEach((n) => n.tick(dt, gap)); } };
 }

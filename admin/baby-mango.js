@@ -25,7 +25,7 @@ export const KINDS = {
 const MAU = chon(['de', 'muop']);
 
 /** Cảnh vách núi đủ thứ, có bốn trứng. */
-function canhChoi(v, { scene, hemi, key }, trung = true) {
+export function canhChoi(v, { scene, hemi, key }, trung = true) {
   hemi.color.set(NANG.tren); hemi.groundColor.set(NANG.duoi); hemi.intensity = NANG.nen; key.color.set(NANG.color); key.intensity = NANG.power; key.position.set(...NANG.pos); Object.assign(key.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 50 }); key.shadow.bias = -0.0006; key.shadow.radius = 3;
   const root = new THREE.Group(), vach = makeVach(v), canh = makeCanh(v); root.add(vach, canh); scene.add(root); const eggs = trung ? AI.map(([id, b], i) => { const e = makeTrung(v, { id, hv: versionMac(id), bo: tronBo(b), color: C[i], label: i + 1 }); e.position.set([-2.6, 2.5, -2.1, 2.7][i], 1.02, [-1.9, -1.6, 2.4, 2.7][i]); e.lan.rotation.y = (i % 2 ? -1 : 1) * 0.3; root.add(e); return e; }) : [];
   return { root, vach, canh, eggs, tick: (dt, t, run = 0) => { vach.tick(dt, t); canh.tick(dt, t); eggs.forEach((e) => e.tick(dt, { run })); } };

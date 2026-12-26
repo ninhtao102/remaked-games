@@ -1,6 +1,6 @@
 # Trò 2: Bắn ná lên ngôi vua
 
-> **Anh duyệt kế hoạch phần bấm nút 25/12/2026.** Hình duyệt cùng ngày, ảnh đại diện của trò là **Xoài Tôn Ngộ Không**. Màn hướng dẫn và màn chơi xong, **anh duyệt 25/12/2026**. **Phần vận động để sau**, chưa tải gì. Theo game gốc: Catapult To Kinghood, [video phút 21:06](https://www.youtube.com/watch?v=G2yg4iM1Hjs&t=1266).
+> **Anh duyệt kế hoạch phần bấm nút 25/12/2026.** Hình duyệt cùng ngày, ảnh đại diện của trò là **Xoài Tôn Ngộ Không**. Màn hướng dẫn và màn chơi xong, **anh duyệt 25/12/2026**. **Phần vận động** ghép vào trò 26/12, chờ anh đứng thử, xem [kế hoạch vận động](../14-van-dong.md). Theo game gốc: Catapult To Kinghood, [video phút 21:06](https://www.youtube.com/watch?v=G2yg4iM1Hjs&t=1266).
 
 ## Anh đã chốt
 - **Làm bấm nút trước**, vận động để sau.
@@ -39,6 +39,7 @@ Trong cùng một trận, bạn này cầm điện thoại, bạn kia vận đ�
 Mốc chia bậc là em suy ra từ 20 lần đó, chưa chắc đúng từng phần nghìn giây.
 
 ## Vận động (để sau)
+26/12 gộp chung với trò 1 và Xích Lô vào [kế hoạch vận động](../14-van-dong.md) và đã ghép vào trò. Động tác của trò này vẫn theo mục dưới đây.
 
 ### Chọn nhân vật bằng giơ tay
 1. **Vào chỗ.** Màn hình hiện bóng người như soi gương. Ai đủ đầu, hai tay và hông trong khung thì bóng sáng lên. Thiếu thì nhắc "Lùi lại một chút" hoặc "Đứng cách bạn ra".
@@ -99,7 +100,7 @@ Vì vậy khi làm tới phần này, em làm **trang thử vận động** đ�
 | 8 | Ghi vào README | mô tả trò và ảnh chụp lúc chơi thật | | 25/12 |
 | 9 | Đẩy code | nhánh develop | | 25/12 |
 
-Vận động là đợt riêng làm sau: trang thử, màn giơ tay nhận nhân vật, rồi nối vào trò này.
+Vận động là đợt riêng, đã nối vào trò này 26/12, xem [kế hoạch vận động](../14-van-dong.md).
 
 ## Hình phải vẽ
 | Loại | Món |
@@ -121,7 +122,7 @@ Nhân vật và 16 món đồ dùng lại của trò 1. Hình 3D có ba version 
 
 Số có dấu * là em đặt tạm, chỉnh lại ở bước thử.
 
-## Cần tải về máy khi làm vận động (chưa tải)
+## Cần tải về máy khi làm vận động (đã tải 26/12)
 | Món | Nguồn | Nặng | Giấy phép |
 |---|---|---|---|
 | Thư viện `@mediapipe/tasks-vision` 1.5.0 | npm | 69 MB sau khi bung, không đẩy lên GitHub | Apache 2.0 |

@@ -38,7 +38,7 @@ export class Race {
   constructor(track, { cars, level = 'vua', laps = LAPS, assist = null, items = ITEMS, rnd = Math.random }) {
     const L = LEVELS[level]; Object.assign(this, { track, L, laps, rnd, items, assist: assist ?? L.assist, t: -99, phase: 'grid', goal: laps * track.len, events: [], things: [], n: cars.length, seq: 0, wetAt: -99 });
     this.gifts = track.gifts.flatMap(({ d }) => [-0.34, -0.115, 0.115, 0.34].map((k) => ({ d, off: k * track.w, on: true, back: 0 })));
-    this.cars = cars.map((c, i) => { const s = slot(track, i); return { i, bot: !!c.bot, skill: c.skill ?? L.bot, d: s.d, off: s.off, ang: 0, v: 0, h: 0, vh: 0, air: false, drift: 0, charge: 0, lv: 0, boost: 0, spin: 0, safe: 0, wet: 0, shield: 0, kite: 0, item: null, rolling: 0, grass: false, place: i + 1, lap: 0, done: null, steer: 0, slide: 0, wallT: 0, early: -9, started: false, in: { x: 0, y: 0, b: false, a: false }, ai: { t: 0, line: s.off, use: 1, drift: false, wob: rnd() * 6 } }; });
+    this.cars = cars.map((c, i) => { const s = slot(track, i); return { i, bot: !!c.bot, skill: c.skill ?? L.bot, d: s.d, off: s.off, ang: 0, v: 0, h: 0, vh: 0, air: false, drift: 0, charge: 0, lv: 0, boost: 0, spin: 0, safe: 0, wet: 0, shield: 0, kite: 0, item: null, rolling: 0, grass: false, place: i + 1, lap: 0, done: null, steer: 0, slide: 0, wallT: 0, early: -9, started: false, tre: c.tre ?? 0, in: { x: 0, y: 0, b: false, a: false, ga: true }, ai: { t: 0, line: s.off, use: 1, drift: false, wob: rnd() * 6 } }; });
     this.order = [...this.cars];
   }
   emit(t, o) { this.events.push({ t, ...o }); }
@@ -48,8 +48,8 @@ export class Race {
   /** Quãng ngắn nhất tính theo vòng, từ -nửa vòng tới +nửa vòng. */
   gap(a, b) { const l = this.track.len, g = (((a - b) % l) + l) % l; return g > l / 2 ? g - l : g; }
 
-  /** set(i, { x, y, a, b }): a là vừa bấm, b là đang giữ. */
-  input(i, { x = 0, y = 0, a = false, b = false }) { const c = this.cars[i], q = c.in; q.x = x; q.y = y; q.b = b; if (a) { q.a = this.phase === 'race'; if (!q.a) c.early = this.t; } }
+  /** a là vừa bấm, b là đang giữ, ga: false là thôi đạp (chơi bằng vận động, đứng thẳng dậy). `tre` của xe: camera báo chậm mấy giây, trừ đi lúc tính khởi hành. */
+  input(i, { x = 0, y = 0, a = false, b = false, ga = true }) { const c = this.cars[i], q = c.in; q.x = x; q.y = y; q.b = b; q.ga = ga; if (a) { q.a = this.phase === 'race'; if (!q.a) c.early = this.t - c.tre; } }
 
   step(dt) {
     this.t += dt; // lúc đếm ngược thì t âm, chạy dần tới 0
@@ -63,7 +63,7 @@ export class Race {
     for (const k of ['boost', 'spin', 'safe', 'wet', 'shield', 'kite', 'wallT']) if (c[k] > 0) { c[k] = Math.max(0, c[k] - dt); if (!c[k] && (k === 'shield' || k === 'kite')) this.emit('off', { i: c.i, kind: k }); }
     if (c.rolling > 0 && (c.rolling -= dt) <= 0) { c.rolling = 0; c.item = roll(c.place, this.n, this.rnd, this.items); if (c.item === 'may' && this.t - this.wetAt < 12) c.item = 'ong'; if (c.item && !this.items.includes(c.item)) c.item = 'ot'; this.emit('got', { i: c.i, item: c.item }); }
     if (!live) { c.steer = damp(c.steer, auto ? 0 : u.x, 9, dt); return; }
-    if (u.a) { u.a = false; if (!auto && this.t < 0.6 && !c.started) { c.started = true; this.fire(c, this.t < 0.3 ? 1.3 : 0.8, 'start'); } else if (c.item && c.spin <= 0 && c.done == null) this.use(c); }
+    if (u.a) { u.a = false; if (!auto && this.t - c.tre < 0.6 && !c.started) { c.started = true; this.fire(c, this.t - c.tre < 0.3 ? 1.3 : 0.8, 'start'); } else if (c.item && c.spin <= 0 && c.done == null) this.use(c); }
 
     const x = c.spin > 0 ? 0 : clamp(u.x, -1, 1), kite = c.kite > 0; c.steer = damp(c.steer, x, 11, dt);
     // drift
@@ -88,6 +88,7 @@ export class Race {
     top *= 1 - clamp(s.up, -0.3, 0.3) * 0.18; // lên dốc chậm một chút, xuống dốc nhanh một chút
     if (kite) top = L.v * 1.55; else if (c.boost > 0) top *= 1.42; else if (c.grass) top *= 0.62;
     if (c.spin > 0) top = L.v * 0.12; else if (u.y < -0.35 && !kite) top *= 1 - clamp((-u.y - 0.35) / 0.5) * 0.72;
+    if (!auto && !u.ga && !kite) top = 0;
     c.v = damp(c.v, top, c.spin > 0 ? 3.2 : top < c.v ? (u.y < -0.35 ? 3.4 : 1.8) : c.boost > 0 || kite ? 5 : 1.5, dt);
     // tiến
     const od = c.d; c.d += c.v * Math.cos(c.ang) / Math.max(0.35, 1 - s.k * c.off) * dt; c.off += c.v * Math.sin(c.ang) * dt;

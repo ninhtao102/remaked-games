@@ -1,6 +1,6 @@
-// Khung 1280 x 720 của Baby Mango: lớp vẽ phẳng phủ lên cảnh 3D, và ống kính khớp đúng khung đó.
+// Khung 1280 x 720 dùng chung cho Baby Mango và các màn vận động: lớp vẽ phẳng phủ lên cảnh 3D, và ống kính khớp đúng khung đó.
 // Màn hình không đúng 16:9 thì khung nằm giữa, phần dư vẫn thấy cảnh và nền tràn ra.
-import { W, H } from '../../shared/art/bang-tay-du.js';
+import { W, H } from './art/bang-tay-du.js';
 
 export class Khung {
   constructor() {

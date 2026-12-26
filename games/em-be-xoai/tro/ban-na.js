@@ -6,6 +6,8 @@ import { CHO_NA, MAT_NUOC, makeNa } from '../../../shared/art/na-ban.js';
 import { NANG, NHIN, makeBoHo, makeCanhHo } from '../../../shared/art/ho-thac.js';
 import { chuLon, ruyBang } from '../../../shared/art/bang-tay-du.js';
 import { LUC_BAM, VONG, dongHo, giayHuongDan, luot as veLuot, oGio, thanhDiemHet } from '../../../shared/art/bang-ban-na.js';
+import { makeToMau } from '../../../shared/art/nguoi-mau.js';
+import { HD, O_CHOI, O_MAU, buocNao, giayVanDong, mayChoiHo, oThe } from '../../../shared/art/bang-van-dong.js';
 import { tronBo } from '../../../shared/art/trang-phuc.js';
 import { versionMac } from '../../../shared/who.js';
 import { sfx, voice, music, ambient } from '../../../shared/audio.js';
@@ -37,11 +39,23 @@ export function tao(M) {
       cam() { cam.fov = 58; cam.position.set(-1.1, 2.6, 13.2); cam.lookAt(-1.1, 2.1, 0); khung.ong(cam, -226, 57); },
       ve: (c, o) => giayHuongDan(c, { ...o, t: tHd }),
     },
+    /** Chơi bằng vận động: bạn mẫu co rồi vươn, cây thụt bật theo. Ai cũng vươn thử một cái là xong. */
+    vd: ghe.some((g) => g.p.vd) ? vanDong() : null,
     /** Hướng dẫn: bấm thử một cái là xong. */
     thu: (p) => p.aHit,
     choi, get luat() { return luat; }, na,
     dong() { free(root); let s = 0; M.man = { tick(dt) { s += dt; canh.tick(dt, t + s); }, cam() { nhin(cam, 1, Math.sin(s * 0.2) * 0.5); khung.ong(cam); } }; },
   };
+
+  function vanDong() {
+    const to = makeToMau(HD.na, { buocNao, oThe, O_MAU }); let ms = 0, bay = -1;
+    return { kieu: 'na', hd: {
+      tick(dt) { boMau(); chung(dt); tHd += dt; const { b, u } = to.tick(dt, tHd), co = b.viec === 'co'; na.forEach((n, i) => { n.visible = i === 1; }); ms = co ? (b.s - u) * 1000 + 4 : 4; bay = co ? -1 : u; if (co) na[1].den('keo'); else na[1].den('bay', u); na[1].tick(dt, co ? u / b.s : 1); },
+      cam() { cam.fov = 58; cam.position.set(-1.1, 2.6, 13.2); cam.lookAt(-1.1, 2.1, 0); khung.ong(cam, 640 - O_CHOI.x - O_CHOI.w / 2, 360 - O_CHOI.y - O_CHOI.h / 2); },
+      ve3d() { const R = stage.renderer; R.setViewport(0, 0, innerWidth, innerHeight); this.cam(); R.render(scene, cam); to.ve(R, (o) => khung.o(o)); R.setViewport(0, 0, innerWidth, innerHeight); },
+      ve(c, o) { giayVanDong(c, HD.na, { ...o, t: tHd, den: false }); const X = O_CHOI.x + O_CHOI.w / 2; dongHo(c, ms, { x: X, y: O_CHOI.y + 48, size: 56 }); if (bay > 0.6) chuLon(c, '+4124', { x: X, y: O_CHOI.y + 110, size: 34, k: clamp((bay - 0.6) * 5, 0, 1) }); },
+    }, thu: (p) => p.aHit, don() { free(to.scene); } };
+  }
 
   /* ---------- Các bảng ---------- */
   const noi = (s, loai, giay, size = 170) => { chuTo = { s, loai, size, t: 0, giay }; };
@@ -53,6 +67,7 @@ export function tao(M) {
     if (T >= SO.gio && !luat.xong) { const nhat = luat.nhat; luat.nguoi.forEach((e, i) => { const h = Math.min(1, (T - SO.gio - i * 0.1) * 6); if (h <= 0) return; c.save(); c.globalAlpha = h; c.translate(0, (1 - h) * 24); oGio(c, i, { ms: e.ms, diem: bang ? bang[i].cong : 0, nhat: nhat.includes(i), kd: k }); c.restore(); }); }
     const ds = luat.nguoi.map((e, i) => (bang ? Math.round(tron(bang[i].cu, bang[i].tong, em(chay))) : e.tong)), top = Math.max(...ds), dan = top > 0 && ds.filter((d) => d === top).length === 1;
     c.save(); c.translate(0, (1 - hienBang) * 130); thanhDiemHet(c, { ds: ds.map((d, i) => ({ diem: d, dan: dan && d === top, nay: bang && chay > 0 && chay < 1 && bang[i].cong ? chay : 0 })) }); c.restore();
+    ghe.forEach((g, i) => { if (g.p.vd && luat.nguoi[i].may && !luat.xong) mayChoiHo(c, 209 + i * 292, 588, { t, so: i + 1 }); });
     if (chuTo) chuLon(c, chuTo.s, { size: chuTo.size, loai: chuTo.loai, k: Math.min(1, chuTo.t * 5) });
   }
 
@@ -79,7 +94,7 @@ export function tao(M) {
 
   /* ---------- Cả trận ---------- */
   async function choi(muc) {
-    boMau(); t = 0; hen = []; na.forEach((n) => { n.visible = true; n.den('keo'); }); music('arena'); ambient(['breeze', 'bird']);
+    boMau(); G.vd?.don(); t = 0; hen = []; na.forEach((n) => { n.visible = true; n.den('keo'); }); music('arena'); ambient(['breeze', 'bird']);
     // lướt qua từng mặt rồi lùi ra góc nhìn lúc chơi
     const DI = [...CHO_NA.map(({ cam: [x, z], cao }) => ({ tu: [x * 0.86, 1.75, z + 4.3], toi: [x, cao ? 1.3 : 1.2, z - 0.6] })), { tu: NHIN.pos, toi: NHIN.look }], LAU = 0.95; let k = 0, ai = -1;
     khung.dat((c) => { if (k < 3.9) { const i = Math.min(3, Math.floor(k)), u = k - i; c.globalAlpha = Math.min(1, Math.min(u, 1 - u) * 7); ruyBang(c, 640, 624, 400, 88, ghe[i].ten, { mau: CHO_NGOI[i].color }); c.globalAlpha = 1; } });

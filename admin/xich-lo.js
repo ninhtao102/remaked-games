@@ -14,7 +14,7 @@ export const KINDS = {
   do: { label: 'Giỏ quà và bảy món đồ', note: 'Dùng chung cho mọi đường đua.', cams: [''], list: DO_DUA.map((d) => ({ ...d, one: true })) },
 };
 /** Xe kèm người đạp và một món đồ trong thùng. */
-function rig(x, color, v, item = x.item) { const o = makeXe(x.id, { color, v }), h = atDetail(v, () => makeHero(x.rider, { color, v: 4 }), [0, 0.06, 0.02, 0]), d = makeDoDua(item, { still: true, v }); h.pose(0.01, { sit: true }); o.seat.add(h); d.scale.setScalar(0.6); o.gio.add(d); return { o, pose(dt, t, p) { o.pose(dt, p); h.pose(dt, { sit: true }); d.tick(t); } }; }
+export function rig(x, color, v, item = x.item) { const o = makeXe(x.id, { color, v }), h = atDetail(v, () => makeHero(x.rider, { color, v: 4 }), [0, 0.06, 0.02, 0]), d = makeDoDua(item, { still: true, v }); h.pose(0.01, { sit: true }); o.seat.add(h); d.scale.setScalar(0.6); o.gio.add(d); return { o, pose(dt, t, p) { o.pose(dt, p); h.pose(dt, { sit: true }); d.tick(t); } }; }
 
 /** Cảnh chụp. aim(a, i): i là số thứ tự góc chụp, bỏ trống khi xoay xem. */
 export function studio(kind, it, v, { scene, hemi, key, cam, small }) {

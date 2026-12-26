@@ -11,6 +11,7 @@ import { icon } from '/shared/icons.js';
 import { juice } from '/shared/juice.js';
 import { KINDS as KXL, studio as studioXL } from '/admin/xich-lo.js';
 import { KINDS as KBM, studio as studioBM } from '/admin/baby-mango.js';
+import { KINDS as KVD, studio as studioVD } from '/admin/van-dong.js';
 import { SLOTS, drawMusic, stop } from '/admin/nhac.js';
 import { PHASES, SEASONS, WEATHERS, EVENTS } from '/shared/season.js';
 
@@ -19,7 +20,7 @@ const MAPS = [...ARENAS, ...NEW_ARENAS].map((a) => ({ id: a.id, world: a.world, 
 const HUB = [{ id: 'dao', world: 'lang', name: 'Đảo sảnh', note: 'Cả ba version dùng chung chỗ đặt cổng, nhà, ao. Bấm vào hình để đổi mùa, giờ, thời tiết, lễ hội.' }];
 const HUB_CFG = { phase: 'day', season: 'ha', weather: 'sun', event: null };
 /** Các nhóm hình theo từng game, mỗi nhóm một tab. */
-const NHOM = { xichlo: { label: 'Xích Lô', kinds: KXL, studio: studioXL }, mango: { label: 'Baby Mango', kinds: KBM, studio: studioBM } }, XL = { ...KXL, ...KBM };
+const NHOM = { xichlo: { label: 'Xích Lô', kinds: KXL, studio: studioXL }, mango: { label: 'Baby Mango', kinds: KBM, studio: studioBM }, vandong: { label: 'Vận động', kinds: KVD, studio: studioVD } }, XL = { ...KXL, ...KBM, ...KVD };
 const KINDS = { hub: { label: 'Sảnh', list: HUB }, hero: { label: 'Nhân vật', list: HEROES }, map: { label: 'Bản đồ', list: MAPS }, item: { label: 'Vật phẩm', list: ITEMS }, ...XL };
 const BG = { lang: '#cfe3b8', dochoi: '#ffd9a8', vutru: '#5a3f9e', chung: '#ffdca6' };
 const STATUS = { cho: 'Chờ duyệt', duyet: 'Đã duyệt', sua: 'Cần sửa' };
@@ -37,7 +38,7 @@ function studio(kind, it, v = 1) {
     return { hub: true, scene, cam, w: 960, h: 540, root: w.root, tick: (dt, t) => { animateHub(w, dt, t, w.cfg.weather === 'storm' && t % 7 < 0.25 ? 1 : 0); key.intensity = w.sun; }, aim: (a) => { hubCamera(w, cam, 0); const p = cam.position, y = p.y, q = Math.hypot(p.x, p.z); cam.position.set(Math.sin(a) * q, y, Math.cos(a) * q); cam.lookAt(0, v > 1 ? 2.1 : -0.6, 0); } };
   }
   const small = () => { key.position.set(-3, 6, 5); Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, far: 16 }); const rim = new THREE.DirectionalLight('#cfe4ff', 1.1); rim.position.set(4, 3, -5); const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.24 })); floor.receiveShadow = true; scene.add(rim, floor); };
-  if (it.one) return { scene, cam, one: true, ...(KBM[kind] ? studioBM : studioXL)(kind, it, v, { scene, hemi, key, cam, small }) };
+  if (it.one) return { scene, cam, one: true, ...(KBM[kind] ? studioBM : KVD[kind] ? studioVD : studioXL)(kind, it, v, { scene, hemi, key, cam, small }) };
   if (kind === 'map') {
     const root = new THREE.Group(); scene.add(root);
     if (v > 1) { const L = (v > 2 && MAP_LOOK[it.id + v]) || MAP_LOOK[it.id], w = buildMap2(it.id, root, v); hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2]; key.color.set(L.sun[0]); key.intensity = L.sun[1]; key.position.set(...L.sun[2]); Object.assign(key.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, far: 90 }); key.shadow.radius = 3; cam.fov = 36; return { scene, cam, w: 960, h: 540, root, tick: (dt, t) => w.update?.(dt, t), aim: (a) => { cam.position.set(Math.sin(a) * 18.5, 17, Math.cos(a) * 18.5); cam.lookAt(0, 0, -0.6 * Math.cos(a)); } }; }
@@ -68,7 +69,7 @@ const many = (kind) => kind === 'hub' || !!XL[kind];
 const okV = (r) => (r.status !== 'duyet' ? [] : r.vs ?? [r.v ?? 1]);
 
 /* ---------- Giao diện ---------- */
-const TAB = { hero: 'users', map: 'map', item: 'throw', hub: 'home', xichlo: 'flag', mango: 'trung', nhac: 'trong', opt: 'fix' };
+const TAB = { hero: 'users', map: 'map', item: 'throw', hub: 'home', xichlo: 'flag', mango: 'trung', vandong: 'vandong', nhac: 'trong', opt: 'fix' };
 function drawTabs() {
   const done = (k) => KINDS[k].list.filter((i) => rev(k, i.id).status === 'duyet').length, sum = (g, f) => Object.keys(g).reduce((n, k) => n + f(k), 0);
   $('#tabs').innerHTML = [...Object.entries(KINDS).filter(([k]) => !XL[k]).map(([k, v]) => [k, v.label, `${done(k)}/${v.list.length}`]), ...Object.entries(NHOM).map(([k, q]) => [k, q.label, `${sum(q.kinds, done)}/${sum(q.kinds, (n) => q.kinds[n].list.length)}`]), ['nhac', 'Nhạc nền', `${SLOTS.filter((i) => rev('nhac', i.id).status === 'duyet').length}/${SLOTS.length}`], ['opt', 'Cấu hình', '']].map(([k, l, n]) => `<button class="gb sm" role="tab" data-k="${k}" aria-selected="${k === tab}">${icon(TAB[k])}${l}${n ? `<small>${n}</small>` : ''}</button>`).join('');

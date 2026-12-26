@@ -127,10 +127,11 @@ Số đo lấy từ video bản gốc. Số có dấu * là em đặt tạm, ch�
 - Màn hình chỉ có một cần gạt lớn và năm trái tim. Bị húc thì rung ngắn, rơi thì rung dài.
 - Bị loại thì tim tắt hết, dòng chữ dưới nhắc gạt trái phải để thả con vật bay ra trêu.
 - Kiểu vận động: nghiêng điện thoại về hướng nào thì lăn về hướng đó. Nghiêng khoảng 22 độ là hết cần.
+- Vận động cả người qua camera: xem [kế hoạch vận động](../14-van-dong.md). Anh duyệt 26/12, đã ghép vào game cùng ngày, chờ anh đứng thử.
 - Điện thoại rớt mạng giữa trận thì máy lăn hộ, nối lại thì bạn đó lăn tiếp.
 
 # Đã làm và đã thử (25/12)
-**File:** luật và máy chơi ở `games/em-be-xoai/tro/trung-da-luat.js`, hình và tiếng ở `tro/trung-da.js`. Khung chung cho 43 trò: `main.js`, `danh-sach.js`, `phoi-do.js`, `khung.js`.
+**File:** luật và máy chơi ở `games/em-be-xoai/tro/trung-da-luat.js`, hình và tiếng ở `tro/trung-da.js`. Khung chung cho 43 trò: `main.js`, `danh-sach.js`, `phoi-do.js`, `shared/khung.js`.
 
 **Chạy thử luật:** 300 trận máy đấu máy mỗi mức. Trận dài trung vị 56 giây (Dễ), 45 giây (Thường), 45 giây (Ác mộng); gần như không có hòa. Một người chơi giả kiểu người lớn cẩn thận thắng 62, 26, 18 phần trăm.
 

@@ -9,3 +9,5 @@
 #ui .opts.dense:has(.opt:nth-child(11)){gap:20px 16px}
 #ui .opts.dense:has(.opt:nth-child(11)) .opt{width:clamp(150px,13.6vw,220px)}
 #ui .opts.dense:has(.opt:nth-child(11)) strong{font-size:18px}
+
+/* đèn báo camera, nổi trên mọi màn */

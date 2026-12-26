@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { SO, gocNguc, goc90, bu, nguoc, LanTrung, LaiVo, CoVuon, Mau, XepNguoi, GioTay, latNguoc } from '../shared/van-dong/dong-tac.js';
+
+/** Người que đứng trước camera. quay: độ, dương là quay sang phải của mình. tay: [trái, phải], mỗi tay { v: hướng cánh tay trên, c: hướng cẳng tay } theo [ra trước, ra ngoài, lên]. */
+const XUONG = { v: [0, 0.1, -1], c: [0, 0, -1] }, LEN = { v: [0, 0.2, 1], c: [0, 0, 1] }, THANG = { v: [1, 0, 0], c: [1, 0, 0] }, CHEO = { v: [0.6, 0.8, 0], c: [0.6, 0.8, 0] }, HONG = { v: [-0.5, 0.4, -0.8], c: [0.8, -0.2, 0.1] }, GAT = { v: [0.4, 0.3, -0.8], c: [0.4, -0.9, 0.3] }, CHUM = { v: [0.3, 0.2, -0.9], c: [0.5, -0.7, 0.6] };
+function nguoi({ quay = 0, tay = [XUONG, XUONG], chan = 1, rong = 0.24, sang = 0, buoc = 0, x = 0.5, xa = 3, cao = 1, dung = false } = {}) {
+  if (!dung) return { khop: nguoi({ quay: nguoc(quay), tay, chan, rong, sang, buoc, x, xa, cao, dung: true }).khop, diem: nguoi({ quay, tay, chan, rong, sang, buoc, x, xa, cao, dung: true }).diem }; // máy đọc chiều sâu nhỏ hơn thật
+  const a = quay * Math.PI / 180, P = Array.from({ length: 33 }, () => [0, 0, 0]), don = (v) => { const l = Math.hypot(...v); return v.map((q) => q / l); };
+  // hệ của người: truoc là phía ngực, trai là phía tay trái, len là lên trời → camera: x sang phải hình, y xuống, z ra xa camera
+  const doi = (truoc, trai, len) => [trai * Math.cos(a) - truoc * Math.sin(a), -len, -truoc * Math.cos(a) - trai * Math.sin(a)];
+  const dat = (i, tr, tl, l) => { P[i] = doi(tr * cao, tl * cao, l * cao); };
+  dat(0, 0.1, 0, 0.72); dat(7, 0, 0.08, 0.72); dat(8, 0, -0.08, 0.72); dat(23, 0, 0.1, 0); dat(24, 0, -0.1, 0); dat(27, -buoc / 2, rong / 2 + sang, -0.85 * chan); dat(28, buoc / 2, -rong / 2 + sang, -0.85 * chan); // sang: hông dồn sang phải bao nhiêu mét, buoc: chân phải ra trước bao nhiêu mét
+  [1, -1].forEach((d, i) => { const { v, c } = tay[i], V = don(v), C = don(c), S = [0, 0.18 * d, 0.5], E = [S[0] + V[0] * 0.28, S[1] + V[1] * d * 0.28, S[2] + V[2] * 0.28], W = [E[0] + C[0] * 0.25, E[1] + C[1] * d * 0.25, E[2] + C[2] * 0.25]; dat(11 + i, ...S); dat(13 + i, ...E); dat(15 + i, ...W); });
+  const f = 0.87; return { khop: P.map((q) => [...q, 1]), diem: P.map((q) => [x + q[0] * f / (xa + q[2]), 0.55 + (q[1] - 0.1) * f * 16 / 9 / (xa + q[2]), q[2], 1]) };
+}
+const mauCua = (o) => { const m = new Mau(); for (let i = 0; i < 20; i++) m.them(nguoi(o)); return m; };
+const giu = (may, p, tu, bao = 0.6) => { let r; for (let t = tu; t < tu + bao; t += 1 / 30) r = may.xem(p, t); return r; };
+
+test('vận động: trái phải tính theo người chơi, xoay thật 60 độ là đủ 90', () => {
+  for (const g of [-90, -60, -30, 0, 30, 60, 90]) assert.ok(Math.abs(bu(gocNguc(nguoi({ quay: g }))) - g) < 1, `xoay ${g}`);
+  // xoay về phía tay phải thì vai phải lùi xa camera, vai trái lại gần
+  const p = nguoi({ quay: 60 }); assert.ok(p.khop[12][2] > p.khop[11][2]);
+  assert.equal(goc90(60), 90); assert.equal(goc90(-60), -90); assert.equal(goc90(85), 90); assert.equal(Math.abs(goc90(5)), 0); assert.ok(goc90(34) > 40 && goc90(34) < 50);
+});
+
+test('trò 1: hai tay tiến, một tay lùi, đi được cả tám hướng', () => {
+  const dau = (v) => (Math.abs(v) < 0.3 ? 0 : Math.sign(v)), hai = [LEN, LEN], T = [LEN, XUONG], P = [XUONG, LEN];
+  for (const [quay, tay, x, y] of [[0, hai, 0, 1], [60, hai, 1, 0], [-60, hai, -1, 0], [34, hai, 1, 1], [-34, hai, -1, 1], [0, T, 0, -1], [0, P, 0, -1], [60, T, -1, 0], [60, P, -1, 0], [-60, P, 1, 0], [34, T, -1, -1], [-34, P, 1, -1], [30, [XUONG, XUONG], 0, 0]]) {
+    const m = new LanTrung(mauCua({})); giu(m, nguoi({ tay }), 0); const r = giu(m, nguoi({ quay, tay }), 1); assert.deepEqual([dau(r.x), dau(r.y)], [x, y], `quay ${quay}, ${r.lam}`);
+  }
+});
+
+test('trò 1: giơ hai tay lệch nhau một chút thì không bị giật lùi', () => {
+  const m = new LanTrung(mauCua({})); giu(m, nguoi({}), 0); const lam = [];
+  for (let t = 1; t < 1.1; t += 1 / 30) lam.push(m.xem(nguoi({ tay: [LEN, XUONG] }), t).lam);
+  lam.push(m.xem(nguoi({ tay: [LEN, LEN] }), 1.12).lam); assert.ok(!lam.includes('lui')); assert.equal(lam.at(-1), 'tien');
+});
+
+test('trò 1: thân che mất một tay hoặc máy lẫn vai thì không đổi hướng bậy', () => {
+  const m = new LanTrung(mauCua({})); giu(m, nguoi({ quay: 60, tay: [LEN, LEN] }), 0); const mo = nguoi({ quay: 60, tay: [LEN, XUONG] }); mo.diem[16][3] = 0.1; assert.equal(giu(m, mo, 1).lam, 'tien');
+  assert.ok(m.xem(nguoi({ quay: -60, tay: [LEN, LEN] }), 1.7).x > 0.9);
+});
+
+test('xích lô: đấm trái cua trái, đấm phải cua phải, bé hay lớn, gần hay xa đều vậy', () => {
+  for (const o of [{ cao: 0.62, xa: 2.6 }, { cao: 1.05, xa: 3.6 }]) {
+    const the = (tay, chan = 0.7) => giu(new LaiVo(mauCua(o)), nguoi({ ...o, tay, chan }), 0);
+    const chay = the([THANG, THANG]); assert.equal(chay.x, 0); assert.ok(chay.ga && chay.tan); assert.equal(chay.the, 'chay');
+    assert.equal(the([CHEO, GAT]).x, -1); assert.equal(the([GAT, CHEO]).x, 1); assert.equal(the([CHEO, HONG]).x, -1);
+    assert.equal(the([THANG, GAT]).x, -0.6); assert.equal(the([GAT, THANG]).x, 0.6);
+    assert.equal(the([THANG, THANG], 1).ga, false); assert.equal(the([XUONG, XUONG]).ga, false);
+  }
+});
+
+test('xích lô: squat hay lunge sang bên nào thì cua bên đó, đấm cùng bên thì gắt, ngược bên thì theo tay', () => {
+  const the = (o) => giu(new LaiVo(mauCua({})), nguoi({ tay: [THANG, THANG], chan: 0.8, ...o }), 0), ben = (sang, o) => the({ chan: 0.89, rong: 0.84, sang, ...o });
+  for (const [r, d] of [[ben(0.2), 1], [ben(-0.2), -1], [the({ buoc: 0.45 }), 1], [the({ buoc: -0.45 }), -1]]) { assert.equal(r.x, d); assert.ok(r.ga); }
+  assert.ok(ben(0.1).x > 0.59 && ben(0.1).x < 0.9, 'nghiêng ít thì cua vừa'); assert.equal(ben(0.02).x, 0, 'xuống tấn hơi lệch thì vẫn thẳng'); assert.equal(the({ rong: 0.6, buoc: 0.2 }).x, 0, 'xuống tấn chân trước chân sau thì vẫn thẳng');
+  assert.equal(ben(0.1, { tay: [GAT, THANG] }).x, 1); assert.equal(ben(0.2, { tay: [CHEO, GAT] }).x, -1); assert.ok(ben(0.2, { tay: [HONG, HONG] }).ga, 'tay để ở hông vẫn cua được'); assert.equal(ben(0.2, { tay: [XUONG, XUONG] }).x, 0);
+  assert.equal(the({ chan: 1, sang: 0.2, rong: 0.84 }).x, 0, 'đứng thẳng mà nghiêng thì không cua'); const m = new LaiVo(mauCua({})); giu(m, nguoi({ tay: [THANG, THANG], chan: 0.8, sang: 0.2 }), 0, 0.3); assert.equal(giu(m, nguoi({ tay: [THANG, THANG], chan: 0.8, sang: 0.2 }), 0.3, 0.5).drift, true); assert.equal(giu(m, nguoi({ tay: [THANG, THANG] }), 1, 1).ga, false);
+  const g = latNguoc(nguoi({ tay: [THANG, THANG], chan: 0.8, buoc: 0.45 })), l = new LaiVo(mauCua({})); assert.equal(giu(l, g, 0).x, -1, 'camera lật gương thì phải đổi bên');
+});
+
+test('xích lô: lunge khuất chân sau vẫn nhận, một vai chúc xuống mà tay thẳng thì không phải đấm', () => {
+  const mo = (i, p) => { p.diem[i] = [...p.diem[i].slice(0, 3), 0.15]; return p; }, CHUC = { v: [0.72, 0, -0.69], c: [0.72, 0, -0.69] }, tan = (o) => nguoi({ tay: [THANG, THANG], chan: 0.8, ...o }), xem = (p) => giu(new LaiVo(mauCua({})), p, 0);
+  assert.ok(xem(mo(27, tan({ buoc: 0.12 }))).x > 0.5, 'bước chân phải, chân trái khuất'); assert.ok(xem(mo(28, tan({ buoc: -0.12 }))).x < -0.5, 'bước chân trái, chân phải khuất');
+  for (const tay of [[THANG, CHUC], [CHUC, THANG]]) { const r = xem(tan({ tay })); assert.equal(r.x, 0); assert.equal(r.the, 'chay'); }
+  const r = xem(tan({ tay: [THANG, CHUC], buoc: 0.45 })); assert.equal(r.x, 1, 'lunge phải mà tay phải chúc xuống thì vẫn cua phải');
+});
+
+test('xích lô: giữ đấm chéo thì drift, hất tay dùng đồ một lần, đẩy tay từ hông là khởi hành', () => {
+  const m = new LaiVo(mauCua({})), p = (tay) => nguoi({ tay, chan: 0.7 }); assert.equal(giu(m, p([HONG, HONG]), 0).the, 'thu'); assert.equal(giu(m, p([THANG, THANG]), 1).day, 1);
+  assert.equal(giu(m, p([CHEO, GAT]), 2, 0.3).drift, false); assert.equal(giu(m, p([CHEO, GAT]), 2.3, 0.4).drift, true); assert.equal(m.xem(p([THANG, THANG]), 2.8).drift, false);
+  const len = giu(m, p([LEN, LEN]), 3, 0.4); assert.equal(len.an, 1); assert.equal(len.ga, true); assert.equal(giu(m, p([LEN, LEN]), 3.4, 0.4).ga, false);
+});
+
+test('trò 2: co rồi vươn mới tính, giờ vươn nội suy giữa hai hình', () => {
+  const m = new CoVuon(mauCua({})); assert.equal(giu(m, nguoi({ tay: [LEN, LEN] }), 0).lan, 0); assert.equal(giu(m, nguoi({ tay: [CHUM, CHUM] }), 1).co, true);
+  const r = m.xem(nguoi({ tay: [LEN, LEN] }), 2); assert.ok(r.vuon && r.luc < 2 && r.luc > 1.5); assert.equal(giu(m, nguoi({ tay: [LEN, LEN] }), 2.1).lan, 1);
+  assert.equal(giu(m, nguoi({ chan: 0.6 }), 3).xom, true); assert.equal(m.xem(nguoi({}), 4).lan, 2);
+});
+
+test('xếp người: máy trả lộn thứ tự vẫn đúng người, bạn đứng bên trái màn hình là số 1', () => {
+  const x = new XepNguoi(2), a = nguoi({ x: 0.7 }), b = nguoi({ x: 0.3 }); assert.deepEqual(x.xem([b, a], 0), [a, b]); assert.deepEqual(x.xem([a, b], 0.1), [a, b]); assert.deepEqual(x.xem([b], 0.2), [null, b]);
+});
+
+test('camera lật gương: lật lại thì trái ra trái, góc xoay đúng chiều', () => {
+  const p = nguoi({ quay: 45, tay: [LEN, XUONG] }), guong = latNguoc(p); assert.deepEqual([...new GioTay().xem(p)], [true, false]); assert.deepEqual([...new GioTay().xem(guong)], [false, true]); assert.ok(gocNguc(guong) < 0);
+  const lai = latNguoc(guong); assert.deepEqual([...new GioTay().xem(lai)], [true, false]); assert.ok(Math.abs(gocNguc(lai) - gocNguc(p)) < 1e-6);
+});
+
+test('ngồi xổm chụm tay rồi đứng dậy vươn: chỉ tính một lần, tính từ lúc sớm nhất', () => {
+  // tay lên trời trong lúc chân còn đang duỗi: giơ tay là một mốc, chân thẳng lại là một mốc nữa
+  const chay = (nghi) => { const cu = SO.nghi; SO.nghi = nghi; const m = new CoVuon(mauCua({})); let t = 0; for (; t < 1; t += 1 / 30) m.xem(nguoi({ chan: 0.6, tay: [CHUM, CHUM] }), t); for (; t < 2; t += 1 / 30) m.xem(nguoi({ chan: Math.min(1, 0.6 + (t - 1) * 1.33), tay: [LEN, LEN] }), t); SO.nghi = cu; if (nghi) assert.ok(m.luc < 1.05); return m.lan; };
+  assert.ok(chay(0) > 1, 'không có quãng nghỉ thì bị tính nhiều lần'); assert.equal(chay(SO.nghi), 1);
+});
+
+test('Hình hướng dẫn đứng như soi gương: tay trái ở bên trái màn hình, bước nào đúng tay bước đó', async () => {
+  const { DANG, bongMau } = await import('../shared/art/nguoi-mau.js'), { HD } = await import('../shared/art/bang-van-dong.js'), b = (p) => bongMau(p), cao = (k, i) => k.nam[i][1] > k.dau[1], xa = (k, i) => Math.abs(k.nam[i][0]);
+  const t = b(DANG.gioT); assert.ok(t.nam[0][0] < 0 && t.nam[1][0] > 0); assert.ok(cao(t, 0) && !cao(t, 1));
+  const buoc = (hd, viec) => b(HD[hd].buoc.find((q) => q.viec === viec).d); assert.ok(cao(buoc('trung', 'toi'), 0) && cao(buoc('trung', 'toi'), 1)); assert.equal([0, 1].filter((i) => cao(buoc('trung', 'lui'), i)).length, 1);
+  const trai = buoc('xe', 'trai'), phai = buoc('xe', 'phai'); assert.ok(trai.nam[0][0] < -0.5 && xa(trai, 1) < 0.2); assert.ok(phai.nam[1][0] > 0.5 && xa(phai, 0) < 0.2);
+  assert.equal(HD.trung.buoc.find((q) => q.viec === 'phai').d.quay, 60); assert.equal(HD.trung.buoc.find((q) => q.viec === 'trai').d.quay, -60);
+});

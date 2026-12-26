@@ -54,3 +54,7 @@ test('Cúp Làng: cộng điểm 10-8-6-5-4-3-2-1, bằng điểm thì xét đư
   const c = (i) => ({ i }), t = addCup([], { order: [2, 0, 1].map(c) }); assert.deepEqual(t.map((r) => r.total), [8, 6, 10]); addCup(t, { order: [0, 2, 1].map(c) }); assert.deepEqual(t.map((r) => r.total), [18, 12, 18]); assert.deepEqual(cupOrder(t).map((r) => r.i), [0, 2, 1]);
   assert.equal(clockText(83.46), '1:23,4'); assert.equal(clockText(59.99), '0:59,9'); assert.equal(Object.keys(LEVELS).length, 3); assert.equal(ITEMS.length, 7);
 });
+test('xích lô vận động: đứng thẳng dậy thì xe dừng, camera báo chậm vẫn khởi hành đẹp', () => {
+  const r = solo(), c = r.cars[0]; r.assist = 1; run(r, 4, () => r.input(0, {})); assert.ok(c.v > r.L.v * 0.8); run(r, 3, () => r.input(0, { ga: false })); assert.ok(c.v < 0.5, String(c.v)); run(r, 3, () => r.input(0, { ga: true })); assert.ok(c.v > r.L.v * 0.7);
+  const di = (tre, luc) => { const q = make('pho', { cars: [{ bot: false, tre }] }); q.go(); let co = false; run(q, 1.5, () => { q.input(0, { a: Math.abs(q.t - luc) < DT / 2 }); co ||= q.drain().some((e) => e.why === 'start'); }); return co; }; assert.equal(di(0, 0.75), false); assert.equal(di(0.25, 0.75), true);
+});
