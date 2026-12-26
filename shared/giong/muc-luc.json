@@ -181,9 +181,17 @@
 "96c800d6fb0b",
 1.27
 ],
+"Ai cũng vẽ thử một hình nhé!": [
+"2b87286a86a7",
+1.31
+],
 "Ai cũng vẽ thử theo mũi tên nhé!": [
 "6d6bae709b32",
 1.53
+],
+"Ai cũng xếp thử ba dáng nhé!": [
+"ba025fe24d4f",
+1.38
 ],
 "Ai là yêu quái thật?": [
 "b09d370d844d",
@@ -585,6 +593,10 @@
 "dd3e69b21bed",
 1.23
 ],
+"Chơi kiểu nào?": [
+"1a17b6b8d8c5",
+0.82
+],
 "Chơi lại": [
 "e4cd28a37569",
 0.52
@@ -740,6 +752,38 @@
 "Chợ Nổi": [
 "b1daa8f22980",
 0.56
+],
+"Chữ T": [
+"34c6f1687d8d",
+0.59
+],
+"Chữ T: dang thẳng hai tay": [
+"7753691c9d0b",
+1.43
+],
+"Chữ Y": [
+"43ef338d19ed",
+0.54
+],
+"Chữ Y: giơ chếch hai tay": [
+"dbd3d67c0902",
+1.36
+],
+"Chữ nhân": [
+"d9bd77cad1f7",
+0.57
+],
+"Chữ nhân: dang chân, hai tay chếch xuống": [
+"dec74e894964",
+1.94
+],
+"Co chân": [
+"749682388403",
+0.61
+],
+"Co một chân sang bên": [
+"2af4dda8943a",
+1.09
 ],
 "Co người": [
 "6c1e548eb9a9",
@@ -937,6 +981,10 @@
 "5b4dc68c1116",
 0.81
 ],
+"Giơ chân": [
+"691b982bc27c",
+0.61
+],
 "Giơ hai tay: trứng lăn tới": [
 "92ec002fd383",
 1.31
@@ -944,6 +992,10 @@
 "Giơ một tay: trứng lăn lùi": [
 "82c1ecd9ee04",
 1.33
+],
+"Giơ ngang một chân": [
+"0a4131aaa796",
+0.92
 ],
 "Giơ thẳng hai tay để chơi luôn nhé!": [
 "5de72f34f178",
@@ -965,6 +1017,10 @@
 "0a673c7e3c78",
 1.4
 ],
+"Giữ nút A rồi gạt cần, vẽ y như vậy!": [
+"4a69a178aa5d",
+2.04
+],
 "Giữ nút Nắm rồi đẩy cần lên nào!": [
 "c2d59d01e9b4",
 1.62
@@ -976,6 +1032,14 @@
 "Giữ nút để lấy đà, thả ra để ném! Nón sẽ tự bay về với bạn!": [
 "ede6af7b6850",
 3.29
+],
+"Giữ yên một chút là qua!": [
+"ee5b9b59413a",
+1.26
+],
+"Giữ yên một chút là được, rồi thả lỏng. Đi chân trần cho khỏi trượt!": [
+"740a68b9b392",
+3.08
 ],
 "Gạt cần để chạy nào!": [
 "8f0e5b835ec5",
@@ -1225,6 +1289,14 @@
 "94cd149fd28c",
 1.25
 ],
+"Lunge ngang": [
+"a4395ff84285",
+0.76
+],
+"Lunge ngang: quay ngang, hai gối vuông góc": [
+"04c2aa577b97",
+1.95
+],
 "Lunge để cua": [
 "de2b6c2ad034",
 0.92
@@ -1348,6 +1420,10 @@
 "Lượt cuối rồi! Cố lên!": [
 "3b6134ea38d8",
 1.19
+],
+"Lấy ngón tay vẽ y như vậy!": [
+"4e78f81329ae",
+1.31
 ],
 "Lặc": [
 "63f53a720d31",
@@ -1725,6 +1801,10 @@
 "13045105c042",
 0.94
 ],
+"Nhìn hình cái lỗ trên tường!": [
+"8c80f7507b63",
+1.28
+],
 "Nhạc": [
 "ab639e323067",
 0.32
@@ -1749,6 +1829,10 @@
 "450dfd1281d4",
 1.05
 ],
+"Nhảy!": [
+"8ca8d2d20558",
+0.39
+],
 "Nhấc cây thụt gần số 0 nhất!": [
 "f11a9500f1ca",
 1.42
@@ -1772,6 +1856,10 @@
 "Nhổ cột vàng": [
 "5e1e0c2aefc5",
 0.78
+],
+"Nhớ đi chân trần cho khỏi trượt nhé!": [
+"b44772419870",
+1.68
 ],
 "Nâng tay, squat hay burpee, bài nào cũng được!": [
 "27be00d78347",
@@ -1805,6 +1893,10 @@
 "f1af8c033f17",
 0.75
 ],
+"Nắm hai tay lại rồi vẽ hình cái lỗ!": [
+"a6c4c33cbcf7",
+1.73
+],
 "Nắm hai tay trước ngực": [
 "77070b644070",
 1.01
@@ -1812,6 +1904,10 @@
 "Nắm hai tay trước ngực. Mũi tên chạm vòng thì vẽ một đường theo hướng mũi tên!": [
 "1e48728f754d",
 3.49
+],
+"Nắm hai tay: đặt bút": [
+"001848731993",
+1.11
 ],
 "Phe Xanh": [
 "6b8c9bf61281",
@@ -1936,6 +2032,14 @@
 "Sau đầu": [
 "5f1980735b4c",
 0.6
+],
+"Side squat": [
+"67653d6033ff",
+0.73
+],
+"Side squat: một chân gập, một chân chéo": [
+"7ea929b9e0f7",
+2.21
 ],
 "Squat": [
 "0f1f86f31dac",
@@ -2076,6 +2180,10 @@
 "Thạch đã có chủ!": [
 "8e1ba079a9d8",
 0.91
+],
+"Thả lỏng, chờ bức sau": [
+"bb1c84139808",
+1.18
 ],
 "Thảm Phòng Ngủ": [
 "0c3aa68f0b38",
@@ -2233,6 +2341,14 @@
 "55ce02e53817",
 1.62
 ],
+"Tách hai tay": [
+"c80abf8c14bf",
+0.75
+],
+"Tách hai tay: chui qua!": [
+"c785b40ba5ee",
+1.18
+],
 "Tám": [
 "ff3637ae1364",
 0.37
@@ -2337,9 +2453,17 @@
 "0e6da55f7f02",
 0.88
 ],
+"Tường tới nhanh hơn rồi!": [
+"0b994fd81e34",
+1.09
+],
 "Tạm dừng!": [
 "4c097718c80e",
 0.57
+],
+"Tạo dáng!": [
+"deb5b329d4f3",
+0.58
 ],
 "Tắt camera": [
 "52333be89a80",
@@ -2629,9 +2753,25 @@
 "165771fbbaba",
 0.5
 ],
+"Vẽ hình": [
+"9050e6951b48",
+0.57
+],
+"Vẽ hình!": [
+"3e2a57533728",
+0.55
+],
 "Vẽ một đường": [
 "4c995693c593",
 0.77
+],
+"Vẽ nhỏ cũng được, xuôi hay ngược cũng được. Vẽ sai thì vẽ lại!": [
+"8c8db008619c",
+3.11
+],
+"Vẽ theo hình cái lỗ trên tường": [
+"aa50562f7771",
+1.5
 ],
 "Vẽ vòng tròn": [
 "b45a66a1df82",
@@ -2640,6 +2780,22 @@
 "Vẽ xong thu tay về ngực": [
 "4fd84dc7eb15",
 1.22
+],
+"Vẽ xong thì nhấc tay lên!": [
+"994571472820",
+1.33
+],
+"Vẽ xong thì tách hai tay ra!": [
+"d4f0731ff49c",
+1.5
+],
+"Vẽ đúng hình cái lỗ để chui qua tường!": [
+"0587b956e05c",
+1.79
+],
+"Vẽ đúng hình cái lỗ!": [
+"3623a200c8f0",
+1.01
 ],
 "Về sảnh": [
 "33b861ae9565",
@@ -2812,6 +2968,10 @@
 "Xếp danh sách trò": [
 "c80af6a45054",
 1.05
+],
+"Xếp người thành hình cái lỗ!": [
+"ef76cadf5475",
+1.26
 ],
 "Ác mộng": [
 "411ccf83f7a7",

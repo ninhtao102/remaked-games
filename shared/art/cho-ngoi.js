@@ -1,0 +1,10 @@
+// Màu, số và huy hiệu của bốn chỗ ngồi Baby Mango. Không kéo theo thư viện 3D, để trang tay cầm trên điện thoại dùng được.
+const PI = Math.PI, TAU = PI * 2;
+/** Bốn chỗ ngồi của Baby Mango: màu, hình huy hiệu, số. */
+export const CHO_NGOI = [{ so: 1, color: '#2a86d8', hinh: 'khien' }, { so: 2, color: '#e0372c', hinh: 'tron' }, { so: 3, color: '#35a146', hinh: 'luc' }, { so: 4, color: '#f2b21c', hinh: 'hoa' }];
+export function veHuyHieu(c, x, y, r, { so, color, hinh }) {
+  const P = (q) => { c.beginPath(); if (hinh === 'tron') { for (let i = 0; i <= 80; i++) { const a = i / 80 * TAU, w = q * (1 + 0.045 * Math.cos(a * 8)); c.lineTo(Math.cos(a) * w, Math.sin(a) * w); } } else if (hinh === 'luc') { for (let i = 0; i < 6; i++) c.lineTo(Math.cos(i * PI / 3 + PI / 6) * q * 1.04, Math.sin(i * PI / 3 + PI / 6) * q * 1.04); } else if (hinh === 'hoa') { for (let i = 0; i <= 100; i++) { const a = i / 100 * TAU, w = q * (0.94 + 0.12 * Math.cos(a * 5 + PI / 2)); c.lineTo(Math.cos(a) * w, Math.sin(a) * w); } } else { c.moveTo(-q * 0.82, -q * 0.86); c.quadraticCurveTo(0, -q * 1.12, q * 0.82, -q * 0.86); c.lineTo(q * 0.8, q * 0.22); c.quadraticCurveTo(q * 0.55, q * 0.82, 0, q * 1.12); c.quadraticCurveTo(-q * 0.55, q * 0.82, -q * 0.8, q * 0.22); } c.closePath(); };
+  c.save(); c.translate(x, y); c.lineJoin = 'round'; c.fillStyle = 'rgba(25,14,8,.35)'; c.translate(0, r * 0.07); P(r * 1.16); c.fill(); c.translate(0, -r * 0.07); c.fillStyle = '#2b1a22'; P(r * 1.15); c.fill(); c.fillStyle = '#fff6df'; P(r * 1.04); c.fill(); c.fillStyle = color; P(r * 0.88); c.fill();
+  c.save(); P(r * 0.88); c.clip(); c.fillStyle = 'rgba(255,255,255,.26)'; c.beginPath(); c.ellipse(-r * 0.1, -r * 0.72, r * 1.1, r * 0.62, 0, 0, 7); c.fill(); c.restore();
+  c.font = `800 ${r * 1.36}px Baloo,system-ui,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = r * 0.24; c.strokeStyle = '#2b1a22'; c.strokeText(so, 0, r * 0.1); c.fillStyle = '#fff'; c.fillText(so, 0, r * 0.1); c.restore();
+}

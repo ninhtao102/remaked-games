@@ -50,10 +50,16 @@ export class Input {
       if (m.an > p.an0) p.anAt = performance.now() - (p.tre ?? 0);
       p.an += m.an - p.an0; p.bn += Math.max(0, m.bn - p.bn0); p.an0 = m.an; p.bn0 = m.bn;
       if (m.v != null) { if (p.v0 == null || m.v < p.v0) { p.v0 = m.v === 1 ? 0 : m.v; p.q0 = m.q; } if (m.v > p.v0) p.vuot = [...(p.vuot ?? []), { goc: m.g, at: performance.now() - (p.tre ?? 0) - m.vt }].slice(-6); p.vong = (p.vong ?? 0) + Math.max(0, m.q - p.q0); p.v0 = m.v; p.q0 = m.q; } // trò nhảy: hai ngón vuốt cùng một hướng
+      if (m.n != null) this.net(p, m);
     } else if (m.t === 'pong') {
       const p = this.find('pad:' + m.id); if (!p) return;
       p.tres = [...(p.tres ?? []), Math.max(0, performance.now() - m.k)].slice(-7); p.tre = Math.min(150, [...p.tres].sort((a, b) => a - b)[p.tres.length >> 1] / 2);
     } else if (m.t === 'menu') this.onMenu?.(this.find('pad:' + m.id));
+  }
+  /** Trò âm phủ: điện thoại là bảng vẽ. `p.net` là nét đang vẽ { so, p, xong }, `p.nets` là các nét vừa nhấc tay mà trò chưa đọc. */
+  net(p, m) {
+    const d = []; for (let i = 0; i + 1 < m.p.length; i += 2) d.push([m.p[i] / 1000, m.p[i + 1] / 1000]); const xep = (l) => { if (l.length > 1) p.nets = [...(p.nets ?? []), l].slice(-6); }; let c = p.net;
+    if (c && m.n < c.so) c = p.net = null; /* tay cầm vừa tải lại trang */ if (!c || m.n > c.so) { if (c && !c.xong) xep(c.p); /* gói tin báo nhấc tay bị gói sau đè mất */ p.net = { so: m.n, p: d, xong: m.h }; if (m.h) xep(d); } else if (!c.xong) { c.p = d; if (m.h) { c.xong = true; xep(d); } }
   }
   find(key) { return this.players.find((p) => p.key === key); }
   add(key, name, animal, quiet = false) {

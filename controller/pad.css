@@ -109,3 +109,8 @@ body{background:var(--giay);color:var(--than);-webkit-user-select:none;user-sele
 #pad.vuot #tim[data-doi="ho"] #mang{background:#2a68c4}
 #pad.vuot #hint{font-size:16px;padding:0 18px;text-wrap:balance}
 #pad.vuot #motion,#pad.vuot #center{display:none}
+/* trò âm phủ: cả màn là bảng vẽ, một ngón */
+#pad.ve #stick,#pad.ve #btns,#pad.ve #tim,#pad.ve #motion,#pad.ve #center{display:none}
+#ve{grid-column:1/-1;position:relative;touch-action:none;overflow:hidden}
+#ve[hidden]{display:none}
+#ve canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

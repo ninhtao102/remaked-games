@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SO, gocNguc, goc90, bu, nguoc, LanTrung, LaiVo, CoVuon, Mau, XepNguoi, GioTay, latNguoc, VungTay, BuocThat, TapTa, VeDuong } from '../shared/van-dong/dong-tac.js';
+import { SO, gocNguc, goc90, bu, nguoc, LanTrung, LaiVo, CoVuon, Mau, XepNguoi, GioTay, latNguoc, VungTay, BuocThat, TapTa, VeDuong, VeHinh, gocKhuc } from '../shared/van-dong/dong-tac.js';
 
 /** Người que đứng trước camera. quay: độ, dương là quay sang phải của mình. tay: [trái, phải], mỗi tay { v: hướng cánh tay trên, c: hướng cẳng tay } theo [ra trước, ra ngoài, lên]. */
 const XUONG = { v: [0, 0.1, -1], c: [0, 0, -1] }, LEN = { v: [0, 0.2, 1], c: [0, 0, 1] }, THANG = { v: [1, 0, 0], c: [1, 0, 0] }, CHEO = { v: [0.6, 0.8, 0], c: [0.6, 0.8, 0] }, HONG = { v: [-0.5, 0.4, -0.8], c: [0.8, -0.2, 0.1] }, GAT = { v: [0.4, 0.3, -0.8], c: [0.4, -0.9, 0.3] }, CHUM = { v: [0.3, 0.2, -0.9], c: [0.5, -0.7, 0.6] };
@@ -167,4 +167,31 @@ test('trò 5: giữ yên, dời tay chậm, hai tay buông thì không ra vạch
 });
 test('trò 5: xoay thì đếm vòng, chiều nào cũng được, lắc qua lắc lại không tính', () => {
   const chay = (f) => { const m = new VeDuong(mauCua({})); m.xoay(true); let r; for (let t = 0; t < 6; t += 1 / 24) r = m.xem(nguoi({ noi: f(t) }), t); return r.vong; }; for (const c of [1, -1]) for (const R of [0.12, 0.25]) { const v = chay((t) => [Math.cos(t * 1.4 * Math.PI * 2) * R * c, -0.2 + Math.sin(t * 1.4 * Math.PI * 2) * R]); assert.ok(v > 7 && v < 8.8, `${c} ${R}: ${v}`); } assert.ok(chay((t) => [Math.sin(t * 9) * 0.2, -0.2]) < 0.6 * 6);
+});
+
+/* ---------- Trò 6: vẽ hình và tạo dáng ---------- */
+const AP = await import('../games/em-be-xoai/tro/am-phu-luat.js');
+/** Người giả vẽ hình: tay buông, đưa lên ngực và nắm lại, vẽ từng đoạn dài `dai` mét, tách tay. Trả về mức lúc tách tay và mức lúc dừng tay. */
+const veHinhThu = (ten, { dai = 0.22, moi = 0.4, hz = 24, rung = 0.008, nghi = 0.1, dung = 0, xeo = 0, chap = 0, o = {} } = {}) => {
+  const m = new VeHinh(), g = [[0, 0]]; for (const [x, y] of AP.HINH[ten]) { const a = xeo * Math.PI / 180; g.push([g.at(-1)[0] + (x * Math.cos(a) - y * Math.sin(a)) * dai, g.at(-1)[1] + (x * Math.sin(a) + y * Math.cos(a)) * dai]); } let s = 11; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647) - 0.5, em = (u) => u * u * (3 - 2 * u);
+  const T0 = 0.5, T1 = T0 + 0.35, T2 = T1 + nghi, T3 = T2 + (g.length - 1) * moi, T4 = T3 + dung; let ra = { xong: null, dung: null, but: 0 }; const cham = (r) => Math.max(0, ...r.cac.map((p) => AP.chamNet(p, ten, 'hinh') ?? 0));
+  for (let t = 0; t < T4 + 0.5; t += 1 / hz) {
+    const u = Math.max(0, Math.min(1, (t - T0) / 0.35)), v = Math.max(0, Math.min(g.length - 1.0001, (t - T2) / moi)), k = Math.floor(v), f = em(v - k), q = t < T2 ? [0, -0.22 - (1 - em(u)) * 0.3] : [g[k][0] + (g[k + 1][0] - g[k][0]) * f, -0.22 - (g[k][1] + (g[k + 1][1] - g[k][1]) * f)], xa = t < T1 ? (1 - em(u)) * 0.09 : t > T4 ? Math.min(1, (t - T4) / 0.25) * 0.12 : 0;
+    const p = nguoi({ ...o, noi: [q[0] + rnd() * rung, q[1] + rnd() * rung] }); p.diem[15][0] += xa; p.diem[16][0] -= xa; if (chap && t >= T1) { const c = (rnd() + 0.5) * chap; p.diem[15][0] += c; p.diem[16][0] -= c; } const r = m.xem(p, t); if (r.but) ra.but++; if (r.but && r.dung > 0.3 && cham(r)) ra.dung ??= cham(r); if (r.xong) ra.xong = cham(r);
+  } return ra;
+};
+test('trò 6: nắm tay vẽ đủ tám hình, tách tay là xong, đoạn đưa tay lên ngực không dính vào nét', () => {
+  for (const h of Object.keys(AP.HINH)) for (const o of [{}, { hz: 15 }, { nghi: 0.35 }, { dai: 0.14, moi: 0.3 }, { dai: 0.34, moi: 0.6 }, { o: { x: 0.2, xa: 4 } }]) { const r = veHinhThu(h, o); assert.ok(r.xong >= 2, `${h} ${JSON.stringify(o)}: ${r.xong}`); }
+  for (const h of Object.keys(AP.HINH)) { const r = veHinhThu(h, { chap: 0.014 }); assert.ok(r.xong >= 2, `cổ tay chập chờn, ${h}: ${r.xong}`); } // máy hay đọc hai cổ tay đang nắm lúc gần lúc xa
+  for (const h of ['L', 'bacT']) { const r = veHinhThu(h, { dung: 0.8 }); assert.ok(r.dung >= 2, 'dừng tay thì tự chốt được: ' + r.dung); }
+});
+test('trò 6: hai tay buông, hai tay dang thì không phải đặt bút; vừa chốt mà còn nắm thì đợi tay đứng lại', () => {
+  for (const tay of [[XUONG, XUONG], [LEN, LEN], [CHEO, CHEO]]) { const m = new VeHinh(); let n = 0; for (let t = 0; t < 1; t += 1 / 24) n += m.xem(nguoi({ tay }), t).but; if (tay[0] !== LEN) assert.equal(n, 0); }
+  const m = new VeHinh(); let r; for (let t = 0; t < 0.6; t += 1 / 24) r = m.xem(nguoi({ noi: [t * 0.4, -0.2] }), t); assert.ok(r.but && r.p.length > 4); m.moi(); r = m.xem(nguoi({ noi: [0.26, -0.2] }), 0.65); assert.equal(r.but, false); for (let t = 0.7; t < 0.9; t += 1 / 24) r = m.xem(nguoi({ noi: [0.26 - (t - 0.7), -0.2] }), t); assert.equal(r.but, false); for (let t = 0.9; t < 1.4; t += 1 / 24) r = m.xem(nguoi({ noi: [0.06, -0.2] }), t); assert.equal(r.but, true);
+});
+test('trò 6: tám khúc tay chân ra đúng góc, trái phải tính theo người chơi, khuất hoặc chĩa về camera thì bỏ', () => {
+  const T = [[270, 180, 90, 0, 180, 270, 90, 180], AP.gocVe('sideSquat'), AP.gocVe('coChan', true)]; for (const g of T) {
+    const P = Array.from({ length: 33 }, () => [0.5, 0.5, 0, 1]), dat = (i, a, goc, L) => { const r = goc * Math.PI / 180; P[i] = [P[a][0] - Math.sin(r) * L * 9 / 16, P[a][1] - Math.cos(r) * L, 0, 1]; }; P[11] = [0.53, 0.3, 0, 1]; P[12] = [0.47, 0.3, 0, 1]; P[23] = [0.52, 0.55, 0, 1]; P[24] = [0.48, 0.55, 0, 1]; dat(13, 11, g[0], 0.13); dat(15, 13, g[1], 0.12); dat(14, 12, g[2], 0.13); dat(16, 14, g[3], 0.12); dat(25, 23, g[4], 0.2); dat(27, 25, g[5], 0.2); dat(26, 24, g[6], 0.2); dat(28, 26, g[7], 0.2);
+    const r = gocKhuc({ diem: P }); r.forEach((v, i) => assert.ok(lech(v, g[i]) < 0.5, `khúc ${i}: ${v} so với ${g[i]}`)); P[15][3] = 0.1; assert.equal(gocKhuc({ diem: P })[1], null); P[14] = [P[12][0], P[12][1] + 0.01, 0, 1]; assert.equal(gocKhuc({ diem: P })[2], null);
+  }
 });

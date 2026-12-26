@@ -2,9 +2,9 @@
 // Trứng to bán kính 1, tâm ở giữa trứng để lăn được. Bốn màu theo bốn chỗ ngồi.
 import { THREE, Kit, PI, TAU, noise, detail, ball, tube, cone, ring, gem, petal, plate, horn, lathe, star, toon, inkMat, inkOf, drawn, halo } from './ve.js';
 import { makeHero } from './heroes.js';
+import { CHO_NGOI, veHuyHieu } from './cho-ngoi.js';
+export { CHO_NGOI, veHuyHieu };
 
-/** Bốn chỗ ngồi của Baby Mango: màu, hình huy hiệu, số. */
-export const CHO_NGOI = [{ so: 1, color: '#2a86d8', hinh: 'khien' }, { so: 2, color: '#e0372c', hinh: 'tron' }, { so: 3, color: '#35a146', hinh: 'luc' }, { so: 4, color: '#f2b21c', hinh: 'hoa' }];
 const DOC = 0.4, A = [0, Math.sin(DOC), Math.cos(DOC)], V = [0, Math.cos(DOC), -Math.sin(DOC)]; // trục lỗ thủng, chếch lên trên
 const RANG = 15, rang = (f) => { const q = ((f / TAU) % 1 + 1) % 1 * RANG, i = Math.floor(q), u = q - i, k = (n) => (n % 2 ? 1 : -1) * (0.012 + noise((n % RANG) + 5) * 0.045); return k(i) + (k(i + 1 === RANG ? 0 : i + 1) - k(i)) * u; };
 /** Mép lỗ thủng theo góc quay quanh trục. */
@@ -68,12 +68,6 @@ export function makeTrung(v = 3, { id = 'xoai', hv = 4, bo, color = CHO_NGOI[0].
 /** Huy hiệu số trên đầu: mỗi chỗ ngồi một hình một màu, nhìn hình cũng biết ai. */
 export function huyHieu(so, size = 0.78) {
   const n = CHO_NGOI[so - 1], s = new THREE.Sprite(new THREE.SpriteMaterial({ map: drawn(256, 300, (c) => veHuyHieu(c, 128, 142, 100, n)), transparent: true, depthWrite: false })); s.scale.set(size * 256 / 300, size, 1); s.renderOrder = 5; return s;
-}
-export function veHuyHieu(c, x, y, r, { so, color, hinh }) {
-  const P = (q) => { c.beginPath(); if (hinh === 'tron') { for (let i = 0; i <= 80; i++) { const a = i / 80 * TAU, w = q * (1 + 0.045 * Math.cos(a * 8)); c.lineTo(Math.cos(a) * w, Math.sin(a) * w); } } else if (hinh === 'luc') { for (let i = 0; i < 6; i++) c.lineTo(Math.cos(i * PI / 3 + PI / 6) * q * 1.04, Math.sin(i * PI / 3 + PI / 6) * q * 1.04); } else if (hinh === 'hoa') { for (let i = 0; i <= 100; i++) { const a = i / 100 * TAU, w = q * (0.94 + 0.12 * Math.cos(a * 5 + PI / 2)); c.lineTo(Math.cos(a) * w, Math.sin(a) * w); } } else { c.moveTo(-q * 0.82, -q * 0.86); c.quadraticCurveTo(0, -q * 1.12, q * 0.82, -q * 0.86); c.lineTo(q * 0.8, q * 0.22); c.quadraticCurveTo(q * 0.55, q * 0.82, 0, q * 1.12); c.quadraticCurveTo(-q * 0.55, q * 0.82, -q * 0.8, q * 0.22); } c.closePath(); };
-  c.save(); c.translate(x, y); c.lineJoin = 'round'; c.fillStyle = 'rgba(25,14,8,.35)'; c.translate(0, r * 0.07); P(r * 1.16); c.fill(); c.translate(0, -r * 0.07); c.fillStyle = '#2b1a22'; P(r * 1.15); c.fill(); c.fillStyle = '#fff6df'; P(r * 1.04); c.fill(); c.fillStyle = color; P(r * 0.88); c.fill();
-  c.save(); P(r * 0.88); c.clip(); c.fillStyle = 'rgba(255,255,255,.26)'; c.beginPath(); c.ellipse(-r * 0.1, -r * 0.72, r * 1.1, r * 0.62, 0, 0, 7); c.fill(); c.restore();
-  c.font = `800 ${r * 1.36}px Baloo,system-ui,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = r * 0.24; c.strokeStyle = '#2b1a22'; c.strokeText(so, 0, r * 0.1); c.fillStyle = '#fff'; c.fillText(so, 0, r * 0.1); c.restore();
 }
 
 /** Vỏ trứng lúc nở: `no(t)` với t 0..1, 0 là còn nguyên, 1 là văng hết. */

@@ -244,6 +244,33 @@ export class VeDuong {
   ra(ve, nam, q) { return { nam, ve, vuon: !!ve, lan: this.lan, luc: this.luc, goc: this.goc, x: q ? q.x - this.nghi[0] : 0, y: q ? q.y - this.nghi[1] : 0, san: this.o === 'san', vong: this.dem ? this.dem.tong / (Math.PI * 2) : 0 }; }
 }
 
+/** Số riêng của trò 6, kiểu vẽ hình. Đo bằng mấy phần thân. */
+const NET = {
+  nam: 0.7, tach: 0.92, nha: 0.28, sat: 0.4, moi: 0.15, // hai cổ tay gần hơn mức này là nắm, xa hơn mức kia là tách; vừa rời nhau thêm chừng này là đang tách, thôi không vẽ thêm. Đã sát hơn mức `sat` và đi xa hơn `moi` thì cổ tay chập chờn gần xa cũng vẫn là đang vẽ
+  buoc: 0.03, yen: 0.45, nghi: 0.15, mat: 0.5, // hai điểm liền nhau cách ít nhất chừng này; chậm hơn mức này một giây là tay đang dừng, dừng bấy lâu thì có thể là chỗ bắt đầu nét mới; mất dấu tay quá bấy lâu thì bỏ nét
+};
+/** Trò 6, kiểu vẽ hình: nắm hai tay là đặt bút, tách tay là nhấc bút. Điểm giữa hai cổ tay so với vai, x sang tay phải của người chơi, y xuống dưới.
+ *  Trả { nam, p: cả nét, cac: các nét có thể, bắt đầu từ lúc nắm hoặc từ mỗi lần tay dừng (đưa tay lên ngực rồi mới vẽ thì đoạn đưa tay lên không dính vào), dung: tay đứng yên mấy giây rồi, xong: vừa tách tay }. */
+export class VeHinh {
+  constructor(ti = 16 / 9) { this.ti = ti; this.nam = false; this.moi(); }
+  /** Bỏ nét đang vẽ: vừa chốt hoặc vừa qua tường. Tay còn nắm thì nét mới bắt đầu từ lúc tay đứng lại. */
+  moi() { this.p = []; this.dau = []; this.cho = this.nam; this.ho0 = this.ho1 = 9; this.dungTu = null; this.truoc = null; }
+  xem(p, t) {
+    const T = than(p, this.ti), v = giua(p.diem, VAI), [a, b] = CO.map((i) => p.diem[i]), ro = a[3] >= SO.mo && b[3] >= SO.mo; if (!ro) { if (this.nam && t - (this.thay ?? t) > NET.mat) { this.nam = false; this.moi(); } return this.ra(t, false); } this.thay = t;
+    const ho = Math.hypot((a[0] - b[0]) * this.ti, a[1] - b[1]) / T; if (!this.nam) { if (ho >= NET.nam) return this.ra(t, false); this.nam = true; this.moi(); this.cho = false; } else if (ho > NET.tach) { const net = this.ra(t, true); this.nam = false; this.moi(); return { ...net, nam: false }; }
+    this.ho0 = Math.min(this.ho0, ho); const q = [(v[0] - (a[0] + b[0]) / 2) * this.ti / T, ((a[1] + b[1]) / 2 - v[1]) / T], o = this.truoc; if (!o) this.truoc = { q, t }; else if (t - o.t >= 0.08) { const toc = Math.hypot(q[0] - o.q[0], q[1] - o.q[1]) / (t - o.t); this.truoc = { q, t }; if (toc < NET.yen) this.dungTu ??= o.t; else this.dungTu = null; }
+    const dung = this.dungTu != null && t - this.dungTu >= NET.nghi; if (this.cho) { if (!dung) return this.ra(t, false); this.cho = false; this.p = []; this.dau = []; }
+    const dau = this.p[0]; if (ho < this.ho1 - 0.05 && (this.ho1 > NET.sat || !dau || Math.hypot(q[0] - dau[0], q[1] - dau[1]) < NET.moi)) { this.ho1 = ho; this.p = []; this.dau = []; } /* hai tay còn đang chụm vào nhau thì chưa phải là vẽ */ if (ho > Math.max(NET.sat, this.ho0 + NET.nha)) return this.ra(t, false); const c = this.p.at(-1); if (!c || Math.hypot(q[0] - c[0], q[1] - c[1]) >= NET.buoc) { this.p.push(q); if (this.p.length === 1) this.dau.push(0); } if (dung && this.p.length - 1 > this.dau.at(-1)) this.dau.push(this.p.length - 1); return this.ra(t, false);
+  }
+  ra(t, xong) { return { nam: this.nam, but: this.nam && !this.cho, p: this.p, cac: this.dau.slice(-5).map((k) => this.p.slice(k)).filter((l) => l.length > 1), dung: this.dungTu == null ? 0 : t - this.dungTu, xong }; }
+}
+/** Trò 6, kiểu tạo dáng: tám khúc tay chân đang chỉ đi đâu, độ, 0 là lên trời, 90 là sang tay phải của người chơi. Thứ tự: tay trái trên, cẳng, tay phải trên, cẳng, đùi trái, ống trái, đùi phải, ống phải. Khúc nào không thấy rõ, hoặc chĩa thẳng về camera nên ngắn tũn, thì null. */
+const KHUC = [[11, 13], [13, 15], [12, 14], [14, 16], [23, 25], [25, 27], [24, 26], [26, 28]];
+export function gocKhuc(p, ti = 16 / 9) { const T = than(p, ti); return KHUC.map(([i, j]) => { const a = p.diem[i], b = p.diem[j], x = (a[0] - b[0]) * ti, y = a[1] - b[1]; return Math.min(a[3], b[3]) < 0.35 || Math.hypot(x, y) < 0.16 * T ? null : (Math.atan2(x, y) * DO + 360) % 360; }); }
+
+/** Kiểu tạo dáng: chỉ đọc tám góc, chấm thì để luật của trò lo. */
+export class TaoDang { constructor(ti = 16 / 9) { this.ti = ti; } xem(p) { return { goc: gocKhuc(p, this.ti) }; } }
+
 /** Ai là ai: giữ đúng thứ tự người khi máy trả danh sách lộn xộn. Ghép theo chỗ đứng gần nhất. */
 export class XepNguoi {
   constructor(n) { this.cho = Array.from({ length: n }, () => null); }

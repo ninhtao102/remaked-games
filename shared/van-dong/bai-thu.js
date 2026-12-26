@@ -1,14 +1,21 @@
 // Bài thử vận động: đọc lệnh, chấm xem máy hiểu đúng không (docs/14-van-dong.md). Mỗi bước: { noi, nho, giay, dau, cham(r), gia }.
 // `dau`: bỏ qua bấy nhiêu giây đầu cho người ta kịp đổi thế. `gia`: thế của người giả khi chạy thử không cần camera.
+import { DANG, HINH, TEN_HINH, chamDang, chamNet } from '../../games/em-be-xoai/tro/am-phu-luat.js';
+import { TaoDang, VeHinh } from './dong-tac.js';
 const X = ['xuong', 'xuong'], L = ['len', 'len'], T = ['len', 'xuong'], P = ['xuong', 'len'];
-export const TRO = { trung: 'Trò 1, trứng đá', xichlo: 'Xích Lô kiểu võ', na: 'Trò 2, bắn ná', nem: 'Trò 3, ném: vung tay', buoc: 'Trò 3, ăn: bước thật', xoay: 'Trò 3, ăn: xoay ngực', ta: 'Trò 4, kéo cột: tạ, squat, burpee', ve: 'Trò 5, nhảy: nắm tay vẽ đường' };
+export const TRO = { trung: 'Trò 1, trứng đá', xichlo: 'Xích Lô kiểu võ', na: 'Trò 2, bắn ná', nem: 'Trò 3, ném: vung tay', buoc: 'Trò 3, ăn: bước thật', xoay: 'Trò 3, ăn: xoay ngực', ta: 'Trò 4, kéo cột: tạ, squat, burpee', ve: 'Trò 5, nhảy: nắm tay vẽ đường', hinh: 'Trò 6, chui lỗ: vẽ hình', dang: 'Trò 6, chui lỗ: tạo dáng' };
 /** Trò nào chỉ đủ chỗ cho hai bạn đứng. */
-export const HAI = new Set(['xichlo', 'nem', 'buoc', 'xoay', 'ta']);
+export const HAI = new Set(['xichlo', 'nem', 'buoc', 'xoay', 'ta', 'dang']);
 const BON = [['SANG TRÁI', -1, 0], ['SANG PHẢI', 1, 0], ['LÊN TRƯỚC', 0, 1], ['LÙI LẠI', 0, -1]];
 /** Tám hướng của trò 5: độ, tên, dấu mũi tên. */
 export const HUONG8 = [[0, 'LÊN', '↑'], [45, 'CHÉO LÊN PHẢI', '↗'], [90, 'SANG PHẢI', '→'], [135, 'CHÉO XUỐNG PHẢI', '↘'], [180, 'XUỐNG', '↓'], [225, 'CHÉO XUỐNG TRÁI', '↙'], [270, 'SANG TRÁI', '←'], [315, 'CHÉO LÊN TRÁI', '↖']];
 export const lechGoc = (a, b) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
 const goc = [['Nhìn thẳng màn hình', '', 0, (h) => Math.abs(h) < 20], ['Xoay PHẢI một nửa', 'mắt vẫn nhìn màn hình', 32, (h) => h > 15 && h < 80], ['Xoay PHẢI hết cỡ', 'khoảng 60 độ là đủ', 60, (h) => h > 60], ['Nhìn thẳng màn hình', '', 0, (h) => Math.abs(h) < 20], ['Xoay TRÁI một nửa', 'mắt vẫn nhìn màn hình', -32, (h) => h < -15 && h > -80], ['Xoay TRÁI hết cỡ', 'khoảng 60 độ là đủ', -60, (h) => h < -60]];
+
+/** Trò 6, vẽ hình: đếm số nét đã vẽ xong. `cac`: các nét có thể của lần vừa rồi. */
+export class NetThu { constructor(ti) { this.m = new VeHinh(ti); this.lan = 0; this.cac = []; } xem(p, t) { const r = this.m.xem(p, t), xong = r.xong && r.cac.some((l) => chamNet(l, 'doc', 'hinh') != null); if (xong) { this.lan++; this.cac = r.cac; } return { ...r, vuon: xong, lan: this.lan, luc: t, net: this.cac }; } }
+export const mucNet = (cac, hinh) => Math.max(0, ...cac.map((l) => chamNet(l, hinh, 'hinh') ?? 0));
+export { TaoDang };
 
 /** that: người thật cần thời gian đọc lệnh rồi mới đổi thế (anh đổi thế sau khi chữ hiện 0,7 tới 1,5 giây, tivi nối AirPlay), và xuống tấn lâu thì mỏi, nên lệnh chậm hơn, ít lượt hơn. */
 export function kich(tro, rnd = Math.random, that = false) {
@@ -40,6 +47,12 @@ export function kich(tro, rnd = Math.random, that = false) {
     ra.push(nghi(3, 'NẮM HAI TAY TRƯỚC NGỰC', 'chân rộng hơn vai một chút'), nghi(2.4, 'GIỮ YÊN', 'mũi tên chạm vòng thì vẽ theo, rồi thu tay về ngực')); for (const k of tam()) ra.push(mt('Vẽ chậm, 1,4 giây một vạch', 1.385, k)); ra.push(nghi(2.8, 'THU TAY VỀ NGỰC', 'sắp nhanh hơn một chút')); for (const k of [...tam(), ...tam()]) ra.push(mt('Nhịp bài thưa, 0,92 giây', 0.923, k));
     ra.push(nghi(3.2, 'THU TAY VỀ NGỰC', 'sắp nhanh gấp đôi, không kịp cũng không sao')); for (let i = 0; i < 4; i++) { for (const k of tam().slice(0, 4)) ra.push(mt('Nhịp bài đủ, 0,46 giây', 0.4615, k)); ra.push(nghi(1.6, 'THU TAY VỀ NGỰC')); }
     ra.push(nghi(2.4, 'SẮP XOAY', 'vẫn nắm tay, vẽ vòng tròn to như khuấy nồi'), { muc: 'Xoay vòng', noi: 'XOAY THẬT NHANH!', nho: 'vẽ vòng tròn to trước ngực', giay: 6, dau: 1.5, phach: true, xoay: true, cham: (r) => r.vong > 1, so: (r) => r.vong, gia: { xoay: 1.4 } });
+  } else if (tro === 'hinh') {
+    ra.push({ noi: 'BUÔNG HAI TAY', nho: 'nhìn hình ở bên trái, nắm hai tay lại vẽ rồi tách tay ra', giay: that ? 4 : 1.5, gia: { tay: X } }); const l = Object.keys(HINH);
+    for (let lan = 0; lan < 2; lan++) for (const h of l) ra.push({ muc: ['Một nét', 'Hai nét', 'Ba nét'][HINH[h].length - 1], noi: `VẼ ${TEN_HINH[h].toUpperCase()}`, nho: 'nắm hai tay, vẽ, rồi tách hai tay', giay: that ? 3 : 2.9, dem: true, hinh: h, hop: (r) => mucNet(r.net, h) > 0, gia: { hinh: h } }, { noi: 'Buông tay', nho: '', giay: that ? 0.6 : 0.9, nhip: true, gia: { tay: X } });
+  } else if (tro === 'dang') {
+    ra.push({ noi: 'ĐỨNG THẲNG', nho: 'nhìn hình ở bên trái rồi xếp người theo, đi chân trần cho khỏi trượt', giay: that ? 3 : 1.5, gia: { tay: X } });
+    for (const [d, o] of Object.entries(DANG)) for (const lat of o.lat ? [false, true] : [false]) ra.push({ muc: { tay: 'Xếp hai tay', dang: 'Dang chân', ha: 'Hạ người', mot: 'Đứng một chân' }[o.loai], noi: `${o.ten.toUpperCase()}${lat ? ', ĐỔI BÊN' : ''}`, nho: 'giữ yên một chút', giay: 2.2, dau: 1.4, dang: d, lat, cham: (r) => !!r.goc && chamDang(r.goc, d, { lat }).muc > 0, gia: { dang: d, lat } });
   } else for (let i = 0; i < 10; i++) ra.push({ muc: 'Co người', noi: 'CO LẠI', nho: 'chụm hai tay trước ngực', giay: 1.8 + rnd() * 0.8, dau: 1.2, cham: (r) => r.co, gia: { tan: i % 2 ? 0.9 : 0, tay: ['chum', 'chum'] } }, { muc: 'Vươn', noi: 'VƯƠN!', nho: 'hai tay lên trời', giay: 1.4, dem: true, gia: { tay: L } });
   return ra.map((b) => (b.phach ? b : b.nhip ? { ...b, giay: b.giay + (that ? 0.35 : 0) } : b.het ? { ...b, dau: b.dau + cham } : { ...b, giay: b.giay + cham, ...(b.dau != null ? { dau: b.dau + cham * 0.9 } : {}) }));
 }

@@ -46,7 +46,7 @@ function doSuc() {
 const M = { /** Nhân vật của các bạn đang chờ lượt. */ cho4: () => cho.map((p) => p.animal), stage, khung, input, ui, ghe: [], nen: null, man: null, v: 3, muc: 'thuong', dang: false, sang, veGhe, tim: (p, so, con, loai) => { if (p?.key?.startsWith('pad:')) input.send({ t: 'tim', id: p.key.slice(4), so, con, loai }); } };
 function sang(kieu) { const NANG = (M.nen?.loai ?? NUI).nang; hemi.color.set(NANG.tren); hemi.groundColor.set(NANG.duoi); sun.color.set(NANG.color); sun.position.set(...NANG.pos); hemi.intensity = kieu === 'dung' ? 1.25 : NANG.nen; sun.intensity = kieu === 'dung' ? 1.5 : NANG.power; }
 /** Đổi sang nền `loai`. Nền dựng rồi thì giữ lại dùng tiếp, đổi version thì dọn bản cũ. */
-function dungNen(loai = NUI) { const v = banHinh(loai); let n = daDung.get(loai.ten); M.v = v; if (M.nen && M.nen === n && n.v === v) return; M.nen?.root.removeFromParent(); if (n && n.v !== v) { free(n.root); n = null; } if (!n) { n = Object.assign(loai.tao(v), { v, loai }); daDung.set(loai.ten, n); } scene.add(n.root); M.nen = n; }
+function dungNen(loai = NUI) { const v = banHinh(loai); let n = daDung.get(loai.ten); M.v = v; if (M.nen && M.nen === n && n.v === v) return; M.nen?.root.removeFromParent(); if (n && n.v !== v) { free(n.root); n = null; } if (!n) { n = Object.assign(loai.tao(v), { v, loai }); daDung.set(loai.ten, n); } scene.add(n.root); scene.fog = loai.suong?.() ?? null; M.nen = n; }
 
 /* ---------- Bốn chỗ ngồi: người thật trước, máy cho đủ ---------- */
 const daChoi = new Map(); let luot = 0, may = [], cho = [];
@@ -89,7 +89,9 @@ async function choiTro(tro) {
     donThe = () => { M.ghe.forEach((q) => q.h.removeFromParent()); the.children.forEach((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map.dispose(); o.material.dispose(); } }); sc.traverse((o) => { if (o.isLight) o.dispose(); }); }; sfx('swipe'); await doi(3.4);
   }
   // có bạn chơi vận động: chưa đủ người trong khung hình thì vào chỗ lại, rồi mới đọc động tác theo trò này
-  const vd = VD.on && g.vd && M.ghe.some((q) => q.p.vd) ? g.vd : null; if (vd && VD.thieu(vd.can)) await VD.vaoCho({ nhanh: true, can: vd.can }); if (VD.on) VD.vd.dung(vd ? g.vd.kieu : null); input.layout(g.pad); const mo = g.pad.tim ?? (g.pad.nut || g.pad.keo ? 1 : 0); if (!g.bao) M.ghe.forEach((q, i) => { if (!q.may) M.tim(q.p, i + 1, mo, false); }); if (mo || g.bao) cho.forEach((p) => M.tim(p, 0, 0, false));
+  // trò có nhiều kiểu vận động thì chọn kiểu trước; kiểu phải dang tay thì hai bạn đứng xa nhau hơn
+  if (VD.on && g.chonVd && M.ghe.some((q) => q.p.vd)) { await g.chonVd({ khep, truoc: donThe }); donThe = null; }
+  const vd = VD.on && g.vd && M.ghe.some((q) => q.p.vd) ? g.vd : null; if (vd) VD.vd.xa = !!vd.xa; if (vd && (VD.thieu(vd.can) || VD.gan())) await VD.vaoCho({ nhanh: true, can: vd.can }); if (VD.on) VD.vd.dung(vd ? g.vd.kieu : null); input.layout(g.pad); const mo = g.pad.tim ?? (g.pad.nut || g.pad.keo ? 1 : 0); if (!g.bao) M.ghe.forEach((q, i) => { if (!q.may) M.tim(q.p, i + 1, mo, false); }); if (mo || g.bao) cho.forEach((p) => M.tim(p, 0, 0, false));
   // trò chia vai thì mỗi vai một tờ hướng dẫn, chỉ các bạn vai đó làm thử; trò khác thì cả bốn bạn cùng một tờ
   const phan = g.phan ?? [{ ai: [0, 1, 2, 3], hd: g.hd, vd, loi: g.loi, thu: g.thu, lau: g.lau }]; if (vd) VD.kieu = 'cho'; let lui; for (const [k, p] of phan.entries()) { lui = await huongDan(p, !!vd, k ? null : donThe); if (lui) break; } VD.kieu = null;
   if (lui) { await khep(() => { VD.vd?.dung(null); if (!g.phan) vd.don(); g.dong(); nenMenu(); }); return null; } noi(CAU.duoc);
@@ -99,7 +101,7 @@ async function choiTro(tro) {
 /** Một tờ hướng dẫn: các bạn `p.ai` làm thử, đủ dấu tích thì xong; bỏ máy đi chỗ khác thì 25 giây sau tự xong. `lui`: hai tay sau đầu là thôi. Trả về 'lui' nếu bỏ trò. */
 async function huongDan(p, lui, truoc) {
   const vd = p.vd, xong = [0, 0, 0, 0], thu = p.ai.map((i) => { const q = M.ghe[i]; return { i, q, cho: q.may ? 0.9 + Math.random() * 1.5 : p.lau ?? (q.p.vd ? 45 : 25) }; }); let t = 0, het, ra = null; const ket = new Promise((r) => { het = (k) => { ra ??= k ?? ''; r(ra); }; }), dh = vd ? docHuongDan(vd.bang, vd.kieu) : null;
-  if (!vd) noi([CAU[p.loi[0]], CAU[p.loi[1]]], { cho: 0.5 });
+  if (!vd) noi(p.loi.map((k) => CAU[k]), { cho: 0.5 });
   await khep(() => { truoc?.(); const hd = vd?.hd ?? p.hd; M.man = { cam: hd.cam, ve3d: hd.ve3d, tick(dt) { t += dt; hd.tick(dt); if (t > 0.3) dh?.buoc(buocNao(vd.bang, vd.t).i); if (lui && !ui.menu && VD.hit.some((e) => e.bam === 've')) { sfx('back'); het('lui'); } for (const s of thu) { const { i, q } = s; if (s.xong) { xong[i] = Math.min(1, xong[i] + dt * 5); continue; } s.cho -= dt; if (s.cho <= 0 || (q.p.online === false && !q.p.vd) || (!q.may && (q.p.vd ? !vd || vd.thu(q.p, s, dt, i) : p.thu(q.p, s, dt, i)))) { s.xong = true; sfx('ok', { x: (i - 1.5) * 0.4, rate: 1 + i * 0.12 }); if (!q.may) input.buzz(q.p, 60, { fx: 'point', text: 'Được rồi!' }); if (thu.every((k) => k.xong)) ui.sleep(1).then(() => het()); } } } }; khung.dat((c) => hd.ve(c, { t, xong })); });
   return ket;
 }

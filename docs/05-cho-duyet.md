@@ -1,6 +1,8 @@
 # Chờ anh duyệt
 
-Cập nhật 26/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm, 25 nhân vật quân cờ, ba bản sảnh), âm thanh, hiệu ứng nhỏ, nhạc nền và nút Cài đặt. Phần còn lại trong `docs/` vẫn là đề xuất.**
+Cập nhật 27/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm, 25 nhân vật quân cờ, ba bản sảnh), âm thanh, hiệu ứng nhỏ, nhạc nền và nút Cài đặt. Phần còn lại trong `docs/` vẫn là đề xuất.**
+
+**Trò 6 của Baby Mango**, [Lẻn vào âm phủ](games/em-be-xoai-06-len-vao-am-phu.md): anh duyệt hết 30 hình 27/12, ảnh đại diện Xoài. Màn hướng dẫn và màn chơi xong cùng ngày, đã có trong menu, vào thẳng bằng `?thu=6`. **Anh duyệt trò 6 ngày 27/12.** Còn chờ anh đứng thử hai bài ở `/van-dong`: vẽ hình và tạo dáng.
 
 **Trò 5 của Baby Mango**, [Nhảy bên bờ biển](games/em-be-xoai-05-nhay-bo-bien.md): anh duyệt hết 26/12, kể cả màn chơi. Còn chờ anh đứng thử bài nắm tay vẽ đường ở `/van-dong`.
 

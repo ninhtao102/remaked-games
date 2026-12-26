@@ -1,6 +1,6 @@
 // Bảng, thẻ, thanh tim và chữ của Baby Mango, vẽ bằng canvas trên khung 1280 x 720 rồi phủ lên cảnh 3D.
 // Trang duyệt và game dùng chung các hàm này nên hình duyệt sao thì vào game y vậy.
-import { CHO_NGOI, veHuyHieu } from './trung-da.js';
+import { CHO_NGOI, veHuyHieu } from './cho-ngoi.js';
 
 export const W = 1280, H = 720, TRAN = 900; // TRAN: nền vẽ tràn ra ngoài khung bấy nhiêu, cho màn hình không đúng 16:9
 const PI = Math.PI, TAU = PI * 2, MUC = '#2b1a22', KEM = '#fff6df', VANG = '#f6bf3a', noise = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };

@@ -111,6 +111,7 @@ Tính với camera nhìn rộng 60 độ (số em giả định, phải đo came
 | Trò 3 | bạn ăn 1,2 mét, bạn ném 0,8 mét | mỗi lượt 2 bạn, có 3 hoặc 4 bạn thì [thay nhau](games/em-be-xoai-03-khong-so-cay.md#thay-nhau-khi-có-3-hoặc-4-bạn-vận-động) |
 | Trò 4 | nâng tạ, squat 0,8 mét; burpee 1,2 × 2 mét | 4 bạn; burpee 2 bạn (em đề xuất). Ba bài và cách tính ở [trò 4](games/em-be-xoai-04-nho-cot-vang.md#vận-động) |
 | Trò 5 | nắm hai tay vẽ đường, 0,8 mét | 4 bạn (em đề xuất). Cách tính ở [trò 5](games/em-be-xoai-05-nhay-bo-bien.md#vận-động) |
+| Trò 6 | anh ra hai kiểu 26/12: nắm hai tay vẽ hình 0,8 mét; tạo dáng bằng cả người 1,8 mét | vẽ hình 4 bạn, tạo dáng 2 bạn. Cách tính ở [trò 6](games/em-be-xoai-06-len-vao-am-phu.md#vận-động) |
 
 Người lớn giơ tay cao hơn 2 mét nên đứng 3 mét sẽ bị cụt tay, phải lùi tới 3,5 mét hoặc hơn. Camera đặt trên nóc TV thì hơi chúc xuống.
 
@@ -290,6 +291,8 @@ Người giả là hình 3D đứng trước nền trống nên dễ hơn ngư�
 - Lúc game 3D chạy cùng: xem [số đo khi ghép](#đã-ghép-vào-baby-mango-2612).
 
 **Trò 5, nắm tay vẽ đường:** hai người giả đúng 8/8 mũi tên thử, 16/16 ở nhịp 0,92 giây, 16/16 ở nhịp 0,46 giây, lệch khoảng 0,01 giây. Người giả vẽ rất đều, người thật thì phải đứng thử mới biết.
+
+**Trò 6, hai bài:** hai người giả vẽ hình đúng 30/32, hai lần sai đều ở hình bậc thang; tạo dáng đúng 40/40 (20 dáng mỗi người, tính cả bản đổi bên). Người giả đứng rất chuẩn, người thật phải đứng thử mới biết.
 
 ### Thư viện gửi số liệu về Google, đã chặn
 `@mediapipe/tasks-vision` cứ một lúc lại gửi số liệu sử dụng (không có hình) về máy chủ của Google. Server chặn bằng `Content-Security-Policy`, luồng nhận dáng chặn thêm một lớp nữa. Đã thấy trình duyệt ghi là bị chặn.

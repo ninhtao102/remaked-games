@@ -6,6 +6,9 @@ const MAX_PADS = 8, FX = new Set(['hit', 'point', 'charm', 'win']);
 const num = (v) => (Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
 const count = (v) => (Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
 
+/** Nét vẽ từ điện thoại: x, y nối đuôi nhau, một nghìn là cạnh ngắn của bảng vẽ. */
+const net = (l) => (Array.isArray(l) ? l.slice(0, 160).map((v) => (Number.isFinite(v) ? Math.max(-9999, Math.min(9999, Math.round(v))) : 0)) : []);
+
 /** Một phòng duy nhất trong nhà: nhiều tay cầm, một hoặc vài màn hình. */
 export class Room {
   /** heroes: hàm trả về mã các nhân vật đang được chơi. */
@@ -56,7 +59,7 @@ export class Room {
         break;
       }
       case 'in':
-        if (conn.pad) this.toHosts({ t: 'in', id: conn.pad.id, x: num(m.x), y: num(m.y), a: !!m.a, b: !!m.b, an: count(m.an), bn: count(m.bn), ...(m.v == null ? {} : { v: count(m.v), g: count(m.g) % 360, vt: Math.min(400, count(m.vt)), q: Number.isFinite(m.q) ? Math.max(0, m.q) : 0 }) }); // v: đã vuốt mấy cái (trò nhảy), g: hướng, vt: vuốt cách đây mấy mili giây, q: đã xoay mấy vòng
+        if (conn.pad) this.toHosts({ t: 'in', id: conn.pad.id, x: num(m.x), y: num(m.y), a: !!m.a, b: !!m.b, an: count(m.an), bn: count(m.bn), ...(m.v == null ? {} : { v: count(m.v), g: count(m.g) % 360, vt: Math.min(400, count(m.vt)), q: Number.isFinite(m.q) ? Math.max(0, m.q) : 0 }), ...(m.n == null ? {} : { n: count(m.n), p: net(m.p), h: !!m.h }) }); // v: đã vuốt mấy cái (trò nhảy), g: hướng, vt: vuốt cách đây mấy mili giây, q: đã xoay mấy vòng. n: nét vẽ thứ mấy (trò âm phủ), p: các điểm của nét, h: đã nhấc tay
         break;
       case 'menu':
         if (conn.pad) this.toHosts({ t: 'menu', id: conn.pad.id });

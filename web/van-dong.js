@@ -1,16 +1,17 @@
 // Trang thử vận động: camera → khung xương → động tác (docs/14-van-dong.md).
 import { Mat } from '/shared/van-dong/mat.js';
 import { Mau, LanTrung, LaiVo, CoVuon, GioTay, VungTay, BuocThat, TapTa, VeDuong, XepNguoi, latNguoc } from '/shared/van-dong/dong-tac.js';
-import { TRO, HAI, HUONG8, lechGoc, kich, Cham } from '/shared/van-dong/bai-thu.js';
+import { TRO, HAI, HUONG8, lechGoc, kich, Cham, NetThu, TaoDang, mucNet } from '/shared/van-dong/bai-thu.js';
 import { sucKeo, MUC as KHEN, CACH, SO as COT } from '/games/em-be-xoai/tro/nho-cot-luat.js';
 import { mucLech, MUC as NHIP } from '/games/em-be-xoai/tro/nhay-bien-luat.js';
+import { DANG, HINH as HINH6, TEN_HINH, TEN_KHUC, chamDang, duongHinh, gocVe } from '/games/em-be-xoai/tro/am-phu-luat.js';
 import { veOt, veDa } from '/shared/art/hinh-cay.js';
 
 const $ = (s) => document.querySelector(s), MAU = ['#2f9be6', '#ee4b33', '#43b649', '#f5b82e'], TRAI = '#2f7fd6', PHAI = '#e0453a', MUC = '#2b2118';
 const st = { tro: 'trung', n: 1, cam: '', gia: null, lat: localStorage.getItem('vd.lat') === '1', nguoi: [], buoc: 'nghi', bai: null }, soi = $('#soi'), c = soi.getContext('2d'), nhay = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let ac; const keu = (f = 660, s = 0.12) => { ac ??= new AudioContext(); ac.resume(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.18, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + s); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + s); };
 const cho = (ms) => new Promise((r) => setTimeout(r, ms)), lenh = (b = '', s = '', k = 0) => { const l = $('#lenh'); l.classList.toggle('on', !!b); l.children[0].textContent = b; l.children[1].textContent = s; l.style.setProperty('--k', k); };
-const may = (mau, ti) => ({ trung: () => new LanTrung(mau, ti), xichlo: () => new LaiVo(mau, ti), na: () => new CoVuon(mau, ti), nem: () => new VungTay(mau, ti), buoc: () => new BuocThat(mau, ti), xoay: () => new LanTrung(mau, ti), ta: () => new TapTa(mau, ti), ve: () => new VeDuong(mau, ti) })[st.tro]();
+const may = (mau, ti) => ({ trung: () => new LanTrung(mau, ti), xichlo: () => new LaiVo(mau, ti), na: () => new CoVuon(mau, ti), nem: () => new VungTay(mau, ti), buoc: () => new BuocThat(mau, ti), xoay: () => new LanTrung(mau, ti), ta: () => new TapTa(mau, ti), ve: () => new VeDuong(mau, ti), hinh: () => new NetThu(ti), dang: () => new TaoDang(ti) })[st.tro]();
 
 /* ---------- Nút chọn ---------- */
 function nut(box, ds, dang, chon, khoa = () => false) { box.replaceChildren(...ds.map(([k, chu]) => { const b = Object.assign(document.createElement('button'), { className: 'gb light sm', textContent: chu, onclick: () => { chon(k); [...box.children].forEach((q) => q.setAttribute('aria-pressed', q === b)); } }); b.setAttribute('aria-pressed', k === dang); b.disabled = khoa(k); return b; })); }
@@ -67,7 +68,7 @@ async function baiThu() {
   for (let k = st.gia ? 2 : 6; k > 0; k--) { lenh(`Vào chỗ, còn ${k}`, 'làm theo chữ hiện trên màn hình'); keu(440); await cho(1000); if (!con()) return; }
   if (bs[0].phach) { let t = performance.now() / 1000 + 0.05; for (const b of bs) { b.tu = t; t += b.giay; } st.bai.lich = bs; st.nguoi.forEach((q) => { q.toi = 0; }); }
   for (const b of bs) {
-    st.bai.i++; st.bai.tu = b.tu ?? performance.now() / 1000; if (!b.phach) { st.nguoi.forEach((q) => q.cham.buoc(b)); keu(b.muc ? 760 : 520); } if (st.gia) dong(b.gia, b.tu); let go = b.moc == null;
+    st.bai.i++; st.bai.b = b; st.bai.tu = b.tu ?? performance.now() / 1000; if (!b.phach) { st.nguoi.forEach((q) => q.cham.buoc(b)); keu(b.muc ? 760 : 520); } if (st.gia) dong(b.gia, b.tu); let go = b.moc == null;
     for (;;) { const s = performance.now() / 1000 - st.bai.tu; if (s >= b.giay) break; if (!go && s >= b.moc) { go = true; keu(880, 0.08); } b.huong == null ? lenh(b.noi, b.nho, Math.max(0, s / b.giay)) : lenh(); /* đang chạy mũi tên thì nhìn mũi tên, không che chữ */ await cho(b.phach ? 12 : 40); if (!con()) return; } fps.push(mat.so.fps);
   }
   if (st.bai.lich) await cho(300); // hình cuối từ camera còn đang trên đường tới
@@ -86,8 +87,8 @@ $('#kq button').onclick = () => $('#kq').close();
 /* ---------- Người giả ---------- */
 function dong(the, tu) { const g = st.gia; g.cu = g.the; g.the = the; g.tu = tu ? tu * 1000 : performance.now(); }
 /** Trò 5: hai tay nắm nhau đang ở đâu so với vai. Vẽ ra 0,17 giây, thu về 0,24 giây. */
-function tayNoi(g) { const e = g.the, s = (performance.now() - g.tu) / 1000; if (e.xoay) { const a = s * e.xoay * Math.PI * 2; return [Math.sin(a) * 0.2, -0.2 - Math.cos(a) * 0.16]; } if (e.ve == null) return e.noi || st.tro === 've' ? [0, -0.22] : null; const u = s - e.moc + 0.07, d = u < 0 ? 0 : u < 0.17 ? Math.sin(u / 0.17 * Math.PI / 2) : u < 0.41 ? 1 - Math.sin((u - 0.17) / 0.24 * Math.PI / 2) : 0, a = e.ve * Math.PI / 180; return [Math.sin(a) * d * 0.26, -0.22 + Math.cos(a) * d * 0.26]; }
-function veGia() { const g = st.gia, k = Math.min(1, (performance.now() - g.tu) / 300), so = (n) => (g.cu[n] ?? 0) + ((g.the[n] ?? 0) - (g.cu[n] ?? 0)) * k; g.g.ve(Array.from({ length: st.n }, (_, i) => ({ x: (i - (st.n - 1) / 2) * (st.n === 2 ? 1.6 : 0.82) + so('di'), xa: (st.n > 1 || HAI.has(st.tro) ? 3.4 : 3) - so('toi'), cao: [1.2, 1.32, 1.08, 1.4][i], ao: ['#3d6fb0', '#c8443a', '#3f9a55', '#e0a030'][i], quay: so('quay'), tan: so('tan'), sang: so('sang'), buoc: so('buoc'), nam: so('nam'), nhay: so('nhay'), tay: g.the.tay, noi: g.the.tay ? null : tayNoi(g) }))); }
+function tayNoi(g) { const e = g.the, s = (performance.now() - g.tu) / 1000; if (e.xoay) { const a = s * e.xoay * Math.PI * 2; return [Math.sin(a) * 0.2, -0.2 - Math.cos(a) * 0.16]; } if (e.hinh) { /* trò 6: chụm tay 0,45 giây, vẽ 1,1 giây, dừng một chút rồi tách */ const D = duongHinh(e.hinh), n = D.length - 1, u = Math.max(0, Math.min(n - 1e-4, (s - 0.45) / 1.1 * n)), k = Math.floor(u), f = u - k; return s > 1.9 ? null : [(D[k][0] + (D[k + 1][0] - D[k][0]) * f) * 0.3, -0.13 - (D[k][1] + (D[k + 1][1] - D[k][1]) * f) * 0.3]; } if (e.ve == null) return e.noi || st.tro === 've' ? [0, -0.22] : null; const u = s - e.moc + 0.07, d = u < 0 ? 0 : u < 0.17 ? Math.sin(u / 0.17 * Math.PI / 2) : u < 0.41 ? 1 - Math.sin((u - 0.17) / 0.24 * Math.PI / 2) : 0, a = e.ve * Math.PI / 180; return [Math.sin(a) * d * 0.26, -0.22 + Math.cos(a) * d * 0.26]; }
+function veGia() { const g = st.gia, k = Math.min(1, (performance.now() - g.tu) / 300), so = (n) => (g.cu[n] ?? 0) + ((g.the[n] ?? 0) - (g.cu[n] ?? 0)) * k; g.g.ve(Array.from({ length: st.n }, (_, i) => ({ x: (i - (st.n - 1) / 2) * (st.n === 2 ? 1.6 : 0.82) + so('di'), xa: (st.n > 1 || HAI.has(st.tro) ? 3.4 : 3) - so('toi'), cao: [1.2, 1.32, 1.08, 1.4][i], ao: ['#3d6fb0', '#c8443a', '#3f9a55', '#e0a030'][i], quay: so('quay'), tan: so('tan'), sang: so('sang'), buoc: so('buoc'), nam: so('nam'), nhay: so('nhay'), tay: g.the.tay, noi: g.the.tay ? null : tayNoi(g), goc: g.the.dang ? gocVe(g.the.dang, g.the.lat) : null }))); }
 
 /* ---------- Vẽ ---------- */
 const XUONG = [[11, 12], [11, 23], [12, 24], [23, 24], [11, 13], [13, 15], [12, 14], [14, 16], [23, 25], [25, 27], [24, 26], [26, 28]];
@@ -95,7 +96,7 @@ function ve(now) {
   if (!st.chay) return; requestAnimationFrame(ve); const v = mat.video, W = soi.width = mat.so.rong || 1280, H = soi.height = mat.so.cao || 720; const dt = Math.min(0.05, (now - (ve.cu ?? now)) / 1000); ve.cu = now;
   // soi gương lúc vẽ thôi: khớp xương vẫn tính theo hình gốc. Camera tự lật rồi thì không lật nữa.
   c.save(); if (!st.lat) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(v, 0, 0, W, H); c.restore(); if (st.n > 1) { c.fillStyle = 'rgb(255 255 255/.35)'; for (let i = 1; i < st.n; i++) c.fillRect(W * i / st.n - 2, 0, 4, H); }
-  if (st.tro === 've') bangMui(W, H);
+  if (st.tro === 've') bangMui(W, H); if (st.tro === 'hinh' || st.tro === 'dang') bangLo(W, H);
   st.nguoi.forEach((q, i) => {
     if (q.p) { const P = q.p.diem.map((d) => [(1 - d[0]) * W, d[1] * H, d[3]]), d = W / 1280; for (const vien of [true, false]) for (const [a, b] of XUONG) { if (Math.min(P[a][2], P[b][2]) < 0.35) continue; c.strokeStyle = vien ? MUC : a % 2 && b % 2 && a !== 23 && b < 23 ? TRAI : !(a % 2) && !(b % 2) && b < 23 ? PHAI : MAU[i]; c.lineWidth = (vien ? 15 : 8) * d; c.lineCap = 'round'; c.beginPath(); c.moveTo(P[a][0], P[a][1]); c.lineTo(P[b][0], P[b][1]); c.stroke(); } for (const [k, m, chu] of [[15, TRAI, 'T'], [16, PHAI, 'P']]) { if (P[k][2] < 0.35) continue; c.fillStyle = m; c.strokeStyle = MUC; c.lineWidth = 5 * d; c.beginPath(); c.arc(P[k][0], P[k][1], 23 * d, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.font = `800 ${28 * d}px Baloo`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(chu, P[k][0], P[k][1] + 2 * d); } }
     HINH[st.tro](q, q.cv.getContext('2d'), dt, i);
@@ -131,7 +132,22 @@ function duongMui(g, l, now, { da = {}, nay = 0, mau = '#5b6fd0' } = {}) {
 }
 /** Bản to bên trái hình camera, đứng xa ba mét vẫn thấy. */
 function bangMui(W, H) { const k = H / 300, now = performance.now() / 1000; c.save(); c.scale(k, k); c.translate(-110, 0); c.beginPath(); c.rect(110, 0, 140, 300); c.clip(); c.fillStyle = 'rgb(38 48 94/.92)'; c.fillRect(110, 0, 140, 300); duongMui(c, hangMui(now), now, { nay: st.nguoi[0]?.nhay?.nay ?? 0 }); c.restore(); }
+/* Trò 6: hình đang phải làm. Trong bài thử thì theo bài, lúc tập tự do thì 4 giây đổi một hình. */
+const LO = Object.keys(HINH6), LOD = Object.entries(DANG).flatMap(([d, o]) => (o.lat ? [[d, false], [d, true]] : [[d, false]]));
+function loDang() { const b = st.bai ? st.bai.b : null; if (st.bai) return b?.hinh ? { hinh: b.hinh } : b?.dang ? { dang: b.dang, lat: b.lat } : null; if (st.buoc !== 'nghi') return null; const k = Math.floor(performance.now() / 4000), d = LOD[k % LOD.length], lo = st.tro === 'hinh' ? { hinh: LO[k % LO.length] } : { dang: d[0], lat: d[1] }; if (st.gia && st.giaK !== k) { st.giaK = k; dong(lo); } return lo; }
+const netLo = (g, p, x, y, s, m, w) => { g.lineCap = g.lineJoin = 'round'; for (const [mau, r] of [[MUC, w + 9], [m, w]]) { g.strokeStyle = mau; g.lineWidth = r; g.beginPath(); p.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](x + a * s, y + b * s)); g.stroke(); } };
+/** Người que theo tám góc, đứng như soi gương: tay trái ở bên trái hình. */
+function nguoiQue(g, goc, x, y, s, m, w) { const D = (a, l) => [Math.sin(a * Math.PI / 180) * l, -Math.cos(a * Math.PI / 180) * l], noi = (S, a, b, l) => { if (a == null) return [S]; const [p, q] = D(a, l), E = [S[0] + p, S[1] + q]; if (b == null) return [S, E]; const [u, v] = D(b, l); return [S, E, [E[0] + u, E[1] + v]]; }, chi = [noi([-0.13, -0.3], goc[0], goc[1], 0.28), noi([0.13, -0.3], goc[2], goc[3], 0.28), noi([-0.08, 0.2], goc[4], goc[5], 0.32), noi([0.08, 0.2], goc[6], goc[7], 0.32)].filter((l) => l.length > 1), than = [[0, -0.3], [0, 0.2]]; for (const [mau, r] of [[MUC, w + 9], [m, w]]) { g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = mau; for (const [l, k] of [[than, r * 1.9], ...chi.map((l) => [l, r])]) { g.lineWidth = k; g.beginPath(); l.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](x + a * s, y + b * s)); g.stroke(); } g.beginPath(); g.arc(x, y - 0.55 * s, 0.13 * s + (r - w) / 2, 0, 7); g.fill(); } }
+/** Bảng hình: một người thì ở bên trái, hai người thì ở giữa, bốn người thì nhỏ lại và nằm trên cao, để không che ai. */
+function bangLo(W, H) { const lo = loDang(); if (!lo) return; const s = H * [0, 0.42, 0.36, 0, 0.24][st.n], x = st.n > 1 ? W / 2 : s * 0.62, y = st.n > 2 ? s * 0.68 : H * 0.52; c.fillStyle = 'rgb(52 28 84/.9)'; c.fillRect(x - s * 0.62, y - s * 0.68, s * 1.24, s * 1.36); if (lo.hinh) netLo(c, duongHinh(lo.hinh), x, y, s * 0.68, '#ffd23a', s * 0.1); else nguoiQue(c, gocVe(lo.dang, lo.lat), x, y - s * 0.05, s * 0.68, '#ffd23a', s * 0.055); }
 const HINH = {
+  hinh(q, g, dt, i) {
+    const r = q.r, lo = loDang()?.hinh; g.clearRect(0, 0, 360, 300); g.fillStyle = MAU[i]; g.fillRect(6, 6, 348, 288); g.fillStyle = 'rgb(30 20 50/.6)'; g.fillRect(6, 6, 348, 288); if (r?.vuon) q.net6 = { p: r.net[0], muc: lo ? mucNet(r.net, lo) : null, t: 1.2, ten: lo }; const n = q.net6; if (n) n.t -= dt; const song = r?.but && r.p.length > 1, p = song ? r.p : n && n.t > 0 ? n.p : null;
+    if (p?.length > 1) { const X = p.map((k) => k[0]), Y = p.map((k) => k[1]), [a, b, d, e] = [Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)], s = 200 / Math.max(0.35, b - a, e - d); netLo(g, p.map(([u, v]) => [u - (a + b) / 2, v - (d + e) / 2]), 180, 150, s, song ? '#fff6e2' : n.muc ? '#ffd23a' : '#b9aabb', 16); } if (!song && n?.t > 0 && n.muc != null) chuTo(g, ['Chưa đúng', 'Tốt', 'Rất tốt', 'Tuyệt vời'][n.muc], 180, 50, n.muc ? '#ffd23a' : '#fff'); chu(q, !r ? 'Không thấy' : r.nam ? 'Đang nắm tay' : 'Hai tay rời nhau', !r ? 'đứng vào khung hình' : lo ? `vẽ ${TEN_HINH[lo]}` : '');
+  },
+  dang(q, g, dt, i) {
+    const r = q.r, lo = loDang(); g.clearRect(0, 0, 360, 300); g.fillStyle = MAU[i]; g.fillRect(6, 6, 348, 288); g.fillStyle = 'rgb(30 20 50/.6)'; g.fillRect(6, 6, 348, 288); const k = r?.goc && lo?.dang ? chamDang(r.goc, lo.dang, { lat: lo.lat }) : null; if (r?.goc) nguoiQue(g, r.goc, 180, 158, 190, k?.muc ? '#ffd23a' : '#fff6e2', 13); if (k) chuTo(g, ['Chưa đúng', 'Tốt', 'Rất tốt', 'Tuyệt vời'][k.muc], 180, 40, k.muc ? '#ffd23a' : '#fff', 30); chu(q, !r ? 'Không thấy' : lo?.dang ? `${DANG[lo.dang].ten}${lo.lat ? ', đổi bên' : ''}` : 'Đang nhìn', !r ? 'đứng vào khung hình' : k && !k.muc && k.te != null ? `lệch nhất: ${TEN_KHUC[k.te]}` : '');
+  },
   ve(q, g, dt, i) {
     const r = q.r, now = performance.now() / 1000, e = (q.nhay ??= { da: {}, no: null, dem: [0, 0, 0, 0], lien: 0, vet: [] }), l = hangMui(now), bai = st.bai; if (e.bai !== bai) Object.assign(e, { bai, da: {}, dem: [0, 0, 0, 0], lien: 0 });
     const ra = (m, muc) => { e.da[m.k] = muc; e.dem[muc]++; e.lien = muc === 3 ? e.lien + 1 : 0; no(e, NHIP[muc].ten, ['#ff9a8a', '#d9b3ff', '#8fd0ff', '#ffcf3a'][muc]); if (muc) e.nay = 1; };

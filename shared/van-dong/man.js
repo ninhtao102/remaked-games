@@ -42,6 +42,8 @@ export function taoVanDong({ M, khep, xepGhe, xe = false, cau = 'Đứng trướ
   VD.doi = () => pad().filter((p) => !VD.cho.some((c) => c.p === p));
   /** Có bạn vận động nào đang ngồi chơi mà không đứng trong khung hình. `can`: trò chỉ cần các làn này. */
   VD.thieu = (can = null) => VD.cho.some((c) => c.p?.vd && !c.p.online && (!can || can.includes(c.p.lan)));
+  /** Trò phải dang tay mà hai bạn đang đứng sát nhau. */
+  VD.gan = () => !!VD.vd?.xa && VD.vd.n > 1 && VD.vd.cach() < 1;
   VD.tat = () => { VD.hong = 0; VD.vd?.dong(); VD.vd = null; VD.cho = []; };
   addEventListener('pagehide', () => { if (muonCam()) VD.vd?.tha(); else VD.vd?.dong(); });
   const loi = (n) => (e) => { VD.hong = VD.cho.length ? n : 0; const vang = !!e?.vang; ui.banner(vang ? 'Không thấy ai nên đã tắt camera' : n ? 'Camera vừa bị ngắt, máy chơi hộ' : 'Camera vừa bị ngắt', 3, true); noi(vang ? CAU.vangCam : CAU.ngatCam, { can: true }); sfx('lost'); };

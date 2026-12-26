@@ -8,7 +8,7 @@ Bộ web game chơi chung trong nhà cho trẻ con. TV hoặc máy tính là mà
 |---|---|---|---|
 | [Nón Bay](#nón-bay) | Đấu trường ném nón | 1 đến 8 | Chơi được trọn vẹn |
 | [Xích Lô Thần Tốc](#xích-lô-thần-tốc) | Đua xích lô, chia màn hình | 1 đến 4 | Chơi được trọn vẹn |
-| [Baby Mango: New World Adventure](#baby-mango-new-world-adventure) | 43 mini game theo chuyện Tây Du | 1 đến 4 | Xong trò 1 đến 5, đang làm từng trò |
+| [Baby Mango: New World Adventure](#baby-mango-new-world-adventure) | 43 mini game theo chuyện Tây Du | 1 đến 4 | Xong trò 1 đến 6, đang làm từng trò |
 
 Thiếu người thì máy vào chơi cùng.
 
@@ -85,7 +85,7 @@ Em bé Xoài và các bạn đi thỉnh kinh qua 43 mini game. Trước khi chơ
 - **Phiêu lưu:** đi theo chuyện, 36 trò chia bốn chương.
 - **Tiệc:** chơi theo giờ, tự xếp danh sách trò, hoặc chọn đúng một trò.
 
-Trò nào làm xong thì sáng lên trong menu. Hiện có trò 1, 2, 3 và 4.
+Trò nào làm xong thì sáng lên trong menu. Hiện có trò 1 đến 6.
 
 ### Trò 1: Chui ra từ trứng đá
 
@@ -153,6 +153,27 @@ Hai đội thi nhảy trên bãi biển đêm. Mũi tên chạy từ biển vào
 | Màn hướng dẫn | Phần XOAY | Đội thắng |
 |---|---|---|
 | ![Cách chơi trò 5 bằng hai ngón cái](docs/anh/baby-mango-nhay-bien-cach-choi.webp) | ![Bốn bạn xoay trên sàn ô màu](docs/anh/baby-mango-nhay-bien-xoay.webp) | ![Đội Hổ ăn mừng bên bờ biển](docs/anh/baby-mango-nhay-bien-an-mung.webp) |
+
+### Trò 6: Lẻn vào âm phủ
+
+Bốn bạn nhảy vào hố lửa ở cổng âm phủ rồi rơi mãi trong lòng núi. Cứ một lúc lại có một bức tường đá lao tới, trên tường khoét một cái lỗ. Vẽ đúng hình cái lỗ thì chui lọt, vẽ sai hoặc vẽ chậm thì đâm sầm vào tường. Hết 20 bức thì rơi tới đáy, ai nhiều điểm nhất thắng.
+
+![Bốn bạn đang rơi, hai bạn vừa vẽ xong chữ L trước khi tường tới](docs/anh/baby-mango-am-phu.webp)
+
+- Trên điện thoại dùng **một ngón vẽ thẳng lên màn hình**, chạm là đặt bút, nhấc ngón là xong. Vẽ sai thì vẽ lại ngay, kịp thì vẫn qua.
+- Vẽ càng giống càng nhiều điểm, "Tuyệt vời" liền nhau thì được cộng thêm. Đâm tường không mất điểm, không ai bị loại.
+- Có tám hình, từ gạch thẳng tới bậc thang. Tường tới ngày càng nhanh.
+
+| Miệng hố lửa | Màn hướng dẫn | Bạn thắng dưới đáy hố |
+|---|---|---|
+| ![Đếm ngược bên hố lửa trước cổng âm phủ](docs/anh/baby-mango-am-phu-mieng-ho.webp) | ![Cách chơi trò 6 bằng một ngón tay](docs/anh/baby-mango-am-phu-cach-choi.webp) | ![Bạn số 1 thắng, bốn bạn đứng trên bệ đá giữa dung nham](docs/anh/baby-mango-am-phu-an-mung.webp) |
+
+Chơi trước camera thì chọn một trong hai kiểu:
+
+- **Vẽ hình**, tới bốn bạn: nắm hai tay lại rồi vẽ theo cái lỗ, tách hai tay ra là vẽ xong.
+- **Tạo dáng**, tới hai bạn: cả người xếp theo cái lỗ hình người, có chữ T, chữ Y, side squat, lunge ngang và nhiều dáng khác.
+
+![Kiểu Tạo dáng, hình người màu vàng nhắc dáng cần xếp](docs/anh/baby-mango-am-phu-tao-dang.webp)
 
 Danh sách 43 trò và tiến độ: [docs/games/em-be-xoai.md](docs/games/em-be-xoai.md).
 
