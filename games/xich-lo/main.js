@@ -15,6 +15,7 @@ import { makeXeMau } from '/shared/art/xe-mau.js';
 import { HD, O_CHOI, O_MAU, buocNao, giayVanDong, oThe } from '/shared/art/bang-van-dong.js';
 import { HERO } from '/shared/roster.js';
 import { Khung } from '/shared/khung.js';
+import { CAU, CO_TEN, docHuongDan, noi } from '/shared/doc.js';
 import { taoVanDong } from '/shared/van-dong/man.js';
 import { DUONG } from './duong.js';
 import { Race, LEVELS, LAPS, ITEMS, CUP, clockText, addCup, cupOrder } from './luat.js';
@@ -64,15 +65,15 @@ async function sanSang(who = null) {
 /** Tờ hướng dẫn trước cuộc đua đầu tiên: xe mẫu chạy ngay trên đường sắp đua. Mỗi bạn cua thử một cái mỗi bên là xong. */
 async function tapLai(v) {
   const l = people.filter((p) => p.vd), ai = l.map((p) => CHO_NGOI.findIndex((c) => c.color === p.color)), xe = makeXeMau({ duong: world.track, loai: KIND[HERO[l[0].animal].world], nguoi: l[0].animal, color: l[0].color, v }), to = makeToMau(HD.xe, { buocNao, oThe, O_MAU }), cam = new THREE.PerspectiveCamera(72, 16 / 9, 0.4, 1000), thu = l.map(() => new Set()), xong = l.map(() => 0); let t = 0, cho = 1.4, het; const ket = new Promise((r) => { het = r; }), R = renderer, full = () => R.setViewport(0, 0, innerWidth, innerHeight);
-  scene.add(xe.root); xe.tick(0.01, 0, buocNao(HD.xe, 0)); input.layout(PADS.tap); VD.vd.dung('xe'); sfx('open');
+  scene.add(xe.root); xe.tick(0.01, 0, buocNao(HD.xe, 0)); input.layout(PADS.tap); VD.vd.dung('xe'); sfx('open'); const dh = docHuongDan(HD.xe, 'xe'); let lui = false; VD.kieu = 'cho';
   await khep(() => {
     M.man = { tick(dt) {
-      t += dt; xe.tick(dt, t, to.tick(dt, t)); world.update(dt, stage.time); if (!VD.on || t > 60 || (t > 1.5 && !ui.menu && input.players.some((p) => p.aHit))) { het(); return; }
+      t += dt; xe.tick(dt, t, to.tick(dt, t)); world.update(dt, stage.time); if (t > 0.3) dh.buoc(buocNao(HD.xe, t).i); if (!ui.menu && VD.hit.some((e) => e.bam === 've')) { sfx('back'); lui = true; het(); return; } if (!VD.on || t > 60 || (t > 1.5 && !ui.menu && input.players.some((p) => p.aHit))) { het(); return; }
       l.forEach((p, i) => { if (p.online && p.ga && p.x) thu[i].add(Math.sign(p.x)); if (thu[i].size === 2 || (p.online === false && t > 20)) { if (!xong[i]) sfx('ok', { x: i ? 0.4 : -0.4 }); xong[i] = Math.min(1, xong[i] + dt * 5 + 0.01); } }); if (xong.every((k) => k >= 1) && (cho -= dt) < 0) het();
     }, ve3d() { R.shadowMap.autoUpdate = false; full(); xe.cam(cam); khung.ong(cam, 640 - O_CHOI.x - O_CHOI.w / 2, 360 - O_CHOI.y - O_CHOI.h / 2); R.render(scene, cam); R.shadowMap.autoUpdate = true; to.ve(R, (o) => khung.o(o)); full(); } };
     khung.dat((c) => { giayVanDong(c, HD.xe, { t, xong, ai, den: false }); xe.over(c, O_CHOI); });
   });
-  await ket; VD.vd?.dung(null); await dongMan(); xe.root.removeFromParent(); free(xe.root); free(to.scene); renderer.shadowMap.needsUpdate = true;
+  await ket; VD.kieu = null; if (!lui) noi(CAU.duoc); VD.vd?.dung(null); await dongMan(); xe.root.removeFromParent(); free(xe.root); free(to.scene); renderer.shadowMap.needsUpdate = true; return !lui;
 }
 /** Đèn báo camera tránh bảng nhỏ của từng kiểu chia màn. */
 const DEN = [{ x: 1032, y: 8, s: 1 }, { x: 520, y: 662, s: 1 }, { x: 556, y: 92, s: 0.7 }, { x: 556, y: 250, s: 0.7 }, { x: 556, y: 236, s: 0.7 }];
@@ -96,7 +97,7 @@ const ON = {
   hit(e, c) { hear(c, { bun: 'squelch', mit: 'hit', ong: 'buzz' }[e.kind] ?? 'hit', 0.9); hear(c, 'spin', 0.8); show.burst(c.d, c.off, { mit: ['#b8d84a', '#8cc152', '#ffe36b'], bun: ['#94603a', '#6f4426', '#b8875a'], ong: ['#ffd23f', '#2b2118', '#ffffff'] }[e.kind], 26, 6.5); input.buzz(mine(e.i), 260, { fx: 'hit' }); kick(e.i, 0.35); hud.say(c, { mit: 'Trúng mít!', bun: 'Trượt bùn!', ong: 'Ong đốt!' }[e.kind], { color: '#ffffff' }); if (e.by !== e.i && race.cars[e.by]) { hud.say(race.cars[e.by], 'Trúng rồi!'); input.buzz(mine(e.by), 60, { fx: 'point', text: 'Trúng!' }); } },
   wet(e, c) { hear(c, 'rain', 0.8); hud.say(c, 'Mưa rồi!', { color: '#a8dcff' }); input.buzz(mine(e.i), 120); }, block(e, c) { hear(c, 'shieldBreak', 0.9); show.burst(c.d, c.off, ['#f1dca0', '#e8d5a8', '#ffffff'], 20, 6, 0.16, 2.4); hud.say(c, 'Chắn được!', { color: '#8ff0c8' }); input.buzz(mine(e.i), 90); },
   off(e, c) { hear(c, 'whooshIn', 0.4); }, knock(e) { const near = race.cars.reduce((a, b) => (Math.abs(race.gap(b.d, e.d)) < Math.abs(race.gap(a.d, e.d)) ? b : a)); hear(near, 'knockWood', 0.7); show.burst(e.d, e.off, '#b8d84a', 5, 3, 0.1); }, gone(e) { if (e.kind === 'mit') show.burst(e.d, e.off, ['#b8d84a', '#ffe36b'], 14, 5); },
-  lap(e, c) { if (!eye(e.i)) return; hear(c, 'bell', 1); hud.say(c, e.lap === race.laps ? 'Vòng cuối!' : `Vòng ${e.lap}`, { big: e.lap === race.laps }); input.buzz(mine(e.i), 70, { fx: 'point', text: e.lap === race.laps ? 'Vòng cuối!' : `Vòng ${e.lap}` }); },
+  lap(e, c) { if (!eye(e.i)) return; if (e.lap === race.laps && !race.daNoi) { race.daNoi = true; noi(CAU.vongCuoi); } hear(c, 'bell', 1); hud.say(c, e.lap === race.laps ? 'Vòng cuối!' : `Vòng ${e.lap}`, { big: e.lap === race.laps }); input.buzz(mine(e.i), 70, { fx: 'point', text: e.lap === race.laps ? 'Vòng cuối!' : `Vòng ${e.lap}` }); },
   finish(e, c) { if (!eye(e.i)) return; hud.finish(c); sfx(e.place === 1 ? 'win' : 'stars', { vol: 0.9 }); voice(people[e.i].animal, { vol: 0.8 }); show.burst(c.d + 1, c.off, PCOLORS, 46, 8, 0.2, 1.5); input.buzz(mine(e.i), 300, { fx: e.place <= 3 ? 'win' : 'point', text: 'Hạng ' + e.place }); },
   place(e, c) { if (!eye(e.i) || race.t < 2) return; if (e.to < e.from && (c.saidAt ?? -9) < race.t - 1.2) { c.saidAt = race.t; hear(c, 'plus', 0.7); } if (e.to === 1) { hear(c, 'crown', 0.8); hud.say(c, 'Dẫn đầu!'); } },
 };
@@ -127,17 +128,17 @@ async function run(def, level, who, tag = '', wait = []) {
   clear(); people = who; const lan = (i) => (who[i].vd ? who[i].lan : 9), humans = who.map((p, i) => (p.bot ? -1 : i)).filter((i) => i >= 0).sort((a, b) => lan(a) - lan(b) || a - b), views = humans.length ? humans : [0], base = want(), v = near(ART.duong[def.id], views.length > 2 && AUTO && !forced ? Math.min(base, 2) : base), vx = near(ART.xe.tre, views.length > 1 && AUTO && !forced ? Math.min(base, 2) : base), vd = near(ART.do.ot, base);
   world = buildDuong(def.id, scene, v); lightDuong(def.id, { scene, sun, hemi }); world.root.traverse((o) => { if (o.isInstancedMesh && o.count === world.gifts.length) o.castShadow = false; }); // giỏ bị nhặt mất thì bóng không được ở lại
   sun.shadow.mapSize.setScalar(v > 1 ? 4096 : 2048); sun.shadow.map?.dispose(); sun.shadow.map = null; renderer.shadowMap.needsUpdate = true;
-  if (VD.on && daTap !== VD.cho && who.some((p) => p.vd)) { daTap = VD.cho; await renderer.compileAsync?.(scene, lead ??= new THREE.PerspectiveCamera(60, 1.7, 0.4, 1000)).catch(() => {}); await tapLai(vx); await frames(4); }
+  if (VD.on && daTap !== VD.cho && who.some((p) => p.vd)) { daTap = VD.cho; await renderer.compileAsync?.(scene, lead ??= new THREE.PerspectiveCamera(60, 1.7, 0.4, 1000)).catch(() => {}); if (!await tapLai(vx)) { daTap = null; cover.remove(); clear(); phase = 'menu'; return null; } await frames(4); }
   const as = OPT['xl.assist'], assist = as === 'on' ? Math.max(0.75, LEVELS[level].assist) : as === 'off' ? 0 : null; race = new Race(world.track, { level, assist, items: THINGS, cars: who.map((p) => ({ bot: !!p.bot, tre: p.vd ? 0.25 : 0 })) });
   show = new Show({ scene, race, people, v: vx, vd: views.length > 1 ? Math.min(vd, 2) : vd, far: [26, 17, 12, 12][views.length - 1] }); thin = new Thin(world.root, views.length > 2 ? { ink: 26, small: 60 } : views.length > 1 ? { ink: 45, small: 95 } : { ink: 80, small: 170 }); rects = split(views.length); eyes = views.map((i) => new Eye(race.cars[i], world.track)); hud = new Hud({ race, people, rects, eyes }); hud.root.hidden = true; show.warm(THINGS); window.__game.v = [v, vx, vd];
   gauge.ratio = Math.min(gauge.ratio, views.length > 2 ? 1.25 : 1.6); gauge.t = performance.now() + 6000; renderer.setPixelRatio(gauge.ratio); renderer.setSize(innerWidth, innerHeight, false);
   phase = 'intro'; lead = new THREE.PerspectiveCamera(40, 1, 0.4, 1000); const L = LOOK[def.id].cam, aim = (k) => { const a = L[5] ? (k - 0.5) * L[5] : 0.5 + k * 1.1, q = L[0] * (1 - k * 0.22); lead.position.set(L[2] + Math.sin(a) * q, L[1] * (1 - k * 0.2), L[4] + Math.cos(a) * q); lead.lookAt(L[2], L[3], L[4]); }; aim(0); show.update(0.016); eyes.forEach((w) => w.update(1, 1.7));
   await renderer.compileAsync?.(scene, lead).catch(() => {}); stage.render = draw; await frames(3); show.cool(); cover.remove();
-  music('arena'); ambient(AIR[def.id] ?? []); sfx('whoosh'); const card = document.createElement('div'); card.className = 'xl-gt'; card.innerHTML = `${tag ? `<small>${tag}</small>` : ''}<h1>${def.name}</h1>${wait.length ? `<p>Lượt sau: ${wait.map((p) => esc(p.name)).join(', ')}</p>` : ''}`; document.querySelector('#ui').append(card);
+  music('arena'); ambient(AIR[def.id] ?? []); sfx('whoosh'); noi(def.name, { cho: 0.4 }); const card = document.createElement('div'); card.className = 'xl-gt'; card.innerHTML = `${tag ? `<small>${tag}</small>` : ''}<h1>${def.name}</h1>${wait.length ? `<p>Lượt sau: ${wait.map((p) => esc(p.name)).join(', ')}</p>` : ''}`; document.querySelector('#ui').append(card);
   let skip = false; const watch = setInterval(() => { skip ||= input.players.some((p) => p.aHit); }, 8); for (let t = 0; t < 3.4 && !skip; t += 0.016) { aim(t / 3.4); await ui.sleep(0.016); } clearInterval(watch); card.remove();
   phase = 'grid'; hud.root.hidden = false; VD.vd?.dung('xe'); VD.den = DEN[views.length]; input.layout(PADS.race); ui.canPause = true; eyes.forEach((w) => { w.y = null; }); for (const w of eyes) hud.say(w.car, esc(people[w.car.i].name), { secs: 1.6, color: people[w.car.i].color }); await ui.sleep(1.1); race.t = -2.25; await ui.countdown(); race.go(); phase = 'race'; sfx('bell');
   // chờ người thật về hết; bạn cuối còn ở quá xa thì đợi tối đa 40 giây kể từ khi bạn đầu về
-  for (let left = 40; !race.humansDone && left > 0;) { await ui.sleep(0.1); if (eyes.some((w) => w.car.done != null)) left -= 0.1; if (left < 10.05 && left > 9.9) ui.banner('Còn 10 giây', 1, true); } const late = race.cars.filter((c) => eye(c.i) && c.done == null).map((c) => c.i);
+  for (let left = 40; !race.humansDone && left > 0;) { await ui.sleep(0.1); if (eyes.some((w) => w.car.done != null)) left -= 0.1; if (left < 10.05 && left > 9.9) { ui.banner('Còn 10 giây', 1, true); noi(CAU.muoiGiay); } } const late = race.cars.filter((c) => eye(c.i) && c.done == null).map((c) => c.i);
   await ui.sleep(late.length ? 0.6 : 2.6); phase = 'end'; ui.canPause = false; for (const i of late) race.cars[i].bot = true; race.settle(); VD.vd?.dung(null); return { race, late, order: race.order.map((c) => c.i) };
 }
 const line = (i, place, value) => { const p = people[i]; return { p: { name: p.name, animal: p.animal, color: p.color, bot: p.bot }, place, value }; };
@@ -145,29 +146,29 @@ async function done(o) { hud.root.hidden = true; VD.den = DEN[0]; music('win'); 
 
 async function single(def, level) {
   for (;;) {
-    await sanSang(); const { racers, wait } = crew(), r = await run(def, level, grid(racers), LEVELS[level].name, wait), win = people[r.order[0]]; addStars(3);
+    await sanSang(); const { racers, wait } = crew(), r = await run(def, level, grid(racers), LEVELS[level].name, wait); if (!r) return 1; const win = people[r.order[0]]; addStars(3);
     const rows = r.order.map((i, k) => line(i, k + 1, r.late.includes(i) ? 'chưa về' : clockText(race.cars[i].done ?? 0)));
-    const k = await done({ title: esc(win.name) + ' về nhất!', rows, stars: 3, options: [{ icon: 'retry', title: wait.length ? 'Đổi lượt, đua tiếp' : 'Đua lại', color: 'var(--la)' }, { icon: 'map', title: 'Đổi đường', color: 'var(--lam)' }, { icon: 'home', title: 'Về sảnh', color: 'var(--do)' }] }); if (k === 0) continue; clear(); if (k === 2) goHome(); return k;
+    const k = await done({ title: esc(win.name) + ' về nhất!', doc: [CO_TEN.nhat(win.name), CAU.voTay], rows, stars: 3, options: [{ icon: 'retry', title: wait.length ? 'Đổi lượt, đua tiếp' : 'Đua lại', color: 'var(--la)' }, { icon: 'map', title: 'Đổi đường', color: 'var(--lam)' }, { icon: 'home', title: 'Về sảnh', color: 'var(--do)' }] }); if (k === 0) continue; clear(); if (k === 2) goHome(); return k;
   }
 }
 async function cup(c, level) {
   for (;;) {
     await sanSang(); const { racers, wait } = crew(), who = grid(racers); let table = [];
     for (let n = 0; n < c.ids.length; n++) {
-      if (n) await sanSang(who); const r = await run(ROADS.find((d) => d.id === c.ids[n]), level, who, `${c.name}, đường ${n + 1}/${c.ids.length}`, wait); addCup(table, r.race); const last = n === c.ids.length - 1, o = cupOrder(table), rows = o.map((q, k) => line(q.i, k + 1, q.total)); if (last) addStars(6);
-      const k = await done({ title: last ? `${esc(people[o[0].i].name)} đoạt cúp!` : `Sau đường ${n + 1}/${c.ids.length}`, rows, stars: last ? 6 : 0, options: last ? [{ icon: 'retry', title: 'Đua lại cúp', color: 'var(--la)' }, { icon: 'map', title: 'Chọn lại', color: 'var(--lam)' }, { icon: 'home', title: 'Về sảnh', color: 'var(--do)' }] : [{ icon: 'play', title: 'Đường tiếp theo', color: 'var(--la)' }, { icon: 'home', title: 'Về sảnh', color: 'var(--do)' }] });
+      if (n) await sanSang(who); const r = await run(ROADS.find((d) => d.id === c.ids[n]), level, who, `${c.name}, đường ${n + 1}/${c.ids.length}`, wait); if (!r) return 1; addCup(table, r.race); const last = n === c.ids.length - 1, o = cupOrder(table), rows = o.map((q, k) => line(q.i, k + 1, q.total)); if (last) addStars(6);
+      const k = await done({ doc: last ? [CO_TEN.cup(people[o[0].i].name), CAU.voTay] : `Hết đường ${n + 1}!`, title: last ? `${esc(people[o[0].i].name)} đoạt cúp!` : `Sau đường ${n + 1}/${c.ids.length}`, rows, stars: last ? 6 : 0, options: last ? [{ icon: 'retry', title: 'Đua lại cúp', color: 'var(--la)' }, { icon: 'map', title: 'Chọn lại', color: 'var(--lam)' }, { icon: 'home', title: 'Về sảnh', color: 'var(--do)' }] : [{ icon: 'play', title: 'Đường tiếp theo', color: 'var(--la)' }, { icon: 'home', title: 'Về sảnh', color: 'var(--do)' }] });
       if (last) { if (k === 0) break; clear(); if (k === 2) goHome(); return k; } if (k === 1) { clear(); goHome(); return 2; }
     }
   }
 }
 
 async function main() {
-  await document.fonts.load('800 40px Baloo', 'Xích').catch(() => {}); const bg = new Image(); bg.src = shot(ROADS[0].id); scene.background = new THREE.Color('#2f7fa6');
+  await document.fonts.load('800 40px Baloo', 'Xích').catch(() => {}); const bg = new Image(); bg.src = shot(ROADS[0].id); scene.background = new THREE.Color('#2f7fa6'); let moiVao = true; if (await VD.tuSanh() || VD.mo) { await dongMan(); input.layout(PADS.menu); }
   for (;;) {
     phase = 'menu'; music('hub'); ambient([]); input.layout(PADS.menu); const back = document.createElement('div'); back.className = 'xl-cho'; back.style.cssText = `background-image:url(${shot(ROADS[Math.floor(Math.random() * ROADS.length)].id)});z-index:0`; document.querySelector('#ui').append(back); let mode, level, pickAt = -1;
     try {
       for (;;) {
-        mode = await ui.choose({ title: 'Xích Lô Thần Tốc', sub: 'Xe tự chạy, bạn chỉ cần lái. Giữ B khi vào cua để lấy đà, bấm A để dùng đồ.', options: [{ art: `<img alt="" src="${shot(ROADS[0].id)}">`, title: 'Đua một đường', text: `${LAPS} vòng, 8 xe`, color: '#ee4b33' }, { art: icon('cup'), title: 'Cúp Làng', text: `Ba đường, cộng điểm ${CUP.slice(0, 4).join('-')}…`, color: '#ff9f1c', off: !CUPS.length }, VD.the()] }); if (mode < 0) { goHome(); return; } if (mode === 2) { await VD.menu(); await dongMan(); input.layout(PADS.menu); continue; }
+        mode = await ui.choose({ title: 'Xích Lô Thần Tốc', doc: moiVao && !VD.on ? ['Xích Lô Thần Tốc', CAU.hdXe] : 'Xích Lô Thần Tốc', sub: VD.on ? 'Xe tự chạy, bạn chỉ cần lái kiểu võ' : 'Xe tự chạy, bạn chỉ cần lái. Giữ B khi vào cua để lấy đà, bấm A để dùng đồ.', options: [{ art: `<img alt="" src="${shot(ROADS[0].id)}">`, title: 'Đua một đường', text: `${LAPS} vòng, 8 xe`, color: '#ee4b33' }, { art: icon('cup'), title: 'Cúp Làng', text: `Ba đường, cộng điểm ${CUP.slice(0, 4).join('-')}…`, color: '#ff9f1c', off: !CUPS.length }, ...(VD.co ? [VD.the()] : [])] }); moiVao = false; if (mode < 0) { goHome(); return; } if (mode === 2) { await VD.menu(); await dongMan(); input.layout(PADS.menu); continue; }
         const hot = (n) => `<span class="xl-ot">${`<img alt="" src="${pic('ot')}">`.repeat(n)}</span>`; const l = await ui.choose({ title: 'Chạy nhanh cỡ nào?', options: [{ art: hot(1), title: 'Dễ', text: OPT['xl.assist'] === 'off' ? 'Chạy từ từ, hợp với bé nhỏ' : 'Có hỗ trợ lái, hợp với bé nhỏ', color: '#43b649' }, { art: hot(2), title: 'Vừa', text: 'Tự lái hoàn toàn, máy đua khá', color: '#ff9f1c' }, { art: hot(3), title: 'Nhanh', text: 'Rất nhanh, máy đua giỏi', color: '#ee4b33' }] }); if (l < 0) continue; level = ['de', 'vua', 'nhanh'][l];
         pickAt = mode === 0 ? await ui.choose({ title: 'Chọn đường đua', dense: true, options: ROADS.map((d) => ({ art: `<img alt="" src="${shot(d.id)}">`, title: d.name, text: 'Mức ' + d.level.toLowerCase(), color: { 'Dễ': '#43b649', 'Vừa': '#ff9f1c', 'Khó': '#ee4b33' }[d.level] })) }) : await ui.choose({ title: 'Chọn cúp', options: CUPS.map((c) => ({ art: `<span class="xl-ba">${c.ids.map((id) => `<img alt="" src="${shot(id)}">`).join('')}</span>`, title: c.name, text: c.text, color: c.color })) }); if (pickAt >= 0) break;
       }

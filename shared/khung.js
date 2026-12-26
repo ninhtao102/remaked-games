@@ -8,7 +8,7 @@ export class Khung {
     const vua = () => { const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio, 1.6); this.k = Math.min(w / W, h / H); this.x0 = (w - W * this.k) / 2; this.y0 = (h - H * this.k) / 2; this.r = r; this.c.width = Math.round(w * r); this.c.height = Math.round(h * r); this.yen = false; }; addEventListener('resize', vua); vua();
   }
   /** Đổi lớp vẽ. `f(c)` trả về false thì để yên hình đó tới khi gọi `moi()`. */
-  dat(f) { this.f = f; this.yen = false; this.t0 = performance.now(); if (!f) this.x.clearRect(0, 0, this.c.width, this.c.height); }
+  dat(f) { this.f = f; this.yen = false; this.t0 = performance.now(); if (!f) { this.x.setTransform(1, 0, 0, 1, 0, 0); this.x.clearRect(0, 0, this.c.width, this.c.height); } }
   moi() { this.yen = false; }
   ve() { if (!this.f || this.yen) return; const c = this.x; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.c.width, this.c.height); const q = this.k * this.r; c.setTransform(q, 0, 0, q, this.x0 * this.r, this.y0 * this.r); this.yen = this.f(c) === false; }
   /** Cho ống kính nhìn đúng khung 16:9, lệch (dx, dy) điểm trong khung, phần dư của màn hình thấy thêm cảnh. */

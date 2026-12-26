@@ -55,7 +55,7 @@ Máy đo theo tỉ lệ người của từng bạn, lấy mẫu lúc giơ tay n
 | Tư thế | Ngồi | Đứng |
 |---|---|---|
 | **Co** | hai cổ tay chụm trước ngực, giữa hai vai, dưới cằm và trên hông | như ngồi, **hoặc** khom người, **hoặc** ngồi xổm |
-| **Vươn** | hai cổ tay cao hơn đỉnh đầu | như ngồi, **hoặc** đang ngồi xổm mà bật đứng thẳng dậy |
+| **Vươn** | hai cổ tay cao hơn đỉnh đầu | như ngồi. Đứng dậy mà chưa giơ tay thì chưa tính (sửa 26/12) |
 
 - Không cần chọn đứng hay ngồi, máy tự biết. Mỗi bạn một kiểu cũng được.
 - Phải co trước thì vươn mới tính. Vung tay lung tung giữa chừng không tính.
@@ -114,7 +114,7 @@ Vận động là đợt riêng, đã nối vào trò này 26/12, xem [kế ho�
 Nhân vật và 16 món đồ dùng lại của trò 1. Hình 3D có ba version như các game khác.
 
 ## Em tự đề xuất, anh sửa nếu không ưng
-1. Đang ngồi xổm mà bật đứng dậy thì tính là vươn, không bắt buộc giơ tay, vì anh ghi "tổng quát làm động tác deep squat".
+1. ~~Đang ngồi xổm mà bật đứng dậy thì tính là vươn.~~ Bỏ 26/12: anh đứng thử thì máy bắn sớm 1,4 giây. Chỉ tính lúc hai tay lên.
 2. Nhấc muộn hoặc không nhấc thì 0 điểm. Video gốc không có ai bị nên không biết bản gốc xử lý sao.
 3. Chọn trò và bấm menu vẫn bằng điện thoại, bàn phím hoặc tay cầm. Vận động chỉ dùng từ màn chọn nhân vật của trò tới hết trận.
 4. Phần nhận dáng làm thành khối dùng chung, để các trò sau và game khác lấy ra dùng.

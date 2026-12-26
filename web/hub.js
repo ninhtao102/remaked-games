@@ -10,6 +10,9 @@ import { icon } from '/shared/icons.js';
 import { juice, spark } from '/shared/juice.js';
 import { esc, UI } from '/shared/ui.js';
 import * as S from '/shared/season.js';
+import { CAU, im, noi } from '/shared/doc.js';
+import { taoLaiSan } from '/shared/van-dong/lai-san.js';
+import { camDaChon, loiCamera } from '/shared/van-dong/van-dong.js';
 
 const $ = (s) => document.querySelector(s);
 const ALL_GAMES = [
@@ -75,6 +78,25 @@ $('#mute').onclick = () => { if (asleep) { asleep = false; return; } toggleMute(
 /* ---------- Cài đặt: nút bánh răng, ☰ trên điện thoại, Start, Esc ---------- */
 const ui = new UI(input, stage);
 async function settings() { if (playing) return; if (ui.menu) { ui.settings(); return; } document.activeElement?.blur?.(); $('#ui').hidden = false; await ui.settings(); $('#ui').hidden = true; }
+/* ---------- Điều khiển bằng người: bấm nút Vận động một lần, rồi chọn game, chơi, về sảnh đều bằng động tác (docs/15-dieu-khien-va-giong-doc.md) ---------- */
+const nutTren = () => ['#cai', '#vd', '#mute'].map($).filter((e) => !e.hidden), TEN_NUT = { cai: 'Cài đặt', vd: 'Tắt camera', mute: 'Tắt tiếng' };
+/** Sảnh như một bảng chọn hai hàng: các game ở dưới, ba nút ở trên. */
+const SANH = {
+  i: 0, back: false, ready: 0, stuck: false, el: () => SANH.muc()[SANH.i], muc: () => [...cards, ...nutTren()],
+  move(d) { const l = SANH.muc(), n = cards.length, tren = SANH.i >= n; let i = SANH.i; if (d === 'left') i = Math.max(tren ? n : 0, i - 1); if (d === 'right') i = Math.min(tren ? l.length - 1 : n - 1, i + 1); if (d === 'up' && !tren) i = n; /* lên là vào Cài đặt trước, không rơi ngay vào nút tắt camera */ if (d === 'down' && tren) i = Math.min(n - 1, 1); if (i === SANH.i) { sfx('edge'); return; } SANH.i = i; sfx('move'); SANH.paint(); noi(i < n ? GAMES[i].name : TEN_NUT[l[i].id], { cho: 0.18 }); },
+  choose() { const e = SANH.el(); SANH.ready = performance.now() + 600; spark(e, 16); sfx('ok'); e.click(); }, paint() { nutTren().forEach((e, k) => e.classList.toggle('chon', LAI.mo && SANH.i === cards.length + k)); },
+};
+const LAI = taoLaiSan({ ui, menu: () => (playing ? null : ui.menu ?? SANH), goc: true, den: { x: 838, y: 84, s: 1 }, o: { x: 6, y: 248 }, loi: (e) => { if (playing) return; sfx('lost'); noi(e?.vang ? CAU.vangCam : CAU.ngatCam); } }); let dangMo = false;
+const veVd = () => { const on = LAI.cam.on, b = $('#vd'); b.innerHTML = icon('vandong'); b.setAttribute('aria-pressed', on); b.classList.toggle('bat', on); b.classList.toggle('doi', dangMo); b.title = on ? 'Tắt camera' : 'Vận động bằng camera'; SANH.paint(); }; LAI.cam.doi = veVd; $('#vd').hidden = OPT['motion.webcam'] === false; veVd();
+async function vanDong() {
+  if (playing || ui.menu || dangMo) return; if (LAI.cam.on) { LAI.tha(); LAI.cam.dong(); sfx('back'); noi(CAU.tatCam); return; }
+  dangMo = true; veVd(); noi(CAU.moCam); const hoi = setTimeout(() => { if (!LAI.cam.on) noi(CAU.hoiCam); }, 5000); let hong = null; try { await LAI.bat(); } catch (e) { hong = e; } clearTimeout(hoi); dangMo = false; veVd();
+  if (!hong) { if (playing) return; SANH.i = Math.min(1, cards.length - 1); SANH.paint(); sfx('found'); noi(CAU.camMo); return; }
+  $('#ui').hidden = false; noi(CAU.hongCam); const k = await ui.choose({ title: 'Chưa mở được camera', doc: CAU.hongCam, sub: loiCamera(hong), options: [{ icon: 'retry', title: 'Thử lại', color: 'var(--la)' }, { icon: 'back', title: 'Thôi', color: 'var(--lam)' }] }); $('#ui').hidden = true; if (k === 0) { camDaChon(''); vanDong(); }
+}
+$('#vd').onclick = vanDong;
+/* tiếng vừa được phép phát thì chào một câu, mỗi buổi một lần */
+const chaoNha = () => { if (!audioOn() || playing || sessionStorage.getItem('doc.chao')) return; sessionStorage.setItem('doc.chao', '1'); removeEventListener('muted', chaoNha); setTimeout(() => { if (!LAI.cam.on && !dangMo && !playing) noi(CAU.chao, { nhe: true }); }, 700); }; addEventListener('muted', chaoNha);
 input.onMenu = settings; $('#cai').innerHTML = icon('cog'); $('#cai').onclick = settings;
 $('#full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}));
 document.addEventListener('keydown', (e) => { if (playing || ui.menu) return; const i = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code); if (GAMES[i]) play(GAMES[i]); if (e.code === 'KeyF') $('#full').click(); });
@@ -92,7 +114,7 @@ const CANDY = { 'em-be-xoai': 'var(--la)', 'non-bay': 'var(--do)', 'xich-lo': 'v
 $('#cards').innerHTML = GAMES.map((g, i) => `<button class="gb card" style="--c:${CANDY[g.id]}"><span class="emb">${icon(g.id)}</span><span class="txt"><strong>${g.name}</strong><span class="say">${g.text}</span></span><span class="go">${icon('play')}</span><span class="num">${icon('users')}${g.num}</span></button>`).join('');
 const cards = [...document.querySelectorAll('.card')]; cards.forEach((c, i) => { c.onclick = () => play(GAMES[i]); });
 function play(g) {
-  if (playing) return; playing = true; sfx('whoosh'); music(null); ambience(); input.join = false; const r = cards[GAMES.indexOf(g)].getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  if (playing) return; playing = true; im(); LAI.tha(); LAI.cam.nho = null; sfx('whoosh'); music(null); ambience(); input.join = false; const r = cards[GAMES.indexOf(g)].getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
   iris(false, x, y).then(() => { const f = $('#game'); let done = false; const show = () => { if (!done) { done = true; iris(true); } }; f.onload = () => { f.contentWindow?.focus(); show(); }; f.src = `/games/${g.id}/`; f.hidden = false; $('#hub').hidden = true; setTimeout(show, 6000); });
 }
 let leaving = false;
@@ -102,7 +124,7 @@ addEventListener('message', async (e) => {
   const f = $('#game'); f.onload = null; f.src = 'about:blank'; f.hidden = true; $('#hub').hidden = false; window.focus();
   // người mới vào giữa game đã được ghi trong sessionStorage
   for (const r of JSON.parse(sessionStorage.getItem('roster') || '[]')) if (!input.find(r.key)) input.add(r.key, r.name, r.animal, true);
-  playing = false; input.join = true; input.layout(LAYOUT); for (const p of input.players) if (p.key.startsWith('pad:')) input.send({ t: 'color', id: p.key.slice(4), color: p.color }); // game có thể đã đổi màu tay cầm theo chỗ ngồi
+  playing = false; LAI.cam.nho = null; if (LAI.cam.on) LAI.bat().catch(() => {}); SANH.ready = performance.now() + 700; input.join = true; input.layout(LAYOUT); for (const p of input.players) if (p.key.startsWith('pad:')) input.send({ t: 'color', id: p.key.slice(4), color: p.color }); // game có thể đã đổi màu tay cầm theo chỗ ngồi
   music('hub'); refresh(); ambience(); iris(true);
 });
 
@@ -135,7 +157,7 @@ $('#view').addEventListener('pointerdown', (e) => { let best = null, d = innerHe
 let flash = 0, nextFlash = 5;
 stage.loop((dt) => {
   input.poll(); if (playing && !$('#game').hidden) return;
-  if (!world) return; const busy = !!ui.menu; ui.update(dt); measure(); const t = stage.time, w = world; syncActors(); near = null;
+  if (!world) return; const busy = !!ui.menu; LAI.nhip(dt); ui.update(dt); measure(); const t = stage.time, w = world; syncActors(); near = null;
   for (const p of input.players) {
     const a = actors.get(p.key); if (!a) continue; const m = a.mesh, px = busy ? 0 : p.x, py = busy ? 0 : p.y, sp = Math.hypot(px, py); // đang mở Cài đặt thì nhân vật đứng yên
     m.position.x += (px * 6 + a.kx) * dt; m.position.z += (a.kz - py * 6) * dt; a.kx = damp(a.kx, 0, 7, dt); a.kz = damp(a.kz, 0, 7, dt); const q = Math.hypot(m.position.x / 15.8, m.position.z / 10.2); if (q > 1) { m.position.x /= q; m.position.z /= q; } m.position.z = Math.max(m.position.z, -3.4);
@@ -144,7 +166,7 @@ stage.loop((dt) => {
     if (a.y > 0 || a.vy > 0) { a.vy -= 22 * dt; a.y = Math.max(0, a.y + a.vy * dt); if (a.y === 0) { a.vy = 0; const { x, z } = m.position, [s, c] = ground(x, z); sfx('land', { x: x / 16 }); sfx(s, { x: x / 16 }); rings.go(x, 0, z, '#ffffff', 1.5, 0.4); if (SMALL) puffs.burst(x, 0.1, z, c, 9, 2.6, 0.12, 5); } } else if (sp > 0.25) footfall(a, sp, dt); m.position.y = a.y; m.pose(dt, { speed: sp, air: a.y > 0.05 });
     const g = GAMES.find((g) => Math.hypot(m.position.x - g.x, m.position.z - g.z - 1.6) < 1.9) ?? null; if (g !== a.gate) { a.gate = g; if (g) { sfx('gate', { x: g.x / 16 }); rings.go(g.x, 0.05, g.z + 1.6, '#ffd640', 3, 0.7); } } if (g) { near = g; if (p.aHit && !busy && !playing) { spark(cards[GAMES.indexOf(g)], 18); play(g); } }
   }
-  bumps(); GAMES.forEach((g, i) => { cards[i].classList.toggle('near', near === g); if (g.ring) g.ring.material.opacity = near === g ? 1 : 0.55 + Math.sin(t * 3 + i) * 0.2; });
+  bumps(); GAMES.forEach((g, i) => { cards[i].classList.toggle('near', near === g || (LAI.mo && !ui.menu && SANH.i === i)); if (g.ring) g.ring.material.opacity = near === g ? 1 : 0.55 + Math.sin(t * 3 + i) * 0.2; });
   if (w.cfg.weather === 'storm') { nextFlash -= dt; if (nextFlash < 0) { nextFlash = rand(5, 12); flash = 1; sfx('thunder'); } } flash = damp(flash, 0, 5, dt); sun.intensity = w.sun + flash * 3; animateHub(w, dt, t, flash);
   puffs.update(dt); rings.update(dt);
   hubCamera(w, camera, t);
@@ -152,4 +174,4 @@ stage.loop((dt) => {
 const pullWeather = async () => { try { live = await (await fetch('/api/weather')).json(); } catch { live = null; } };
 (async () => { drawQR(); await Promise.race([document.fonts.load('800 40px Baloo', 'Xóm Quậy'), new Promise((r) => setTimeout(r, 1500))]).catch(() => {}); refresh(); await pullWeather(); refresh(); })();
 setInterval(() => { if (!playing) refresh(); }, 30e3); setInterval(pullWeather, 15 * 60e3); setInterval(drawQR, 60e3);
-input.layout(LAYOUT); music('hub'); window.__hub = { actors, gauge, get v() { return hubV(); }, input, stage, GAMES, play, force, refresh };
+input.layout(LAYOUT); music('hub'); window.__hub = { LAI, SANH, ui, actors, gauge, get v() { return hubV(); }, input, stage, GAMES, play, force, refresh };

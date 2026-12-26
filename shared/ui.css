@@ -115,8 +115,8 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--cham);outline-o
 @media (max-aspect-ratio:115/100){#ui .ketqua{grid-template:auto 40vh 1fr auto/1fr}#ui .bang{grid-area:3/1;--cao:min(64px,calc((34vh - (var(--n) - 1)*1.2vh)/var(--n)))}}
 /* ---------- Bảng Cài đặt (shared/caidat.js) ---------- */
 #ui .caidat{z-index:4;background:rgb(30 20 12/.55)}
-#ui .caidat .bang{width:min(760px,92vw);max-width:none;padding:48px 28px 26px;display:grid;gap:15px;animation:bat .32s cubic-bezier(.2,1.5,.4,1) both}
-.muc{display:flex;align-items:center;gap:12px;min-height:82px;padding:9px 18px 11px 14px;border-radius:22px;background:#fffdf6;box-shadow:0 0 0 3px #d9bb84}
+#ui .caidat .bang{width:min(812px,94vw);max-width:none;padding:44px 28px 20px;display:grid;gap:10px;animation:bat .32s cubic-bezier(.2,1.5,.4,1) both}
+.muc{display:flex;align-items:center;gap:12px;min-height:64px;padding:5px 18px 7px 14px;border-radius:22px;background:#fffdf6;box-shadow:0 0 0 3px #d9bb84}
 .muc>.ico{flex:none;width:46px;height:46px}
 .muc>strong{flex:none;width:9.2em;font:800 24px/1.1 var(--display)}
 .muc .chinh{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:15px}
@@ -137,7 +137,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--cham);outline-o
 .caidat.tat [data-k=vol] .cot i.day{background:#c9b995}
 .caidat .xong{--r:22px;justify-self:center;min-width:220px;font-size:26px;padding:10px 28px 12px;margin-top:4px}
 .caidat .xong.sel{outline:6px solid var(--vang);outline-offset:5px}
-@media (min-width:1700px) and (min-height:950px){#ui .caidat :is(.bang,.keys){zoom:1.38}} /* TV: ngồi xa vẫn đọc được */
+@media (min-width:1700px) and (min-height:950px){#ui .caidat :is(.bang,.keys){zoom:1.3}} /* TV: ngồi xa vẫn đọc được */
 @media (max-width:760px){.muc{flex-wrap:wrap}.muc .chinh{flex-basis:100%;justify-content:center}}
 @media (max-height:600px){#ui .caidat .bang{gap:9px;padding:36px 22px 14px}.muc{min-height:64px;padding-block:5px 7px}#ui .caidat .keys{display:none}}
 /* ---------- Bảng điểm lúc đang chơi ---------- */
@@ -163,3 +163,24 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--cham);outline-o
 #ui .keys{color:var(--giay);font-weight:700;font-size:18px;margin:6px 0 0;text-shadow:0 2px 3px var(--than);display:flex;align-items:center;gap:22px}
 #ui .keys span{display:flex;align-items:center}
 @media (prefers-reduced-motion:reduce){#ui .opts .opt{animation:none}#ui .ketqua *{animation:none!important}#ui .banner{animation:none}#ui .opt,.gb{transition:none}.gb.shine::after,.gb.sel::after,#ui .opt.sel .art .ico,#ui .caidat .bang{animation:none}.muc .gat i{transition:none}}
+
+/* số to trên ô chọn, Baby Mango và màn chọn số bạn vận động dùng chung */
+.bm-so{font:800 clamp(44px,11vh,96px)/1 var(--display);color:#fff;-webkit-text-stroke:.16em var(--than);paint-order:stroke fill}
+.dense .bm-so{font-size:clamp(34px,8vh,70px)}
+
+/* ---------- Lái bằng người và giọng đọc (docs/15-dieu-khien-va-giong-doc.md) ---------- */
+.vonggiu{position:absolute;inset:-14px;z-index:3;border-radius:34px;padding:10px;pointer-events:none;background:conic-gradient(#38b54a calc(var(--giu,0)*1turn),transparent 0);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);filter:drop-shadow(0 0 0 #2b1a22) drop-shadow(0 0 2px #2b1a22)}
+.round>.vonggiu{border-radius:50%}
+.muc{position:relative}
+#ui .keys .cuchi{display:block;width:620px;max-width:92vw;height:auto}
+@media (min-width:1700px) and (min-height:950px){#ui .keys .cuchi{width:860px}}
+.caidat .muc.hep{min-height:62px;padding-block:5px 7px}
+.muc .muctoc{display:flex;gap:5px}
+.muc .muctoc i{width:26px;height:20px;border-radius:7px;background:#e6d3ac;box-shadow:inset 0 0 0 2.5px var(--than);cursor:pointer}
+.muc .muctoc i.day{background:linear-gradient(180deg,#ffdf6b,#ff9f1c)}
+.muc .chu{min-width:5.2em;text-align:center;font:800 21px/1 var(--display);padding-top:.1em}
+.caidat.imdoc :is([data-k=docam],[data-k=doctoc]) :is(.cot,.muctoc) i.day{background:#c9b995}
+/* chừa chỗ cho bảng cầm lái ở góc dưới bên phải */
+.lai #ui .screen:not(.ketqua,.caidat){padding-bottom:19vh}
+/* đang lái bằng người mà không ai đụng chuột thì giấu chuột */
+.anchuot,.anchuot *{cursor:none!important}

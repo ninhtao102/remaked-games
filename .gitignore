@@ -6,3 +6,5 @@ data/
 shared/music/*.mp3
 # mô hình nhận dáng của Google, tải bằng node tools/tai-van-dong.mjs
 shared/van-dong/mo-hinh/
+# bộ đọc VieNeu cài trên máy, xem tools/doc-giong.py
+.giong/

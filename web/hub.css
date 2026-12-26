@@ -53,3 +53,12 @@ html,body{height:100%;overflow:hidden;background:#87b8c9}
 @keyframes lac{0%,55%,100%{rotate:0deg}62%,78%{rotate:-13deg}70%,86%{rotate:13deg}}
 #mute.xin::after{content:"Bấm để bật tiếng";position:absolute;inset:auto;right:-4px;top:calc(100% + 11px);width:max-content;height:auto;opacity:1;background:var(--vang);color:var(--than);border:3px solid var(--than);border-radius:12px;padding:4px 11px;font:800 16px/1.2 var(--display);z-index:3}
 @media (prefers-reduced-motion:reduce){#mute.xin,#who .moi,.chop{animation:none}.chop{display:none}}
+/* nút Vận động và lái bằng người, docs/15-dieu-khien-va-giong-doc.md */
+#vd{position:relative}
+#vd.bat{--c:var(--do)}
+#vd.bat::after{content:"";position:absolute;inset:auto;right:-3px;top:-3px;width:16px;height:16px;opacity:1;border-radius:50%;background:#ff4a3a;box-shadow:0 0 0 3px var(--than);animation:den 1.2s ease-in-out infinite}
+@keyframes den{50%{opacity:.35}}
+#vd.doi{animation:lac 1s ease-in-out infinite}
+#sky .chon{outline:6px solid var(--vang);outline-offset:4px}
+.card{position:relative}
+@media (prefers-reduced-motion:reduce){#vd.bat::after,#vd.doi{animation:none}}

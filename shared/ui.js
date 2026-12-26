@@ -4,6 +4,7 @@ import { shake } from './fx.js';
 import { icon, medal, crown } from './icons.js';
 import { juice, spark, boing } from './juice.js';
 import { openSettings } from './caidat.js';
+import { CAU, noi } from './doc.js';
 
 const root = document.querySelector('#ui');
 if (root && !root.hidden) juice({ sfx, stars: false }); // sảnh tự gắn riêng
@@ -29,26 +30,26 @@ export class UI {
       if (p.bHit && m.back && performance.now() > m.ready) { sfx('back'); m.choose(-1); return; }
     }
   }
-  /** options: [{art,icon,title,text,color,off}], `off` là chưa chọn được. Trả về vị trí được chọn, -1 là quay lại. Không có art thì thành nút dài. */
-  choose({ title, sub = '', options, dense = false, back = true, start = 0, keys = true }) {
+  /** options: [{art,icon,title,text,color,off,doc}], `off` là chưa chọn được, `doc` là câu đọc lên nếu khác chữ trên màn hình. Trả về vị trí được chọn, -1 là quay lại. Không có art thì thành nút dài. */
+  choose({ title, sub = '', options, dense = false, back = true, start = 0, keys = true, doc = title }) {
     return new Promise((done) => {
       const s = el(`<div class="screen"><h1 class="title">${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}<div class="opts ${dense ? 'dense' : ''}">${options.map((o, i) => `<button class="gb opt quiet ${o.art ? '' : 'bar'} ${o.off ? 'khoa' : ''}" style="--c:${o.color ?? 'var(--la)'};--i:${i}">${o.art ? `<div class="art">${o.art}</div>` : icon(o.icon)}<strong>${o.title}</strong>${o.text ? `<span>${o.text}</span>` : ''}<b class="key">A</b></button>`).join('')}</div>${keys ? `<p class="keys"><span>Cần để chọn</span><span><b class="key">A</b>đồng ý</span>${back ? '<span><b class="key b">B</b>quay lại</span>' : ''}</p>` : ''}</div>`);
-      root.append(s); sfx('open'); const btns = [...s.querySelectorAll('.opt')], prev = this.menu;
-      const menu = this.menu = { i: start, back, ready: performance.now() + 250,
+      root.append(s); sfx('open'); const btns = [...s.querySelectorAll('.opt')], prev = this.menu, cau = (o) => o?.doc ?? o?.title; if (this.lai?.on) { const h = this.lai.dongNhac(back); if (keys) s.querySelector('.keys').replaceChildren(h); }
+      const menu = this.menu = { i: start, back, ready: performance.now() + 250, el: () => btns[menu.i],
         paint: () => btns.forEach((b, i) => b.classList.toggle('sel', i === menu.i)),
         move: (d) => {
           const top = (b) => b.offsetTop, cur = btns[menu.i]; let n = menu.i;
           if (d === 'left') n = Math.max(0, n - 1); if (d === 'right') n = Math.min(btns.length - 1, n + 1);
           if (d === 'up' || d === 'down') { const c = btns.map((b, i) => ({ i, dy: top(b) - top(cur), dx: Math.abs(b.offsetLeft - cur.offsetLeft) })).filter((o) => (d === 'up' ? o.dy < -5 : o.dy > 5)).sort((a, b) => Math.abs(a.dy) - Math.abs(b.dy) || a.dx - b.dx)[0]; if (c) n = c.i; }
-          if (n !== menu.i) { menu.i = n; sfx('move'); menu.paint(); } else if (!menu.stuck) { menu.stuck = true; sfx('edge'); shake(cur, 5); } // hết đường: kêu một lần cho tới khi thả cần
+          if (n !== menu.i) { menu.i = n; sfx('move'); menu.paint(); noi(cau(options[n]), { cho: 0.18 }); } else if (!menu.stuck) { menu.stuck = true; sfx('edge'); shake(cur, 5); } // hết đường: kêu một lần cho tới khi thả cần
         },
         choose: (i) => { if (options[i]?.off) { sfx('edge'); shake(btns[i], 6); menu.ready = performance.now() + 250; return; } if (i >= 0) { sfx('ok'); spark(btns[i], 16); } s.remove(); this.menu = prev; done(i); } };
-      btns.forEach((b, i) => { b.onclick = () => menu.choose(i); b.onpointerenter = () => { if (menu.i !== i) sfx('move'); menu.i = i; menu.paint(); }; });
-      menu.paint();
+      btns.forEach((b, i) => { b.onclick = () => menu.choose(i); /* chuột nằm yên mà menu hiện ra ngay dưới thì không tính */ b.onpointermove = (e) => { if ((e.movementX || e.movementY) && menu.i !== i) { sfx('move'); noi(cau(options[i]), { cho: 0.25 }); } menu.i = i; menu.paint(); }; });
+      menu.paint(); noi([].concat(doc, cau(options[menu.i])), { cho: 0.2 });
     });
   }
   banner(text, secs = 1, small = false) { const b = el(`<div class="banner ${small ? 'small' : ''}">${text}</div>`); root.append(b); this.sleep(secs).then(() => b.remove()); return b; }
-  async countdown() { for (const n of ['3', '2', '1']) { sfx('count'); sfx('drum', { vol: 0.6 }); this.banner(n, 0.7); await this.sleep(0.75); } sfx('go'); sfx('drum'); this.banner('ĐI!', 0.7); }
+  async countdown() { for (const [n, c] of [['3', 'ba'], ['2', 'hai'], ['1', 'mot']]) { noi(CAU[c]); sfx('count'); sfx('drum', { vol: 0.6 }); this.banner(n, 0.7); await this.sleep(0.75); } noi(CAU.di); sfx('go'); sfx('drum'); this.banner('ĐI!', 0.7); }
   /** Bảng điểm trên cùng khi đang chơi. `goal`: mốc thắng, để vẽ vạch tiến độ. `teams`: [{name,color}] thì gộp theo phe, mỗi người cần có `team`. */
   chips(list, { goal = 0, teams = null } = {}) {
     this.hud?.remove(); const pod = (p, i) => `<span class="pod" data-i="${i}" style="--c:${p.color}">${face(p.animal)}</span>`, last = [];
@@ -63,14 +64,14 @@ export class UI {
   clock() { const c = el('<div class="clock"></div>'); root.append(c); return { set: (s) => { const t = String(Math.max(0, Math.ceil(s))); if (c.textContent !== t) { c.textContent = t; if (s <= 10) boing(c); c.classList.toggle('gap', s <= 3); } }, remove: () => c.remove() }; }
   /** Màn kết quả: bục trao giải bên trái, bảng xếp hạng bên phải (docs/10-bang-xep-hang.md).
       rows đã xếp hạng: [{ p: {name, animal, color, bot, team}, place, value }], value là số hoặc chữ (giờ đua). teams: [{name,color,value}] khi đấu theo phe. */
-  async results({ title, rows, unit = 'điểm', teams = null, world, stars = 0, options = [{ icon: 'play', title: 'Tiếp tục' }] }) {
+  async results({ title, doc = title, rows, unit = 'điểm', teams = null, world, stars = 0, options = [{ icon: 'play', title: 'Tiếp tục' }] }) {
     const { openPodium } = await import('./podium.js'), win = teams ? rows.filter((r) => r.place === 1) : rows.slice(0, 3);
     const pod = openPodium(this.stage, { who: win.map((r) => ({ ...r.p, place: r.place })), team: !!teams, world });
     const max = Math.max(1, ...rows.map((r) => (typeof r.value === 'number' ? r.value : 0))), num = (v) => (typeof v === 'number' ? `<b data-to="${v}">0</b><small>${unit}</small>` : `<b>${esc(v)}</b>`);
     const N = teams ? 2 : rows.length, late = (i) => (0.35 + (N - 1 - i) * Math.min(0.28, 1.5 / N)).toFixed(2);
     const line = (r, i) => `<li class="hang h${Math.min(r.place, 4)}" style="--c:${r.p.color};--d:${late(i)}s;--v:${typeof r.value === 'number' ? r.value / max : 1}">${medal(r.place)}<span class="pod">${face(r.p.animal)}</span><span class="ten"><strong>${esc(r.p.name)}</strong>${r.p.bot ? '<em>máy</em>' : ''}<i class="moc"></i></span><span class="diem">${num(r.value)}</span></li>`;
     const flock = (t, k) => { const l = rows.filter((r) => r.p.team === k), pl = l[0].place; return `<li class="hang phe h${pl}" style="--c:${t.color};--d:${late(pl - 1)}s;--o:${pl}">${medal(pl)}<span class="ten"><strong>${esc(t.name)}</strong><span class="ca">${l.map((r) => `<span class="ban"><span class="pod">${face(r.p.animal)}</span>${esc(r.p.name)}</span>`).join('')}</span></span><span class="diem">${num(t.value)}</span></li>`; };
-    const p = this.choose({ title, options, back: false, keys: false }), s = root.lastElementChild; s.classList.add('ketqua'); s.querySelector('.opts').classList.add('dense');
+    const p = this.choose({ title, doc, options, back: false, keys: false }), s = root.lastElementChild; s.classList.add('ketqua'); s.querySelector('.opts').classList.add('dense');
     s.querySelector('.title').after(el(`<section class="bang" style="--n:${N}"><h2><span>${teams ? 'Hai phe' : 'Bảng xếp hạng'}</span></h2><ol>${teams ? teams.map(flock).join('') : rows.map(line).join('')}</ol>${stars ? `<p class="thuong"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7l13 28 31 4-23 21 6 31-27-15-27 15 6-31L6 39l31-4z" fill="#ffc93a" stroke="#2b2118" stroke-width="7" stroke-linejoin="round"/></svg>+${stars} sao cho sảnh</p>` : ''}</section>`));
     this.menu.ready = performance.now() + 2200; // chờ thả đủ ba bạn xuống bục, bấm vội không bị trôi mất
     for (const li of s.querySelectorAll('.hang')) { const b = li.querySelector('[data-to]'); if (!b) continue; const to = Number(b.dataset.to), from = performance.now() + parseFloat(li.style.getPropertyValue('--d')) * 1000 + 180, run = (t) => { if (!b.isConnected) return; const k = Math.min(1, Math.max(0, (t - from) / 700)); b.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(run); }; requestAnimationFrame(run); setTimeout(() => { b.textContent = to; }, from + 900 - performance.now()); }
@@ -86,7 +87,7 @@ export class UI {
     if (!this.canPause || this.paused) return;
     this.paused = this.stage.paused = true; duck(true); sfx('back'); let i = 0;
     for (;;) {
-      i = await this.choose({ title: 'Nghỉ chút nha', options: [{ icon: 'play', title: 'Chơi tiếp', color: 'var(--la)' }, { icon: 'cog', title: 'Cài đặt', color: 'var(--tim)' }, { icon: 'retry', title: 'Chơi lại từ đầu', color: 'var(--lam)' }, { icon: 'home', title: 'Về sảnh', color: 'var(--do)' }], back: true, start: i });
+      i = await this.choose({ title: 'Nghỉ chút nha', doc: CAU.tamDung, options: [{ icon: 'play', title: 'Chơi tiếp', color: 'var(--la)' }, { icon: 'cog', title: 'Cài đặt', color: 'var(--tim)' }, { icon: 'retry', title: 'Chơi lại từ đầu', color: 'var(--lam)' }, { icon: 'home', title: 'Về sảnh', color: 'var(--do)' }], back: true, start: i });
       if (i !== 1) break; duck(false); await this.settings(); duck(true); // nghe đúng mức thật khi đang chỉnh
     }
     if (i === 2) location.reload(); else if (i === 3) goHome();

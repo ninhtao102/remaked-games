@@ -8,17 +8,19 @@
 
 export const SO = {
   thang: 8, het: 60, nhay: 45, // độ: dưới mức này coi như thẳng; xoay thật bấy nhiêu là hết cỡ 90; đổi bên quá gắt thì nghi máy nhìn nhầm
+  tay: [-0.3, -0.6], // trò 1 và lúc nhận nhân vật: người thật giơ tay chỉ tới ngang mặt (đo anh 26/12), nên qua vai là giơ, xuống dưới vai là hạ
   gio: 0.36, ha: 0.12, mo: 0.45, // cổ tay cao hơn mũi bao nhiêu phần thân thì là giơ, thấp hơn mức nào thì là hạ; dưới độ rõ này thì chưa dám đổi
-  doi: 0.15, // giây chờ trước khi tin là chỉ có một tay
+  doi: 0.3, // giây chờ trước khi tin là chỉ có một tay: anh đổi tay mất tới 0,3 đến 0,5 giây (đo 26/12)
   dang: 1.15, khep: 0.95, ben: 0.91, day: 0.94, // squat sang bên: hai bàn chân cách nhau hơn mấy phần thân thì chỉ cần hông hạ tới mức này
   nga: [0.15, 0.09, 0.3], // squat sang bên, lunge ngang: hông dồn về một chân mấy phần thân thì bắt đầu cua, thôi cua, cua gắt
   buoc: [0.42, 0.3, 0.75], hep: 0.85, che: 0.45, // lunge tới: chân trước cách chân sau mấy phần thân, cũng ba mức; hai chân dang rộng hơn `hep` thì là xuống tấn, phải lệch hơn nữa mới tính
   tan: 0.86, dung: 0.89, // chân còn bao nhiêu phần so với lúc đứng thẳng thì là xuống tấn, là đứng dậy
   duoi: 0.86, gap: 0.8, hon: 0.18, chac: 0.06, // tay thẳng tới mức nào là duỗi, là gập; tay này phải thẳng hơn tay kia bao nhiêu mới là đấm; giữ bao lâu mới tin
   gat: 0.78, // tay kia phải gập, hoặc chúc xuống hơn mức này mới là gạt. Lunge làm một vai chúc xuống mà tay vẫn thẳng, không phải đấm
+  lech: [0.25, 0.17], // người thật gạt chỉ hạ tay lưng chừng (đo anh 26/12): tay này thấp hơn tay kia chừng này là đấm, là thôi. Chỉ xét lúc chân không cua
   cheo: 38, vua: 0.6, // độ đấm chéo để cua gắt; cua vừa là mấy phần tay lái
   nghi: 0.5, // vươn xong bao lâu mới được tính co lại
-  drift: 0.5, lo: 0.6, // giữ cua gắt bao lâu thì drift; lỡ thế bao lâu thì xe chưa chậm
+  drift: 0.5, lo: 0.6, len: 1.5, // giữ cua gắt bao lâu thì drift; lỡ thế bao lâu thì xe chưa chậm
 };
 const MUI = 0, TAI = [7, 8], VAI = [11, 12], KHUYU = [13, 14], CO = [15, 16], HONG = [23, 24], CHAN = [27, 28]; // [trái, phải] của người chơi
 const giua = (l, [a, b]) => [0, 1, 2].map((k) => (l[a][k] + l[b][k]) / 2), kep = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), dai = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), DO = 180 / Math.PI;
@@ -63,11 +65,11 @@ export class Mau {
   get du() { return this.n >= 12; }
 }
 
-/** Tay nào đang giơ qua đầu. Mất dấu cổ tay thì giữ như cũ, vì lúc xoay ngang người thì thân che mất tay phía xa. */
+/** Tay nào đang giơ, theo hai mức [giơ, hạ]. Mất dấu cổ tay thì giữ như cũ, vì lúc xoay ngang người thì thân che mất tay phía xa. */
 export class GioTay {
-  constructor(ti = 16 / 9) { this.ti = ti; this.tay = [false, false]; }
+  constructor(ti = 16 / 9, muc = SO.tay) { this.ti = ti; this.muc = muc; this.tay = [false, false]; }
   xem(p) {
-    const T = than(p, this.ti), moc = p.diem[MUI][1]; [0, 1].forEach((i) => { const c = p.diem[CO[i]], cao = (moc - c[1]) / T; if (c[3] < SO.mo && !(cao > SO.gio)) return; if (cao > SO.gio) this.tay[i] = true; else if (cao < SO.ha) this.tay[i] = false; });
+    const T = than(p, this.ti), moc = p.diem[MUI][1]; [0, 1].forEach((i) => { const c = p.diem[CO[i]], cao = (moc - c[1]) / T; if (c[3] < SO.mo && !(cao > this.muc[0])) return; if (cao > this.muc[0]) this.tay[i] = true; else if (cao < this.muc[1]) this.tay[i] = false; });
     return this.tay;
   }
 }
@@ -94,7 +96,7 @@ export function canhTay(p, i) {
 
 /** Xích Lô kiểu võ: đấm bên nào, squat hay lunge sang bên nào thì cua bên đó. Tay với chân ngược nhau thì theo tay. */
 export class LaiVo {
-  constructor(mau, ti) { this.mau = mau; this.gio = new GioTay(ti); this.tan = this.ha = this.ben = false; this.the = 'buong'; this.lai = 0; this.tuCheo = null; this.tot = -9; this.len = false; this.thu = false; this.an = 0; this.day = 0; this.chanBen = 0; this.kieuChan = null; }
+  constructor(mau, ti) { this.mau = mau; /* tay duỗi thẳng trước ngực đã ngang vai, nên ở đây phải giơ qua đầu mới tính */ this.gio = new GioTay(ti, [SO.gio, SO.ha]); this.tan = this.ha = this.ben = false; this.the = 'buong'; this.lai = 0; this.tuCheo = null; this.tot = -9; this.len = false; this.thu = false; this.an = 0; this.day = 0; this.chanBen = 0; this.kieuChan = null; }
   /** Chân đang cua bên nào: -1..1, 0 là không. */
   doChan(p) {
     const d = dangChan(p), n = d.nghieng - (this.mau?.nghieng ?? 0), b = d.buoc - (this.mau?.buoc ?? 0), k = this.kieuChan, du = d.ngang > SO.hep ? 0.25 : 0; if (!this.tan) { this.kieuChan = null; return 0; }
@@ -107,30 +109,34 @@ export class LaiVo {
     // tay càng duỗi, càng ngang vai thì điểm càng cao; hai tay ngang điểm là chạy, một tay hơn hẳn là đấm bên đó
     const diem = tay.map((a) => a.thang - Math.max(0, a.xuong - 0.15)), hon = diem[0] - diem[1], i0 = hon > 0 ? 0 : 1, ngang = tay.map((a) => a.xuong < 0.62), rui = tay.map((a) => a.xuong > 0.75 && a.thang > SO.gap);
     let the = len ? 'len' : rui[0] && rui[1] ? 'buong' : Math.abs(hon) > SO.hon && tay[i0].thang > 0.72 && ngang[i0] && (tay[1 - i0].thang < SO.duoi || tay[1 - i0].xuong > SO.gat) ? (i0 ? 'phai' : 'trai') : tay.every((a) => a.thang > SO.duoi && a.xuong < SO.gat) ? 'chay' : tay.every((a) => a.thang < SO.duoi || a.xuong > 0.62) ? 'thu' : this.the;
+    const l = tay[1].xuong - tay[0].xuong, j = l > 0 ? 0 : 1; if (the !== 'len' && the !== 'buong' && !this.kieuChan && ngang[j] && tay[j].thang > 0.72 && Math.abs(l) > SO.lech[this.the === (j ? 'phai' : 'trai') ? 1 : 0]) the = j ? 'phai' : 'trai';
     if (the !== this.the) { if (this.moi !== the) { this.moi = the; this.tuMoi = t; } if (t - this.tuMoi < SO.chac) the = this.the; } else this.moi = null;
     if (the === 'chay' && this.the === 'thu') this.day++; this.the = the;
     const i = the === 'trai' ? 0 : 1, cua = the === 'trai' || the === 'phai', ben = i ? 1 : -1, bac = c.mot > 0.4 ? this.doChan(p) : this.chanBen; // bac: bước chân
     // một hình lẻ đổi bên thì chưa tin
     if (Math.sign(bac) !== Math.sign(this.chanBen)) { this.tuBac ??= t; if (t - this.tuBac >= SO.chac) { this.chanBen = bac; this.tuBac = null; } } else { this.chanBen = bac; this.tuBac = null; }
-    this.lai = cua ? ben * (tay[i].cheo > SO.cheo || this.chanBen * ben > 0 ? 1 : SO.vua) : the === 'len' || the === 'buong' ? 0 : this.chanBen; const gat = Math.abs(this.lai) > 0.95;
+    // chân dồn hẳn sang một bên thì chân thắng, kể cả lúc tay buông hay dang ra giữ thăng bằng
+    const sau = Math.abs(this.chanBen) > 0.95; this.lai = sau && !(cua && this.chanBen * ben > 0) ? this.chanBen : cua ? ben * (tay[i].cheo > SO.cheo || this.chanBen * ben > 0 ? 1 : SO.vua) : the === 'len' ? 0 : this.chanBen; const gat = Math.abs(this.lai) > 0.95;
     if (gat) this.tuCheo ??= t; else this.tuCheo = null; const drift = this.tuCheo != null && t - this.tuCheo >= SO.drift;
-    if (this.tan && (the === 'chay' || cua || this.lai)) this.tot = t; const ga = t - this.tot <= SO.lo;
+    // giơ tay dùng đồ thì người hay nhổm dậy: đang chạy vẫn giữ ga, giơ quá lâu mới thôi
+    if (the !== 'len') this.tuLen = null; else this.tuLen ??= t; const dungDo = the === 'len' && t - this.tuLen < SO.len && t - this.tot <= SO.lo;
+    if (dungDo || (this.tan && (the === 'chay' || cua || this.lai))) this.tot = t; const ga = t - this.tot <= SO.lo;
     return { x: this.lai, ga, drift, the, tan: this.tan, an: this.an, day: this.day, chan: ti, tay, bac: this.kieuChan };
   }
 }
 
 /** Trò 2: co rồi vươn. `luc` là giờ vươn, nội suy giữa hai hình nên chính xác hơn khoảng cách hai hình. */
 export class CoVuon {
-  constructor(mau, ti = 16 / 9) { this.mau = mau; this.ti = ti; this.co = false; this.lan = 0; this.luc = -9; this.truoc = null; this.xom = false; }
+  constructor(mau, ti = 16 / 9) { this.mau = mau; this.ti = ti; this.co = false; this.lan = 0; this.luc = -9; this.truoc = null; }
   xem(p, t) {
     const T = than(p, this.ti), v = giua(p.diem, VAI), h = giua(p.diem, HONG), c = chan(p), chanTi = c.dai / (this.mau?.chan || c.dai), ro = c.ro > 0.4, [a, b] = CO.map((i) => p.diem[i]);
     const nguc = (q) => q[1] > v[1] - 0.35 * T && q[1] < h[1] - 0.05 * T && Math.abs((q[0] - v[0]) * this.ti) < 0.45 * T, chum = nguc(a) && nguc(b) && Math.abs(a[0] - b[0]) * this.ti < 0.6 * T, xom = ro && chanTi < 0.75, khom = (this.mau?.than ?? T) * 0.72 > T;
-    const tay = Math.min(...[a, b].map((q) => (p.diem[MUI][1] - q[1]) / T)) - SO.gio, dung = ro ? chanTi - SO.dung : -1, muc = { tay, dung, t };
-    // vừa đứng dậy vừa giơ tay là một lần vươn, không phải hai
-    if ((chum || xom || khom) && !(t - this.luc < SO.nghi)) { this.co = true; this.xom ||= xom; }
-    const o = this.truoc, qua = (k) => (o && o[k] < 0 && muc[k] >= 0 ? o.t + (t - o.t) * (-o[k] / (muc[k] - o[k])) : null);
-    let luc = null; if (this.co && tay >= 0) luc = qua('tay') ?? t; else if (this.co && this.xom && !xom && dung >= 0) luc = qua('dung') ?? t;
-    if (luc != null) { this.co = false; this.xom = false; this.lan++; this.luc = luc; } this.truoc = muc;
+    const tay = Math.min(...[a, b].map((q) => (p.diem[MUI][1] - q[1]) / T)) - SO.gio, muc = { tay, t };
+    // chỉ tính lúc hai tay lên. Ngồi xổm rồi đứng dậy mà chưa giơ tay thì vẫn là đang co (anh duyệt 26/12)
+    if ((chum || xom || khom) && !(t - this.luc < SO.nghi)) this.co = true;
+    const o = this.truoc;
+    const luc = this.co && tay >= 0 ? (o && o.tay < 0 ? o.t + (t - o.t) * (-o.tay / (tay - o.tay)) : t) : null;
+    if (luc != null) { this.co = false; this.lan++; this.luc = luc; } this.truoc = muc;
     return { co: this.co, vuon: luc != null, luc: this.luc, lan: this.lan, chum, xom, khom };
   }
 }

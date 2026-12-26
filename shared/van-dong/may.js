@@ -14,7 +14,7 @@ onmessage = async ({ data: d }) => {
     }
     if (d.k === 'hinh') {
       const k = dang.detectForVideo(d.anh, d.t), [x0, w] = d.lan ?? [0, 1]; d.anh.close();
-      postMessage({ k: 'dang', nguoi: k.landmarks.map((l, j) => ({ lan: d.lan ? d.so : null, diem: goc(l).map((p) => [x0 + p[0] * w, p[1], p[2], p[3]]), khop: goc(k.worldLandmarks[j]) })) });
+      postMessage({ k: 'dang', l: d.l, nguoi: k.landmarks.map((l, j) => ({ lan: d.lan ? d.so : null, diem: goc(l).map((p) => [x0 + p[0] * w, p[1], p[2], p[3]]), khop: goc(k.worldLandmarks[j]) })) });
     }
-  } catch (e) { d.anh?.close(); postMessage({ k: 'loi', loi: String(e?.message ?? e) }); }
+  } catch (e) { d.anh?.close(); postMessage({ k: 'loi', l: d.l, loi: String(e?.message ?? e) }); }
 };

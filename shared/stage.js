@@ -85,14 +85,14 @@ export function createStage({ shadows = true, fov = 45, far = 600, exposure = 1 
     Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 80 });
   }
   scene.add(hemi, sun, sun.target);
-  const st = { renderer, scene, camera, hemi, sun, shake: 0, onResize: null, render: null, time: 0, paused: false };
+  const st = { renderer, scene, camera, hemi, sun, shake: 0, onResize: null, render: null, time: 0, paused: false, thua: false };
   const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); st.onResize?.(); };
   addEventListener('resize', resize); resize();
   st.loop = (update) => {
     const step = (dt) => { st.time += dt; update(dt); };
-    let last = performance.now();
+    let last = performance.now(), chan = false;
     renderer.setAnimationLoop((now) => {
-      const dt = clamp((now - last) / 1000, 0, 0.05); last = now; step(dt);
+      const dt = clamp((now - last) / 1000, 0, 0.05); last = now; step(dt); if (st.thua && (chan = !chan)) return; // thua: vẽ một nửa số hình, nhường máy cho việc đọc động tác
       const px = camera.position.x, py = camera.position.y;
       if (st.shake > 0.001) { camera.position.x += rand(-1, 1) * st.shake; camera.position.y += rand(-1, 1) * st.shake; st.shake *= Math.exp(-7 * dt); }
       st.render ? st.render() : renderer.render(scene, camera);

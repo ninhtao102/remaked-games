@@ -1,6 +1,6 @@
 # Chơi bằng vận động qua camera
 
-> **Anh duyệt kế hoạch 26/12/2026.** [Tám hình](#hình) **anh duyệt 26/12/2026**. Cả ba chỗ đã chơi được bằng vận động: [trò 1, trò 2](#đã-ghép-vào-baby-mango-2612) và [Xích Lô](#đã-ghép-vào-xích-lô-2612). Mới thử bằng người giả, **chờ anh đứng thử**.
+> **Anh duyệt kế hoạch 26/12/2026.** [Tám hình](#hình) **anh duyệt 26/12/2026**. Cả ba chỗ đã chơi được bằng vận động: [trò 1, trò 2](#đã-ghép-vào-baby-mango-2612) và [Xích Lô](#đã-ghép-vào-xích-lô-2612). **Anh đứng thử lần 1 ngày 26/12**, xem [số liệu](#anh-đứng-thử-lần-1-2612). Bước kế tiếp: [điều khiển bằng người và giọng đọc](15-dieu-khien-va-giong-doc.md).
 
 ![Động tác của ba trò](anh/van-dong-dong-tac.png)
 
@@ -39,11 +39,11 @@ Lên, xuống, trái, phải là hướng nhìn thấy trên màn hình.
 
 ### Luật nhận động tác
 - **Đo hướng bằng vai và hông, không đo bằng mặt.** Người xoay sang bên nhưng mắt vẫn phải nhìn TV, đo bằng mặt là sai.
-- **Giơ tay** là cổ tay cao hơn đỉnh đầu*. Lấy mốc cao vì lúc xoay ngang thì thân người che mất một tay, chỉ phần trên đầu là còn thấy rõ.
+- **Giơ tay** là cổ tay lên ngang mặt*, hạ là xuống dưới vai. Lúc đầu lấy mốc đỉnh đầu, anh đứng thử thì chỉ giơ tới ngang mặt nên máy bỏ sót.
 - **Khoảng thẳng:** lệch dưới 8 độ* coi như thẳng, để đứng yên mà trứng không lạng.
 - **Khoảng hết cỡ:** xoay thật từ 60 độ trở lên là 90. Xoay quá nữa vẫn giữ 90.
 - **Đứng lệch sang bên:** camera thấy bạn đứng ngoài rìa như đang xoay sẵn, nên lúc lấy mẫu máy ghi luôn góc đó để trừ đi.
-- **Chống nhầm tiến với lùi:** giơ hai tay hiếm khi lên cùng lúc, sẽ có một thoáng máy chỉ thấy một tay. Thấy hai tay thì tiến ngay, thấy một tay thì đợi 0,15 giây* mới lùi. Hạ tay xuống cũng vậy.
+- **Chống nhầm tiến với lùi:** giơ hai tay hiếm khi lên cùng lúc, sẽ có một thoáng máy chỉ thấy một tay. Thấy hai tay thì tiến ngay, thấy một tay thì đợi 0,3 giây* mới lùi (trước là 0,15). Hạ tay xuống cũng vậy.
 - **Không nhảy từ trái sang phải:** hướng được theo liên tục, đang ở phải 80 độ thì không thể khung hình sau thành trái 80 độ.
 - Tiến và lùi nhanh như nhau, bằng đẩy hết cần gạt. Luật húc, rơi, tim, nứt đá giữ nguyên.
 - Bị loại rồi: xoay người sang trái hoặc phải và giơ tay để thả con vật bay ra trêu.
@@ -72,7 +72,9 @@ Anh chốt 26/12: **cua trái đấm tay trái, cua phải đấm tay phải**, 
 - **Lunge:** nhìn chân nào ở trước, bằng chiều sâu và bằng chân nào bị che. Bước ngang rồi hạ người thì tính như squat sang bên.
 - **Đấm** chỉ tính khi tay kia gập hoặc gạt hẳn xuống. Lúc lunge một vai hay chúc xuống mà tay vẫn thẳng, cái đó không phải đấm.
 - **Tay và chân cùng bên** thì cua gắt. **Ngược bên** thì theo tay.
-- Để tay ở hông vẫn cua bằng chân được. Buông thõng hai tay thì không.
+- Squat hoặc lunge thì cua được cả khi buông tay. Đứng ở giữa mà buông tay thì xe dừng.
+- **Gạt** không cần thu hẳn tay: tay này thấp hơn tay kia một phần tư thân* là đủ, miễn chân không đang cua. Chân lệch rất sâu thì theo chân.
+- Giơ hai tay dùng món đồ thì xe vẫn giữ ga tối đa 1,5 giây*.
 - **Đứng thẳng dậy hoặc buông hai tay:** xe chậm dần rồi dừng. Lỡ tay dưới 0,6 giây* thì chưa tính, để kịp đổi thế.
 - Hỗ trợ lái ở mức Dễ vẫn giữ như khi chơi bằng điện thoại.
 
@@ -86,7 +88,7 @@ Game còn drift, món đồ và tăng tốc lúc khởi hành. Bỏ thì bạn v
 | **Khởi hành đẹp** | lúc đếm 3, 2, 1 để hai nắm đấm ở hông, đúng chữ "ĐI!" thì đẩy thẳng hai tay ra |
 
 ## Trò 2: co rồi vươn
-Giữ nguyên thiết kế ngày 25/12 trong [file trò 2](games/em-be-xoai-02-ban-na.md#vận-động-để-sau): co người chụm tay trước ngực, đứng thì được khom hoặc ngồi xổm, rồi vươn hai tay lên trời là nhấc cây thụt. Bật đứng dậy từ thế ngồi xổm cũng tính.
+Giữ nguyên thiết kế ngày 25/12 trong [file trò 2](games/em-be-xoai-02-ban-na.md#vận-động-để-sau): co người chụm tay trước ngực, đứng thì được khom hoặc ngồi xổm, rồi vươn hai tay lên trời là nhấc cây thụt. Đứng dậy từ thế ngồi xổm mà chưa giơ tay thì chưa tính (sửa 26/12).
 
 ## Phần dùng chung
 **Nhận người.** Cả ba chỗ dùng một màn: bóng người hiện như soi gương, máy gọi từng nhân vật, ai giơ một tay trước thì nhận. Lúc đó máy lấy luôn mẫu chiều cao, bề ngang vai và thế đứng thẳng của bạn ấy, nên bé 4 tuổi và người lớn dùng chung một luật.
@@ -129,6 +131,37 @@ Bạn vận động là một loại người chơi riêng, **không** nằm tro
 | Xích Lô | lái trái phải, A dùng đồ, B drift, thêm mức ga vì hiện xe tự chạy |
 
 Phần đổi động tác chỉ là phép tính trên các khớp xương, chạy thử bằng node được như luật các trò khác.
+
+## Anh đứng thử lần 1 (26/12)
+Một người, TV 65 inch qua AirPlay, camera của MacBook đặt dưới TV. Máy chỉ lưu tọa độ khớp, không lưu hình.
+
+**Chơi thật**
+
+| | Kết quả | Máy đọc |
+|---|---|---|
+| Xích Lô, mức Dễ | hạng 8 trên 8, 1:20,0; xe trước 1:17,8, xe nhất 1:16,0; dùng món 6 lần | 6 đến 11 hình một giây, trễ 80 đến 174 mili giây (lúc máy bật tiết kiệm pin) |
+| Trò 1, mức Dễ | hạng 4 trên 4, 0 kinh thư | 30 hình một giây, trễ 26 đến 58 mili giây |
+| Trò 2, mức Dễ | **hạng nhất**, 5 kinh thư; lượt đầu lệch 0,017 giây | 30 hình một giây, trễ 31 đến 58 mili giây |
+
+**Bài kiểm từng động tác, theo luật cũ**
+
+| | Đúng | Sau khi sửa luật, chạy lại trên chính số đo đó |
+|---|---|---|
+| Trò 1, hướng ngực | 4 trên 6 | chưa đo lại |
+| Trò 1, hai tay, một tay, buông | 6 trên 20 | theo đúng thứ tự các lệnh |
+| Xích Lô, giữ thế chạy 15 giây | 1 trên 1 | |
+| Xích Lô, squat và lunge | 2 trên 8 | cả 8 lần đều cua đều |
+| Xích Lô, đấm | 2 trên 10 | cả 10 lần đều cua đều |
+| Trò 2, vươn trong trận | 4 trên 5 lượt đúng lúc, 1 lượt bắn sớm | đã sửa luật, chưa đứng thử lại |
+
+Cột cuối là máy tính lại, **chưa phải anh đứng thử lại**. Chưa thử: cuộc đua Xích Lô thứ hai với luật mới, hai người trở lên, các bé.
+
+**Rút ra**
+- Người thật giơ tay thấp hơn, gạt tay nông hơn và làm chậm hơn người giả: phản ứng 0,7 giây với tay, 1,5 đến 2 giây với chân. Ngưỡng phải lấy từ người thật.
+- Tiết kiệm pin làm số hình một giây còn một nửa ở trang thử, còn một phần ba lúc đua. Tắt đi là đủ 30. Lúc máy yếu, game tự vẽ thưa lại để nhường sức cho camera.
+- AirPlay cộng thêm trễ mà game không đo được. Dây HDMI sẽ chắc hơn.
+- Chữ trên TV không đủ. Có lúc anh đứng giữ thế co hơn 20 giây vì không biết màn hình đang chờ vươn tay. Đây là lý do cần giọng đọc.
+- Lỗi hình chỉ lộ ra khi chơi thật: số người chơi quá nhỏ ở Xích Lô, vệt tối ở mép trái Baby Mango, thẻ "Camera đang bật" đè lên tiêu đề. Đã sửa cả ba.
 
 ## Các bước
 | # | Bước | Ra cái gì | Ai duyệt |
@@ -220,6 +253,9 @@ Thử không cần camera: thêm `?gia=1` vào cuối địa chỉ game.
 | Độ mượt, 2 bạn | game 60 hình một giây, nhận dáng 26 hình một giây |
 
 **File:** `games/xich-lo/main.js`, `games/xich-lo/luat.js` (thêm mức ga), `shared/art/xe-mau.js` (xe mẫu trong tờ hướng dẫn).
+
+## Camera dùng chung với sảnh (26/12)
+Sảnh có nút Vận động. Bật ở đó thì camera chạy suốt, vào game nào cũng nhận người luôn, không phải mở lại; "Chơi lại từ đầu" giữ nguyên nhân vật đã nhận. Bật từ trong game vẫn được như trước. Nón Bay chưa chơi bằng vận động, chỉ lái menu và tạm dừng bằng người. Chi tiết ở [15-dieu-khien-va-giong-doc.md](15-dieu-khien-va-giong-doc.md).
 
 ## Trang thử
 Mở bằng Chrome: `/van-dong` ở máy chủ của game. Có sẵn nút xem người giả làm mẫu, không cần camera.

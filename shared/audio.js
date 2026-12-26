@@ -30,7 +30,9 @@ export const isMuted = () => muted;
 export const audioOn = () => ctx?.state === 'running';
 /** Nhỏ nhạc và tiếng nền khi tạm dừng. */
 export function duck(on) { ducked = on; blend(); }
-function blend() { if (!ctx) return; for (const [b, k] of [[musicBus, 'music'], [ambBus, 'amb']]) b.gain.setTargetAtTime(level(k) * (ducked ? 0.18 : 1), ctx.currentTime, 0.12); }
+/** Nhỏ nhạc và tiếng nền khi giọng đọc đang nói. */
+let nhuongDoc = false; export function nhuong(on) { if (on === nhuongDoc) return; nhuongDoc = on; blend(); }
+function blend() { if (!ctx) return; for (const [b, k] of [[musicBus, 'music'], [ambBus, 'amb']]) b.gain.setTargetAtTime(level(k) * (ducked ? 0.18 : nhuongDoc ? 0.38 : 1), ctx.currentTime, 0.12); }
 const changed = () => { blend(); dispatchEvent(new Event('nhac')); };
 /** Bật tắt riêng nhạc nền. */
 export const musicOn = () => !mOff;

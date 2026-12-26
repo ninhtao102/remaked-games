@@ -9,6 +9,8 @@ export const MAU_T = '#2a7fe0', MAU_P = '#e63c30';
 export const TAY = {
   xuong: [[0.22, -1, 0.05], [0.06, -1, 0.22]], len: [[0.32, 1, 0], [0.02, 1, 0.05]], thang: [[-0.05, 0.02, 1], [-0.12, 0.04, 1]],
   dam: [[1, 0.06, 0.62], [1, 0.1, 0.62]], gat: [[0.62, -0.75, 0.12], [-0.95, 0.3, 0.62]], hong: [[0.62, -0.72, -0.4], [-0.35, -0.12, 0.95]], chum: [[0.45, -0.85, 0.3], [-0.72, 0.62, 0.55]],
+  // điều khiển menu (docs/15-dieu-khien-va-giong-doc.md): tay ở ngực, thu về vai, chỉ bốn hướng, để sau đầu
+  nguc: [[0.42, -0.9, 0.25], [-0.86, 0.3, 0.5]], vai: [[0.62, -0.75, 0.1], [0.02, 0.96, 0.28]], raNgoai: [[1, 0.04, 0.12], [1, 0.05, 0.14]], vaoTrong: [[-0.3, 0.02, 0.95], [-0.96, 0.02, 0.3]], xuoi: [[0.34, -1, 0.16], [0.24, -1, 0.2]], sauDau: [[0.94, 0.42, -0.08], [-0.78, 0.6, -0.4]],
 };
 /** Các thế dùng trong hướng dẫn. quay: độ, dương là sang phải. tan: 0 đứng, 1 xuống tấn, 1,6 ngồi xổm. khom: 0..1. ghe: ngồi ghế. sang: -1..1, squat sang bên trái, bên phải. buoc: -1..1, lunge chân trái, chân phải ra trước. */
 export const DANG = {
@@ -18,6 +20,7 @@ export const DANG = {
   benTrai: { tay: ['thang', 'thang'], tan: 0.8, sang: -1 }, benPhai: { tay: ['thang', 'thang'], tan: 0.8, sang: 1 },
   lungeTrai: { tay: ['thang', 'thang'], tan: 0.9, buoc: -1 }, lungePhai: { tay: ['thang', 'thang'], tan: 0.9, buoc: 1 },
   co: { tay: ['chum', 'chum'], khom: 0.55 }, xom: { tay: ['chum', 'chum'], tan: 1.6, khom: 0.3 }, ghe: { tay: ['chum', 'chum'], ghe: 1, khom: 0.35 }, gheVuon: { tay: ['len', 'len'], ghe: 1 }, vuon: { tay: ['len', 'len'] },
+  lai: { tay: ['nguc', 'vai'] }, chiPhai: { tay: ['nguc', 'raNgoai'] }, chiTrai: { tay: ['nguc', 'vaoTrong'] }, chiLen: { tay: ['nguc', 'len'] }, chiXuong: { tay: ['nguc', 'xuoi'] }, sauDau: { tay: ['sauDau', 'sauDau'] },
 };
 /** Vóc người. Bạn mẫu đầu to chân ngắn kiểu hoạt hình, bóng trong gương thì theo vóc người thật. */
 const VOC = {

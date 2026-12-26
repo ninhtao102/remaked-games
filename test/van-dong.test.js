@@ -31,10 +31,15 @@ test('trò 1: hai tay tiến, một tay lùi, đi được cả tám hướng', 
   }
 });
 
+test('giơ tay ngang mặt là đủ, tay ngang ngực hay buông thì không', () => {
+  const p = (cao) => { const q = nguoi({}); q.diem[16] = [q.diem[16][0], q.diem[0][1] - cao * 0.2, 0, 1]; q.diem[11][1] = q.diem[12][1] = q.diem[0][1] + 0.08; q.diem[23][1] = q.diem[24][1] = q.diem[0][1] + 0.28; return q; };
+  assert.deepEqual([...new GioTay().xem(p(-0.05))], [false, true]); assert.deepEqual([...new GioTay().xem(p(-0.5))], [false, false]); const g = new GioTay(); g.xem(p(0)); assert.equal(g.xem(p(-0.5))[1], true, 'tay hơi trễ xuống thì chưa tính là hạ'); assert.equal(g.xem(p(-0.8))[1], false);
+});
+
 test('trò 1: giơ hai tay lệch nhau một chút thì không bị giật lùi', () => {
   const m = new LanTrung(mauCua({})); giu(m, nguoi({}), 0); const lam = [];
-  for (let t = 1; t < 1.1; t += 1 / 30) lam.push(m.xem(nguoi({ tay: [LEN, XUONG] }), t).lam);
-  lam.push(m.xem(nguoi({ tay: [LEN, LEN] }), 1.12).lam); assert.ok(!lam.includes('lui')); assert.equal(lam.at(-1), 'tien');
+  for (let t = 1; t < 1.25; t += 1 / 30) lam.push(m.xem(nguoi({ tay: [LEN, XUONG] }), t).lam);
+  lam.push(m.xem(nguoi({ tay: [LEN, LEN] }), 1.27).lam); assert.ok(!lam.includes('lui')); assert.equal(lam.at(-1), 'tien');
 });
 
 test('trò 1: thân che mất một tay hoặc máy lẫn vai thì không đổi hướng bậy', () => {
@@ -52,32 +57,33 @@ test('xích lô: đấm trái cua trái, đấm phải cua phải, bé hay lớn
   }
 });
 
-test('xích lô: squat hay lunge sang bên nào thì cua bên đó, đấm cùng bên thì gắt, ngược bên thì theo tay', () => {
+test('xích lô: squat hay lunge sang bên nào thì cua bên đó, đấm cùng bên thì gắt, ngược bên thì chân dồn hẳn mới thắng tay', () => {
   const the = (o) => giu(new LaiVo(mauCua({})), nguoi({ tay: [THANG, THANG], chan: 0.8, ...o }), 0), ben = (sang, o) => the({ chan: 0.89, rong: 0.84, sang, ...o });
   for (const [r, d] of [[ben(0.2), 1], [ben(-0.2), -1], [the({ buoc: 0.45 }), 1], [the({ buoc: -0.45 }), -1]]) { assert.equal(r.x, d); assert.ok(r.ga); }
   assert.ok(ben(0.1).x > 0.59 && ben(0.1).x < 0.9, 'nghiêng ít thì cua vừa'); assert.equal(ben(0.02).x, 0, 'xuống tấn hơi lệch thì vẫn thẳng'); assert.equal(the({ rong: 0.6, buoc: 0.2 }).x, 0, 'xuống tấn chân trước chân sau thì vẫn thẳng');
-  assert.equal(ben(0.1, { tay: [GAT, THANG] }).x, 1); assert.equal(ben(0.2, { tay: [CHEO, GAT] }).x, -1); assert.ok(ben(0.2, { tay: [HONG, HONG] }).ga, 'tay để ở hông vẫn cua được'); assert.equal(ben(0.2, { tay: [XUONG, XUONG] }).x, 0);
+  assert.equal(ben(0.1, { tay: [GAT, THANG] }).x, 1); assert.equal(ben(0.1, { tay: [CHEO, GAT] }).x, -1, 'chân nghiêng ít thì theo tay'); assert.equal(ben(0.2, { tay: [CHEO, GAT] }).x, 1, 'chân dồn hẳn thì theo chân'); assert.ok(ben(0.2, { tay: [HONG, HONG] }).ga, 'tay để ở hông vẫn cua được'); assert.equal(ben(0.2, { tay: [XUONG, XUONG] }).x, 1, 'người thật hay buông tay lúc squat, vẫn phải cua'); assert.ok(ben(0.2, { tay: [XUONG, XUONG] }).ga); assert.equal(ben(0, { tay: [XUONG, XUONG] }).ga, false, 'xuống tấn mà buông tay thì xe vẫn dừng');
   assert.equal(the({ chan: 1, sang: 0.2, rong: 0.84 }).x, 0, 'đứng thẳng mà nghiêng thì không cua'); const m = new LaiVo(mauCua({})); giu(m, nguoi({ tay: [THANG, THANG], chan: 0.8, sang: 0.2 }), 0, 0.3); assert.equal(giu(m, nguoi({ tay: [THANG, THANG], chan: 0.8, sang: 0.2 }), 0.3, 0.5).drift, true); assert.equal(giu(m, nguoi({ tay: [THANG, THANG] }), 1, 1).ga, false);
   const g = latNguoc(nguoi({ tay: [THANG, THANG], chan: 0.8, buoc: 0.45 })), l = new LaiVo(mauCua({})); assert.equal(giu(l, g, 0).x, -1, 'camera lật gương thì phải đổi bên');
 });
 
-test('xích lô: lunge khuất chân sau vẫn nhận, một vai chúc xuống mà tay thẳng thì không phải đấm', () => {
+test('xích lô: lunge khuất chân sau vẫn nhận, tay gạt xuống lưng chừng cũng là đấm', () => {
   const mo = (i, p) => { p.diem[i] = [...p.diem[i].slice(0, 3), 0.15]; return p; }, CHUC = { v: [0.72, 0, -0.69], c: [0.72, 0, -0.69] }, tan = (o) => nguoi({ tay: [THANG, THANG], chan: 0.8, ...o }), xem = (p) => giu(new LaiVo(mauCua({})), p, 0);
   assert.ok(xem(mo(27, tan({ buoc: 0.12 }))).x > 0.5, 'bước chân phải, chân trái khuất'); assert.ok(xem(mo(28, tan({ buoc: -0.12 }))).x < -0.5, 'bước chân trái, chân phải khuất');
-  for (const tay of [[THANG, CHUC], [CHUC, THANG]]) { const r = xem(tan({ tay })); assert.equal(r.x, 0); assert.equal(r.the, 'chay'); }
+  // anh đứng thử 26/12: tay gạt chỉ hạ lưng chừng, vẫn thẳng
+  for (const [tay, d] of [[[THANG, CHUC], -1], [[CHUC, THANG], 1]]) assert.equal(Math.sign(xem(tan({ tay })).x), d);
   const r = xem(tan({ tay: [THANG, CHUC], buoc: 0.45 })); assert.equal(r.x, 1, 'lunge phải mà tay phải chúc xuống thì vẫn cua phải');
 });
 
 test('xích lô: giữ đấm chéo thì drift, hất tay dùng đồ một lần, đẩy tay từ hông là khởi hành', () => {
   const m = new LaiVo(mauCua({})), p = (tay) => nguoi({ tay, chan: 0.7 }); assert.equal(giu(m, p([HONG, HONG]), 0).the, 'thu'); assert.equal(giu(m, p([THANG, THANG]), 1).day, 1);
   assert.equal(giu(m, p([CHEO, GAT]), 2, 0.3).drift, false); assert.equal(giu(m, p([CHEO, GAT]), 2.3, 0.4).drift, true); assert.equal(m.xem(p([THANG, THANG]), 2.8).drift, false);
-  const len = giu(m, p([LEN, LEN]), 3, 0.4); assert.equal(len.an, 1); assert.equal(len.ga, true); assert.equal(giu(m, p([LEN, LEN]), 3.4, 0.4).ga, false);
+  const len = giu(m, p([LEN, LEN]), 3, 0.4); assert.equal(len.an, 1); assert.equal(len.ga, true); assert.equal(giu(m, p([LEN, LEN]), 3.4, 0.8).ga, true, 'giơ tay hơi lâu vẫn giữ đà'); assert.equal(giu(m, p([LEN, LEN]), 4.2, 1.5).ga, false, 'giơ mãi thì xe dừng');
 });
 
 test('trò 2: co rồi vươn mới tính, giờ vươn nội suy giữa hai hình', () => {
   const m = new CoVuon(mauCua({})); assert.equal(giu(m, nguoi({ tay: [LEN, LEN] }), 0).lan, 0); assert.equal(giu(m, nguoi({ tay: [CHUM, CHUM] }), 1).co, true);
   const r = m.xem(nguoi({ tay: [LEN, LEN] }), 2); assert.ok(r.vuon && r.luc < 2 && r.luc > 1.5); assert.equal(giu(m, nguoi({ tay: [LEN, LEN] }), 2.1).lan, 1);
-  assert.equal(giu(m, nguoi({ chan: 0.6 }), 3).xom, true); assert.equal(m.xem(nguoi({}), 4).lan, 2);
+  assert.equal(giu(m, nguoi({ chan: 0.6 }), 3).xom, true); const dung = m.xem(nguoi({}), 4); assert.equal(dung.lan, 1, 'đứng dậy mà chưa giơ tay thì chưa phải vươn'); assert.equal(dung.co, true); assert.equal(m.xem(nguoi({ tay: [LEN, LEN] }), 4.5).lan, 2);
 });
 
 test('xếp người: máy trả lộn thứ tự vẫn đúng người, bạn đứng bên trái màn hình là số 1', () => {

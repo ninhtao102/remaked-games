@@ -4,6 +4,8 @@ import { makeHero } from '/shared/art/heroes.js';
 import { Input } from '/shared/input.js';
 import { UI, esc, lineup, rankBy, goHome, addStars } from '/shared/ui.js';
 import { music, sfx, voice, ambient } from '/shared/audio.js';
+import { CAU, CO_TEN, noi } from '/shared/doc.js';
+import { taoLaiSan } from '/shared/van-dong/lai-san.js';
 import { SMALL, calm, floatText } from '/shared/fx.js';
 import { ARENAS as OLD, NEW_ARENAS, W, D } from './arenas.js';
 import { free } from '/shared/art/ve.js';
@@ -220,7 +222,7 @@ async function match(def, total) {
     if (mode === 'trong') { await until(() => acts.some((a) => a.score >= goal)); winner = acts.find((a) => a.score >= goal); break; }
     const sides = sidesLeft; await until(() => { const s = Math.ceil(75 - time); if (s <= 10 && s >= 0 && s < sec && sides() > 1) { sec = s; clock ??= ui.clock(); clock.set(s); sfx('tick', { rate: s <= 3 ? 1.4 : 1 }); } return sides() <= 1 || time > 75; }); clockOff();
     await ui.sleep(0.5); phase = 'cheer'; const left = acts.filter((a) => a.alive);
-    if (sides() !== 1) ui.banner('Hòa!', 1.2, true); else if (mode === 'phe') { teamScore[left[0].team]++; ui.banner(TEAMS[left[0].team].name + ' thắng hiệp!', 1.4, true); } else { left[0].score++; ui.banner(left[0].name + ' trụ cuối!', 1.4, true); say3(left[0].x, 2.4, left[0].z, '+1', left[0].color, 1.4); input.buzz(left[0].p, 60, { fx: 'point', text: '+1' }); }
+    if (sides() !== 1) { ui.banner('Hòa!', 1.2, true); noi(CAU.hoa); } else if (mode === 'phe') { teamScore[left[0].team]++; noi(TEAMS[left[0].team].name + ' thắng hiệp!'); ui.banner(TEAMS[left[0].team].name + ' thắng hiệp!', 1.4, true); } else { left[0].score++; ui.banner(left[0].name + ' trụ cuối!', 1.4, true); noi(CO_TEN.tru(left[0].name)); say3(left[0].x, 2.4, left[0].z, '+1', left[0].color, 1.4); input.buzz(left[0].p, 60, { fx: 'point', text: '+1' }); }
     if (sides() === 1) voice(left[0].p.animal, { x: pan(left[0].x) });
     sfx('win', { vol: 0.8 }); await ui.sleep(1.7);
     if (mode === 'phe') { const t = teamScore.findIndex((s) => s >= goal); if (t >= 0) winner = acts.find((a) => a.team === t); } else { const top = rankBy(acts, (a) => a.score); if (top[0].v >= goal && top[1]?.v !== top[0].v) winner = top[0].p; }
@@ -236,20 +238,23 @@ function shoot(def) {
   loadArena(def); arena.update?.(0.02, 1); const w = 420, h = 236, c = Object.assign(document.createElement('canvas'), { width: w, height: h }), r = stage.renderer.domElement, y = camera.fov; camera.fov = 30; camera.updateProjectionMatrix(); stage.renderer.render(scene, camera); camera.fov = y; camera.updateProjectionMatrix();
   const k = Math.max(w / r.width, h / r.height), sw = w / k, sh = h / k; c.getContext('2d').drawImage(r, (r.width - sw) / 2, (r.height - sh) / 2, sw, sh, 0, 0, w, h); SHOTS[def.id] = `<img alt="" src="${c.toDataURL('image/webp', 0.86)}">`;
 }
+/** Camera bật từ sảnh thì menu vẫn lái bằng người, còn chơi thì phải có điện thoại hoặc bàn phím. */
+const LAI = taoLaiSan({ ui, tamDung: () => ui.pause(), loi: () => { noi(CAU.ngatCam); sfx('lost'); } }); let moiVao = true;
 async function main() {
+  if (LAI.cam.on) LAI.bat().catch(() => {});
   await document.fonts.load('800 40px Baloo', 'Nón').catch(() => {}); // Chụp hết khoảng 2 giây nên chỉ chụp một lần cho mỗi phiên, về sảnh rồi vào lại thì dùng ảnh cũ
   const key = 'nb.shots', sign = ARENAS.map((a) => a.id + (ART.map[a.id] ?? 1)).join(); try { const c = JSON.parse(sessionStorage.getItem(key)); if (c?.sign === sign) Object.assign(SHOTS, c.shots); } catch { /* chụp lại */ }
   if (!SHOTS[ARENAS[0].id]) { await new Promise((r) => setTimeout(r, 60)); for (const a of ARENAS) shoot(a); try { sessionStorage.setItem(key, JSON.stringify({ sign, shots: SHOTS })); } catch { /* đầy bộ nhớ thì lần sau chụp lại */ } }
   loadArena(ARENAS[0]); document.querySelector('#load')?.remove(); input.layout(PADS.menu); music('hub');
   for (;;) {
-    music('hub'); input.layout(PADS.menu); const modes = ['tudo', 'phe', 'trong'].map((id, i) => ({ id, i })).filter((q) => allow('nb.mode.' + q.id)), live = modes.length ? modes : [{ id: 'tudo', i: 0 }]; const m = await ui.choose({ title: 'Nón Bay', sub: 'Giữ nút để lấy đà, thả ra để ném. Nón sẽ tự bay về với bạn.', options: [{ art: icon('tudo'), title: 'Đấu tự do', text: `Hạ bạn khác và trụ tới cuối, ${OPT['nb.goal'] ?? 8} điểm là thắng`, color: '#ee4b33' }, { art: icon('phe'), title: 'Hai phe', text: 'Cùng phe không trúng nhau, thắng 5 hiệp', color: '#2f9be6' }, { art: icon('trong'), title: 'Giữ Trống', text: 'Một mình đứng trong vòng 20 giây', color: '#43b649' }].filter((_, i) => live.some((q) => q.i === i)) });
-    if (m < 0) { goHome(); return; } mode = live[m].id;
+    music('hub'); input.layout(PADS.menu); const modes = ['tudo', 'phe', 'trong'].map((id, i) => ({ id, i })).filter((q) => allow('nb.mode.' + q.id)), live = modes.length ? modes : [{ id: 'tudo', i: 0 }]; const cam = LAI.cam.on && !input.players.some((p) => p.online), m = await ui.choose({ title: 'Nón Bay', doc: cam ? ['Nón Bay', CAU.dienThoai] : moiVao ? ['Nón Bay', CAU.hdNon] : 'Nón Bay', sub: cam ? 'Trò này chơi bằng điện thoại. Quét mã ở sảnh để vào chơi' : 'Giữ nút để lấy đà, thả ra để ném. Nón sẽ tự bay về với bạn.', options: [{ art: icon('tudo'), title: 'Đấu tự do', text: `Hạ bạn khác và trụ tới cuối, ${OPT['nb.goal'] ?? 8} điểm là thắng`, color: '#ee4b33' }, { art: icon('phe'), title: 'Hai phe', text: 'Cùng phe không trúng nhau, thắng 5 hiệp', color: '#2f9be6' }, { art: icon('trong'), title: 'Giữ Trống', text: 'Một mình đứng trong vòng 20 giây', color: '#43b649' }].filter((_, i) => live.some((q) => q.i === i)) });
+    moiVao = false; if (m < 0) { goHome(); return; } mode = live[m].id;
     const a = await ui.choose({ title: 'Chọn sân', dense: ARENAS.length > 5, options: ARENAS.map((q) => ({ art: SHOTS[q.id], title: q.name, text: q.text, color: q.color })) }); if (a < 0) continue;
     const n = input.players.filter((p) => p.online).length, base = Math.max(n, 1), sizes = [...new Set([Math.max(base, 2), Math.max(base, 4), Math.max(base, 6)])]; let total = sizes[0];
     if (sizes.length > 1) { const k = await ui.choose({ title: 'Mấy bạn cùng đấu?', sub: `Đang có ${n} bạn. Máy sẽ chơi thêm cho đủ.`, options: sizes.map((s) => ({ art: people(s, PCOLORS, Math.max(0, s - n)), title: `${s} bạn`, text: s > n ? `thêm ${s - n} máy` : 'không cần máy', color: '#ff9f1c' })), start: Math.min(1, sizes.length - 1) }); if (k < 0) continue; total = sizes[k]; }
     await match(ARENAS[a], total);
   }
 }
-stage.loop((dt) => { input.poll(); ui.update(dt); if (!ui.paused) { const d = slow > 0 ? dt * 0.3 : dt; slow -= dt; if (!stage.render) { update(d); puffs.update(d); } } /* đang hiện bục trao giải thì sân phía sau đứng yên, không lọt tiếng */ });
+stage.loop((dt) => { input.poll(); LAI.nhip(dt); ui.update(dt); if (!ui.paused) { const d = slow > 0 ? dt * 0.3 : dt; slow -= dt; if (!stage.render) { update(d); puffs.update(d); } } /* đang hiện bục trao giải thì sân phía sau đứng yên, không lọt tiếng */ });
 window.__game = { get acts() { return acts; }, get phase() { return phase; }, get hats() { return hats; }, ui, input, stage, match, ARENAS, setMode: (m) => { mode = m; }, dropCharm };
 main();
