@@ -13,11 +13,11 @@ export class NguoiGia {
     const den = new THREE.DirectionalLight('#fff', 2.2); den.position.set(1.5, 4, 1); den.castShadow = true; const san = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ color: '#9a7f5f' })); san.rotation.x = -Math.PI / 2; san.receiveShadow = true;
     const tuong = new THREE.Mesh(new THREE.PlaneGeometry(20, 8), new THREE.MeshStandardMaterial({ color: '#d8d2c6' })); tuong.position.set(0, 4, -5.5); this.s.add(new THREE.HemisphereLight('#fff', '#a89880', 1.6), den, san, tuong); this.ds = [];
   }
-  /** ds: [{ x, xa, cao, quay, tay: ['len', 'xuong'], tan: 0..1, sang: -1..1, buoc: -1..1, ao, dau: đầu quay lệch bao nhiêu độ so với ngực }]. x là mét về bên phải của người đó khi nhìn màn hình. */
+  /** ds: [{ x, xa, cao, quay, tay: ['len', 'xuong'], tan: 0..1, sang: -1..1, buoc: -1..1, nam: 0..1 nằm sấp đầu về phía camera, nhay: 0..1, ao, dau: đầu quay lệch bao nhiêu độ so với ngực }]. x là mét về bên phải của người đó khi nhìn màn hình. */
   ve(ds) {
     for (const g of this.ds) { this.s.remove(g); g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); } this.ds = ds.map((d) => this.nan(d)); this.s.add(...this.ds); this.r.render(this.s, this.cam);
   }
-  nan({ x = 0, xa = 3.2, cao = 1.2, quay = 0, tay = ['xuong', 'xuong'], tan = 0, sang = 0, buoc = 0, ao = '#c8443a', da = '#e2ad84', nhin = true }) {
+  nan({ x = 0, xa = 3.2, cao = 1.2, quay = 0, tay = ['xuong', 'xuong'], tan = 0, sang = 0, buoc = 0, nam = 0, nhay = 0, ao = '#c8443a', da = '#e2ad84', nhin = true }) {
     const g = new THREE.Group(), M = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 }), k = cao / 1.7, ong = (a, b, r1, r2, c) => { const d = b.clone().sub(a), m = new THREE.Mesh(new THREE.CapsuleGeometry(1, 1, 6, 14), M(c)); const L = d.length(), r = (r1 + r2) / 2; m.geometry.dispose(); m.geometry = new THREE.CapsuleGeometry(r, L, 6, 14); m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(len, d.normalize()); m.castShadow = true; g.add(m); return m; }, cau = (p, r, c, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), M(c)); m.position.copy(p); m.scale.set(sx, sy, sz); m.castShadow = true; g.add(m); return m; };
     // trong nhóm: ngực nhìn về +z, tay trái của người ở +x
     const hy = 0.9 - tan * 0.26, sy = hy + 0.5;
@@ -30,6 +30,6 @@ export class NguoiGia {
     ong(V(0, sy, 0), V(0, sy + 0.1, 0.01), 0.055, 0.055, da); const dau = new THREE.Group(), dg = g; dau.position.set(0, sy + 0.24, 0.02); const D = (m) => { dg.remove(m); dau.add(m); return m; };
     D(cau(V(0, 0, 0), 0.115, da, 0.88, 1.15, 1)); D(cau(V(0, 0.035, -0.022), 0.122, '#2a1c14', 0.92, 1.08, 0.98)); D(cau(V(0, -0.012, 0.118), 0.018, '#d2976d', 0.9, 1.3, 1)); for (const d of [1, -1]) { D(cau(V(0.04 * d, 0.022, 0.1), 0.017, '#fff', 1.2, 0.8, 0.6)); D(cau(V(0.04 * d, 0.022, 0.109), 0.009, '#1c1410')); D(cau(V(0.04 * d, 0.05, 0.103), 0.02, '#2a1c14', 1.2, 0.25, 0.5)); D(cau(V(0.1 * d, 0, 0), 0.025, da, 0.5, 1.2, 0.9)); } D(cau(V(0, -0.058, 0.103), 0.024, '#a83c3c', 1.2, 0.3, 0.5));
     // người quay sang phải của mình thì ngực (+z) ngả về -x của nhóm; mắt vẫn nhìn màn hình
-    const a = -quay * Math.PI / 180; dau.rotation.y = nhin ? -a * 0.85 : 0; g.add(dau); if (sang) for (const o of g.children.slice(tren)) o.position.x += sx; g.scale.setScalar(k); g.rotation.y = a; g.position.set(-x, 0, -xa); return g;
+    const a = -quay * Math.PI / 180; dau.rotation.y = nhin ? -a * 0.85 : 0; g.add(dau); if (sang) for (const o of g.children.slice(tren)) o.position.x += sx; g.scale.setScalar(k); g.rotation.order = 'YXZ'; g.rotation.set(nam * 1.42, a, 0); g.position.set(-x, nhay * 0.2 + nam * 0.1, -xa); return g;
   }
 }

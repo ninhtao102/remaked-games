@@ -8,7 +8,7 @@ const L = [
   ['Thi ăn ớt', 'Nút nào sáng thì bấm'], ['Nhà trâu đá bóng', 'Quạt bóng vào khung thành'], ['Trò biến hình', 'Nhớ mặt nhân vật'], ['Ghép tranh', 'Đặt mảnh đúng ô'], ['Đấu súng với Hồ Ly', 'Thấy trái tim thì bấm'], ['Thi bơi', 'Bơi đúng kiểu'], ['Đuổi theo Ngưu Ma Vương', 'Ném cho tới khi hết máu'],
 ];
 /** Màn chơi của trò đã làm: số thứ tự → hàm nạp file. */
-const MAN = { 1: () => import('./tro/trung-da.js'), 2: () => import('./tro/ban-na.js'), 3: () => import('./tro/khong-cay.js') };
+const MAN = { 1: () => import('./tro/trung-da.js'), 2: () => import('./tro/ban-na.js'), 3: () => import('./tro/khong-cay.js'), 4: () => import('./tro/nho-cot.js') };
 /** Trò đang làm dở: chưa hiện trong menu, mở bằng ?thu=số. */
 const DO_DANG = {};
 const TRUM = [11, 21, 28, 36, 43];

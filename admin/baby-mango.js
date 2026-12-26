@@ -1,4 +1,4 @@
-// Mục Baby Mango trong trang admin, trò 1: trang phục, trứng đá, vách núi, khung cảnh, các bảng. Trò 2, trò 3 ở baby-mango-2.js, baby-mango-3.js.
+// Mục Baby Mango trong trang admin, trò 1: trang phục, trứng đá, vách núi, khung cảnh, các bảng. Trò 2, 3, 4 ở baby-mango-2.js, -3.js, -4.js.
 // `mot: true` là chỉ có một bản, không chia version. `over` là lớp vẽ phẳng phủ lên cảnh 3D.
 import { THREE } from '/shared/stage.js';
 import { atDetail } from '/shared/art/ve.js';
@@ -13,9 +13,11 @@ import * as BANG from '/shared/art/bang-tay-du.js';
 import { AI, C, TEN, chon, it, man } from '/admin/bm-mau.js';
 import { KINDS as K2, studio as studio2 } from '/admin/baby-mango-2.js';
 import { KINDS as K3, studio as studio3 } from '/admin/baby-mango-3.js';
+import { KINDS as K4, studio as studio4 } from '/admin/baby-mango-4.js';
 
 await Promise.allSettled(['800 40px Baloo', '700 20px BVN'].map((f) => document.fonts.load(f, '1ấđA')));
 export const KINDS = {
+  ...K4,
   ...K3,
   ...K2,
   phuc: { label: 'Trang phục', sets: Object.entries(BO).map(([set, l]) => ({ set, label: `Bộ ${l}`, note: 'Trái là món đồ để riêng, phải là lúc mặc. Từng món đổi riêng được, bộ này trộn với bộ kia được, vừa cả 25 nhân vật.' })), cams: ['Món đồ', 'Mặc lên'], so: [0, 1], move: ['Cho chạy', 'Đứng yên'], list: DO.map((d) => ({ ...it(d.id, d.name, d.note, { mot: true, from: 3 }), set: d.bo })) },
@@ -34,7 +36,7 @@ export function canhChoi(v, { scene, hemi, key }, trung = true) {
 }
 const nhin = (cam, a = 0, k = 1) => { const [x, y, z] = NHIN.pos, q = z * k; cam.fov = NHIN.fov; cam.position.set(Math.sin(a) * q + x, y * k, Math.cos(a) * q); cam.lookAt(...NHIN.look); };
 
-export function studio(kind, item, v, env) { return K3[kind] ? studio3(kind, item, v, env) : K2[kind] ? studio2(kind, item, v, env) : atDetail(v, () => dung(kind, item, v, env)); }
+export function studio(kind, item, v, env) { return K4[kind] ? studio4(kind, item, v, env) : K3[kind] ? studio3(kind, item, v, env) : K2[kind] ? studio2(kind, item, v, env) : atDetail(v, () => dung(kind, item, v, env)); }
 function dung(kind, { id }, v, env) {
   const { scene, cam, small, key } = env, hop = new THREE.Group();
   if (kind === 'phuc') {

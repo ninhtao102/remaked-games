@@ -155,3 +155,35 @@ test('trò 3: máy đấu máy trọn trận, đủ 60 giây, đá nhiều dần
 });
 
 test('trò 3: rớt mạng thì máy chơi hộ ngay, quay lại thì trả', () => { const g = TRAN({ nguoi: NGOI }); g.thay(0, true); g.thay(1, true); for (let k = 0; k < 600; k++) g.buoc(1 / 60); assert.ok(g.lay().some((e) => e.t === 'nem' && e.d === 0)); g.thay(0, false); for (let k = 0; k < 600; k++) g.buoc(1 / 60); assert.ok(!g.lay().some((e) => e.t === 'nem' && e.d === 0)); });
+
+/* ---------- Trò 4, Nhổ cột vàng ---------- */
+const { NhoCot, SO: COT, CACH, sucKeo, MUC: KHEN } = await import('../games/em-be-xoai/tro/nho-cot-luat.js');
+/** Một bạn đẩy cần đều: nắm, chờ, đẩy hết trong `day` giây, thả, nghỉ. Trả về giây nhổ xong. */
+const keoDeu = (day, nghi = 0.1) => { const g = new NhoCot({ ban: [{}] }); let pha = 0; while (!g.xong) { const p = (g.t - pha); if (p < COT.nam + 0.02) g.tay(0, true, 0); else if (p < COT.nam + 0.02 + day) g.tay(0, true, (p - COT.nam) / day * 0.8); else if (p < COT.nam + 0.02 + day + 0.12) g.tay(0, true, 1); else { g.tay(0, false, 0); if (p > COT.nam + day + COT.len + nghi) pha = g.t; } g.buoc(1 / 60); } return g; };
+
+test('trò 4: đẩy cần càng nhanh càng khen to, cột càng lên nhiều', () => {
+  assert.deepEqual([0.05, 0.12, 0.2, 0.35, 0.7, 3].map((s) => sucKeo('can', s).muc), [4, 4, 3, 2, 1, 1]); for (const c of Object.keys(CACH)) { let cu = Infinity; for (let s = 0.02; s < 10; s += 0.02) { const { muc, len } = sucKeo(c, s), [a, b] = KHEN[muc].len; assert.ok(len <= cu && len >= Math.round(a * CACH[c].he) && len <= Math.round(b * CACH[c].he), `${c} ${s}`); cu = len; } }
+});
+test('trò 4: hai ngón phải nắm rồi mới đẩy, thả cả hai mới kéo tiếp được, giữ lì không lên thêm', () => {
+  const g = new NhoCot({ ban: [{}] }), chay = (s, giu, y) => { for (let k = 0; k < Math.round(s * 60); k++) { g.tay(0, giu, y); g.buoc(1 / 60); } return g.lay().filter((e) => e.t === 'keo'); };
+  assert.equal(chay(1, false, 1).length, 0, 'đẩy cần mà không nắm'); assert.equal(chay(0.5, true, 1).length, 0, 'cần đang đẩy sẵn thì chưa nắm được'); chay(0.3, false, 0); assert.equal(chay(0.4, true, 0).length, 0); const l = chay(2, true, 1); assert.equal(l.length, 1); assert.ok(l[0].len >= 24); assert.equal(chay(1, true, 0).length, 0, 'chưa thả nút'); chay(0.1, false, 0); chay(0.2, true, 0); assert.equal(chay(0.1, true, 1)[0].muc, 4); chay(0.6, false, 0);
+  chay(0.2, true, 0); chay(0.1, true, 0.6); const h = chay(0.1, false, 0.6); assert.equal(h[0].muc, 0); assert.equal(h[0].len, 3, 'thả tay giữa chừng'); chay(0.6, false, 0); chay(0.04, true, 0); assert.equal(chay(0.1, true, 1)[0].muc, 1, 'đẩy khi tay chưa nắm chắc');
+});
+test('trò 4: nhổ xong được thưởng theo giây còn lại, lệch video bản gốc chưa tới 60 điểm', () => {
+  for (const [t, thuong] of [[25.1, 6827], [53, 401], [54.45, 101]]) assert.ok(Math.abs((COT.gio - t) * COT.thuong - thuong) < 60); const a = keoDeu(0.1), b = keoDeu(0.3); assert.ok(a.nguoi[0].xong > 14 && a.nguoi[0].xong < 26, `kéo giỏi xong ở giây ${a.nguoi[0].xong}`); assert.ok(b.nguoi[0].xong > a.nguoi[0].xong + 8 && b.nguoi[0].xong < 50, `kéo vừa ${b.nguoi[0].xong}`); assert.equal(a.hang()[0].tong, 1280 + a.nguoi[0].thuong);
+});
+test('trò 4: ba bài tập làm đều tay thì xong gần như nhau', () => {
+  // nhịp thật của trẻ: nâng tạ 1,2 giây một cái, squat 1,7, squat sâu 2,1, burpee 4 giây
+  const xong = {}; for (const [bai, nhip, giay] of [['ta', 1.2, 0.18], ['squat', 1.7, 1.15], ['sau', 2.1, 1.45], ['burpee', 4, 3.2]]) { const g = new NhoCot({ ban: [{}] }); let k = 1; while (!g.xong) { if (g.t >= k * nhip) { k++; g.tap(0, bai, giay); } g.buoc(1 / 60); } xong[bai] = g.nguoi[0].xong; } const l = Object.values(xong); assert.ok(l.every((v) => v > 22 && v < 40), JSON.stringify(xong)); assert.ok(Math.max(...l) - Math.min(...l) < 9, JSON.stringify(xong));
+});
+test('trò 4: máy ba mức, hết giờ, chuyện báo một lần, hạng và kinh', () => {
+  const tb = {}; for (const muc of ['de', 'thuong', 'ac']) { let tong = 0, xong = 0; for (let h = 0; h < 20; h++) { let s = h * 7919 + 3; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647), g = new NhoCot({ ban: Array(4).fill({ may: true }), muc, rnd }), ten = []; let n = 0; while (!g.xong && n++ < 5000) { g.buoc(1 / 60); ten.push(...g.lay()); } assert.ok(g.t <= COT.gio + 0.02); for (const e of g.nguoi) { assert.ok(e.cao <= COT.cao); if (e.xong != null) { xong++; tong += e.xong; } else tong += 60; } assert.equal(ten.filter((e) => e.t === 'xong').length, 1); assert.ok(ten.filter((e) => e.t === 'nho').length <= 4 && ten.filter((e) => e.t === 'nho' && e.nhat).length <= 1); const l = g.hang(); assert.ok(l.every((e, k) => !k || e.tong <= l[k - 1].tong)); assert.equal(l[0].thuong, 5); } tb[muc] = [tong / 80, xong / 80]; }
+  assert.ok(tb.de[1] < 0.2 && tb.thuong[1] > 0.4 && tb.ac[1] === 1, JSON.stringify(tb)); assert.ok(tb.ac[0] > 26 && tb.ac[0] < 36, JSON.stringify(tb));
+});
+test('trò 4: rớt mạng máy kéo hộ, bốn giây chưa kéo thì nhắc', () => { const g = new NhoCot({ ban: [{}, {}] }); let ten = []; g.thay(1, true); for (let k = 0; k < 540; k++) { g.buoc(1 / 60); ten.push(...g.lay()); } assert.equal(ten.filter((e) => e.t === 'nhac' && e.i === 0).length, 2); assert.ok(ten.some((e) => e.t === 'keo' && e.i === 1)); g.thay(1, false); g.buoc(1); g.lay(); ten = []; for (let k = 0; k < 180; k++) { g.buoc(1 / 60); ten.push(...g.lay()); } assert.ok(!ten.some((e) => e.t === 'keo')); });
+test('trò 4: các bạn thật nhổ xong hết thì dừng, không đợi máy; bạn rớt mạng thì nán lại một lúc', () => {
+  const chay = (g, s) => { for (let k = 0; k < s * 60 && !g.xong; k++) g.buoc(1 / 60); }, len = (g, i) => { g.nguoi[i].cao = g.nguoi[i].tu = g.nguoi[i].toi = COT.cao; }, moi = (n) => new NhoCot({ ban: [0, 1, 2, 3].map((i) => ({ may: i >= n })), muc: 'de' });
+  let g = moi(2); chay(g, 10); len(g, 0); chay(g, 5); assert.ok(!g.xong, 'còn một bạn thật đang kéo'); len(g, 1); chay(g, 1.5); assert.ok(!g.xong, 'nán lại cho thấy cột bật ra'); chay(g, 1); assert.ok(g.xong && g.t < 18, `dừng ở ${g.t}`); assert.ok(g.nguoi[2].xong == null && g.nguoi[2].o === 'met'); assert.deepEqual(g.hang().slice(0, 2).map((h) => h.i), [0, 1]);
+  g = moi(2); chay(g, 10); g.thay(1, true); len(g, 0); chay(g, 4); assert.ok(!g.xong); g.thay(1, false); chay(g, 8); assert.ok(!g.xong, 'vào lại kịp thì đợi tiếp'); g.thay(1, true); chay(g, 6.5); assert.ok(g.xong, 'không vào lại thì thôi đợi');
+  g = moi(1); g.thay(0, true); chay(g, 20); assert.ok(!g.xong, 'chưa ai xong thì chưa dừng'); g = moi(0); len(g, 0); chay(g, 10); assert.ok(!g.xong, 'trận toàn máy đợi cả bốn');
+});

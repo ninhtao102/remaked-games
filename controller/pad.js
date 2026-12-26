@@ -76,7 +76,7 @@ function onMessage(m) {
   } else if (m.t === 'layout') setLayout(m.layout);
   else if (m.t === 'color') { $('#pad').style.setProperty('--me', `color-mix(in srgb,${m.color},#1c1020 14%)`); $('#pad').style.setProperty('--mau', m.color); }
   else if (m.t === 'ping') link?.send({ t: 'pong', k: m.k });
-  else if (m.t === 'tim') layout.nut ? veNut(m) : layout.vai ? veVai(m) : veTim(m);
+  else if (m.t === 'tim') layout.keo ? veKeo(m) : layout.nut ? veNut(m) : layout.vai ? veVai(m) : veTim(m);
   else if (m.t === 'buzz') { rung(m.ms); react(m); }
   else if (m.t === 'full') $('#state').textContent = 'Phòng đã đủ 8 bạn';
 }
@@ -108,6 +108,8 @@ function veVai({ so, con, loai }) {
   const e = $('#tim'), v = layout.vai[con]; e.hidden = !so || !v; if (e.hidden) { $('#hint').textContent = so ? '' : 'Lượt sau tới bạn nhé'; return; } $('#so').textContent = so; e.dataset.so = so; e.dataset.doi = loai ? 'ho' : 'rong'; $('#pad').classList.toggle('ngang', !!v.ngang);
   if ($('#mang').textContent !== v.ten) { $('#mang').innerHTML = '<span></span>'; $('#mang span').textContent = v.ten; } if ($('#hint').textContent !== v.hint) $('#hint').textContent = v.hint;
 }
+/** Trò hai ngón (Nhổ cột vàng): trái đẩy cần lên, phải giữ NẮM. con: 1 là còn đang kéo, 0 là nhổ được rồi. */
+function veKeo({ so, con }) { $('#tim').hidden = !so; if (so) { $('#so').textContent = so; $('#tim').dataset.so = so; } const h = !so ? 'Lượt sau tới bạn nhé' : con ? layout.hint ?? '' : 'Nhổ được rồi! Cổ vũ các bạn nào'; if ($('#hint').textContent !== h) $('#hint').textContent = h; }
 let lastSent = '', lastAt = 0;
 function push(force) {
   if (!link) return;
@@ -127,7 +129,7 @@ function setLayout(l) {
   pad.classList.toggle('tap', l.kind === 'tap'); pad.classList.toggle('solo', l.kind === 'tap' && !l.b);
   for (const k of ['a', 'b']) { const e = $('#' + k), t = l[k] ?? ''; e.innerHTML = `${icon(LOOK[t])}<span class="t"></span><i class="wave"></i>`; e.querySelector('.t').textContent = t; e.hidden = !t; }
   khoa = false; pad.classList.remove('khoa'); pad.classList.toggle('nut', !!l.nut); if (l.nut) { $('#a').innerHTML = `${THUT}<i class="wave"></i>`; $('#a').setAttribute('aria-label', l.a); } else $('#a').removeAttribute('aria-label');
-  pad.classList.toggle('mot', !!l.tim || !!l.vai); pad.classList.toggle('vai', !!l.vai); pad.classList.remove('ngang'); $('#mang').textContent = ''; $('#tim').hidden = true; timCu = null; if (l.motion === 'tilt' || typeof neutral === 'object') neutral = null;
+  pad.classList.toggle('mot', !!l.tim || !!l.vai); pad.classList.toggle('vai', !!l.vai); pad.classList.toggle('keo', !!l.keo); pad.classList.remove('ngang'); $('#mang').textContent = ''; $('#tim').hidden = true; timCu = null; if (l.motion === 'tilt' || typeof neutral === 'object') neutral = null;
   release(); hint();
 }
 const MOVES = { tilt: 'Nghiêng máy về hướng nào thì lăn về hướng đó', steer: 'Nghiêng máy như vô lăng', swing: 'Vung tay để đánh', shake: 'Lắc thật nhanh', jump: 'Nhún người để nhảy' };

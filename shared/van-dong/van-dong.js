@@ -2,7 +2,7 @@
 import { Mat } from './mat.js';
 import { layCam } from './cam.js';
 import { NhomLai } from './cu-chi.js';
-import { Mau, LanTrung, CoVuon, LaiVo, VungTay, BuocThat, GioTay, latNguoc } from './dong-tac.js';
+import { Mau, LanTrung, CoVuon, LaiVo, VungTay, BuocThat, TapTa, GioTay, latNguoc } from './dong-tac.js';
 import { CHO, xemCho, boTrung, lechLan, cachXa, bongThat, gomBong } from './cho-dung.js';
 
 const nho = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { /* chế độ riêng tư */ } return null; };
@@ -32,24 +32,24 @@ export class VanDong {
   dong(roi = false) { this.tha(); if (!roi) this.cam.dong(); }
   /** Camera tự lật gương làm trái thành phải: đổi lại rồi nhớ luôn cho lần sau. */
   doiLat() { this.lat = !this.lat; nho('vd.lat', this.lat ? '1' : '0'); this.lan.forEach((l) => { l.mau = l.moi = null; }); }
-  /** Đọc động tác theo trò nào: trung | na | xe | nem | buoc, null là chỉ xem dáng, không gạt gì vào menu. Trò có nhiều vai thì đưa một dãy, mỗi làn một kiểu. */
+  /** Đọc động tác theo trò nào: trung | na | xe | nem | buoc | ta, null là chỉ xem dáng, không gạt gì vào menu. Trò có nhiều vai thì đưa một dãy, mỗi làn một kiểu. */
   dung(kieu) {
     // trò chỉ cần vài bạn: các bạn nghỉ bước ra hết thì thôi đọc làn của họ, xem poll()
     this.kieu = kieu; const co = Array.isArray(kieu) ? this.lan.map((l) => l.i).filter((i) => kieu[i]) : []; this.chon = co.length && co.length < this.n ? co : null; this.mat.chon(null);
-    this.lan.forEach((l, i) => { l.kieu = Array.isArray(kieu) ? kieu[i] ?? null : kieu; const K = { trung: LanTrung, na: CoVuon, xe: LaiVo, nem: VungTay, buoc: BuocThat }[l.kieu]; l.may = K ? new K(l.mau, this.ti) : null; l.r = null; }); this.ban.forEach((b) => { b.x = b.y = b.nem = b.demNem = 0; b.lam = 'yen'; b.a = b.b = b.ga = b.tan = false; b.dem = b.demDay = 0; }); }
+    this.lan.forEach((l, i) => { l.kieu = Array.isArray(kieu) ? kieu[i] ?? null : kieu; const K = { trung: LanTrung, na: CoVuon, xe: LaiVo, nem: VungTay, buoc: BuocThat, ta: TapTa }[l.kieu]; l.may = K ? new K(l.mau, this.ti) : null; l.r = null; }); this.ban.forEach((b) => { b.x = b.y = b.nem = b.demNem = 0; b.lam = 'yen'; b.a = b.b = b.ga = b.tan = false; b.dem = b.demDay = 0; }); }
   nhan(ds, t, ti) {
     this.ti = ti; this.luc = t; const l = Array(this.n).fill(null); for (const p of ds) { const q = this.lat ? { ...latNguoc(p), lan: this.n - 1 - p.lan } : p; if (q.lan != null && q.lan < this.n) l[q.lan] = q; }
     boTrung(l).forEach((p, i) => {
       const L = this.lan[i], b = this.ban[i]; L.p = p; if (!p) return; this.lai.xem(i, p, t, ti, L.mau?.chan); if (t - L.thay > 0.6) L.tu = t; L.thay = t; L.tay = L.gio.xem(p); L.dich = bongThat(p, ti); if (L.moi) L.moi.them(p, ti); if (!L.may) return; const r = L.r = L.may.xem(p, t);
       if (L.kieu === 'trung') { b.x = r.x; b.y = r.y; b.huong = r.huong; b.lam = r.lam; } else if (L.kieu === 'na') { b.a = r.vuon; if (r.vuon) { b.an++; b.anAt = r.luc * 1000; } }
-      else if (L.kieu === 'nem') { if (r.lan > b.demNem) { b.demNem = r.lan; b.nemCho = r.ben; } } else if (L.kieu === 'buoc') { b.x = r.x; b.y = r.y; }
+      else if (L.kieu === 'nem') { if (r.lan > b.demNem) { b.demNem = r.lan; b.nemCho = r.ben; } } else if (L.kieu === 'buoc') { b.x = r.x; b.y = r.y; } else if (L.kieu === 'ta') { if (r.keo) b.tap = r.keo; }
       else { b.x = r.x; b.b = r.drift; b.ga = r.ga; b.tan = r.tan; b.the = r.the; b.lam = r.x ? (r.x < 0 ? 'trai' : 'phai') : r.ga ? 'chay' : 'yen'; if (r.an > b.dem) { b.dem = r.an; b.an++; } if (r.day > b.demDay) { b.demDay = r.day; b.day++; } }
     });
   }
   /** Gọi mỗi khung hình của game, giống Input.poll. */
   poll() {
     const now = performance.now() / 1000; if (this.chon && !this.mat.chi && this.lan.every((L) => this.chon.includes(L.i) || now - L.thay > 1.5)) this.mat.chon(this.lat ? this.chon.map((i) => this.n - 1 - i) : this.chon); this.lan.forEach((L, i) => {
-      const b = this.ban[i], vang = now - L.thay > CHO.mat; if (vang) { b.x = b.y = 0; b.lam = 'yen'; b.b = b.ga = false; L.p = null; } b.online = this.song && !vang && (b.online || now - (L.tu ?? now) > 0.3); b.aTaps = b.an - b.anSeen; b.anSeen = b.an; b.aHit = b.aTaps > 0; b.nem = b.nemCho ?? 0; b.nemCho = 0; b.dayHit = b.day > b.daySeen; b.daySeen = b.day;
+      const b = this.ban[i], vang = now - L.thay > (L.kieu === 'ta' ? CHO.matNam : CHO.mat); if (vang) { b.x = b.y = 0; b.lam = 'yen'; b.b = b.ga = false; L.p = null; } b.online = this.song && !vang && (b.online || now - (L.tu ?? now) > 0.3); b.aTaps = b.an - b.anSeen; b.anSeen = b.an; b.aHit = b.aTaps > 0; b.nem = b.nemCho ?? 0; b.nemCho = 0; b.dayHit = b.day > b.daySeen; b.daySeen = b.day;
     });
   }
   /** Bóng người đi mượt theo hình camera. */

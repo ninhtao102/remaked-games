@@ -17,6 +17,7 @@ DOC_LA = {"ĐI! Đẩy thẳng hai tay ra": "Đi! Đẩy thẳng hai tay ra!", "
 
 def cau_noi(s):
     s = DOC_LA.get(s, s)
+    s = s.replace("Squat", "Sờ quát").replace("squat", "sờ quát").replace("Burpee", "Bơ pi").replace("burpee", "bơ pi")  # tên bài tập tiếng Anh, viết theo cách người Việt đọc
     if s.startswith("Máy: "): s = s.replace(": ", " ")
     return s if s[-1] in ".!?" else s + "."
 

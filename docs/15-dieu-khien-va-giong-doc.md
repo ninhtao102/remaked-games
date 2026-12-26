@@ -95,7 +95,7 @@ Bảng Cài đặt có thêm ba hàng, chỉnh xong là nói thử một câu:
 Kế hoạch có hàng "Đổi giọng"; em thay bằng Tốc độ đọc vì chỉ thu một giọng. Admin có mặc định cho cả nhà. "Giọng nhân vật" là tiếng kêu của nhân vật, giữ riêng.
 
 ### Giọng
-Trúc Ly, bản mở VieNeu v3 Turbo, Apache 2.0, chạy trên máy nhà, không gửi gì ra ngoài. Mỗi câu đọc sẵn **một lần** thành file mp3 trong `shared/giong/`: 553 câu, 6,3 MB. Lúc chơi chỉ phát file. Tên người chơi tự gõ thì không có file, đọc bằng giọng tiếng Việt của máy.
+Trúc Ly, bản mở VieNeu v3 Turbo, Apache 2.0, chạy trên máy nhà, không gửi gì ra ngoài. Mỗi câu đọc sẵn **một lần** thành file mp3 trong `shared/giong/`: 553 câu, 6,3 MB. Lúc chơi chỉ phát file. Tên người chơi tự gõ thì không có file, đọc bằng giọng tiếng Việt của máy (Linh). Linh vốn chậm hơn Trúc Ly khoảng một nửa, nên anh dặn 26/12: tăng tốc cho hai giọng nhanh bằng nhau. Đổi mức tốc độ thì cả hai đổi theo.
 
 ### Thêm câu mới
 1. Câu cố định viết ở `shared/cau-doc.js`. Tên menu và tên ô thì công cụ tự nhặt trong code.

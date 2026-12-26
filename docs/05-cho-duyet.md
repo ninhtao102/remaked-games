@@ -2,6 +2,10 @@
 
 Cập nhật 26/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm, 25 nhân vật quân cờ, ba bản sảnh), âm thanh, hiệu ứng nhỏ, nhạc nền và nút Cài đặt. Phần còn lại trong `docs/` vẫn là đề xuất.**
 
+**Trò 4 của Baby Mango**, [Nhổ cột vàng](games/em-be-xoai-04-nho-cot-vang.md): anh duyệt 18 hình 26/12, ảnh đại diện Xoài, dặn sửa đuôi cá (đã sửa). Anh chốt: các bạn thật nhổ xong hết thì dừng trận, không đợi máy. **Anh duyệt trò 4 ngày 26/12.** Cùng ngày anh dặn giọng đọc của máy phải nhanh bằng giọng Trúc Ly (đã sửa). Ba bài vận động chưa có người thật thử.
+
+**Anh dặn 26/12:** chữ "kinh thư" đổi thành hình quyển kinh, đã làm. Trò nào anh duyệt xong thì không cần thử lại từ đầu, chỉ thử phần dùng chung có sửa.
+
 **Trò 3 của Baby Mango**, [Không sợ cay](games/em-be-xoai-03-khong-so-cay.md): anh duyệt hết 22 hình 26/12, ảnh đại diện là Be. Màn hướng dẫn và màn chơi xong cùng ngày, đã mở trong menu. **Anh duyệt trò 3 ngày 26/12.** Còn chờ anh đứng thử hai kiểu điều khiển bạn ăn ở `/van-dong`. Anh chốt 26/12: 3 hoặc 4 bạn vận động thì thay nhau, mỗi lượt hai bạn.
 
 **Đã làm xong 26/12, chờ anh đứng thử lần 2:** [điều khiển bằng người và giọng đọc](15-dieu-khien-va-giong-doc.md), bật từ sảnh, giọng Trúc Ly. Ba hình `vd:cu-chi`, `vd:cam-lai`, `vd:tam-dung` anh duyệt 26/12. Anh đứng thử vận động lần 1 ngày 26/12, [số liệu](14-van-dong.md#anh-đứng-thử-lần-1-2612).

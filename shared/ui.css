@@ -96,6 +96,9 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--cham);outline-o
 #ui .diem{flex:none;display:flex;align-items:baseline;justify-content:center;gap:.18em;min-width:calc(var(--cao)*1.62);background:#fff8e8;color:var(--than);border-radius:calc(var(--r)*.8);padding:.26em .4em .1em;box-shadow:inset 0 0 0 3px var(--than);font-variant-numeric:tabular-nums}
 #ui .diem b{font-size:1.24em;line-height:1}
 #ui .diem small{font:700 max(12px,.4em)/1 var(--text)}
+/* đơn vị là hình (quyển kinh) thay cho chữ */
+#ui .diem:has(.hinh){align-items:center;padding:.08em .34em}#ui .diem .hinh{display:grid}#ui .diem .hinh .ico{height:1.42em;width:1.42em;font-size:calc(var(--cao)*.44)}
+#ui .sub .ico,#ui .opt span .ico{display:inline-block;height:1.7em;width:1.7em;vertical-align:-.5em;margin:-.4em 0}
 #ui .hang.h1{z-index:1;scale:1.045}#ui .hang.h1:not(.phe){--c:#ffcd1f!important}
 #ui .hang.h1::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgb(255 255 255/.65) 47% 52%,transparent 59%) 180% 0/260% 100% no-repeat;animation:sheen 2.8s ease-in-out 1.6s infinite}
 #ui .hang.phe{order:var(--o);height:auto;--cao:min(82px,12vh);padding-block:14px 16px}

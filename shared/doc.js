@@ -36,10 +36,12 @@ if (kenh) kenh.onmessage = ({ data }) => { clearTimeout(henXa); if (data === 'no
 export function trongTran(on) { tran = !!on; if (!on) cho1++; }
 function tat() { luot++; if (ban) hetLuc = nay(); ban = false; dangDoc = null; if (el) { const a = el, v = a.volume; el = null; a.volume = v * 0.35; setTimeout(() => a.pause(), 45); } try { speechSynthesis.cancel(); } catch { /* máy không có giọng */ } }
 export function im() { const co = ban; tat(); nhuong(false); if (co) kenh?.postMessage('thoi'); }
+/** Giọng của máy đọc nhanh gấp mấy để kịp giọng ghi sẵn. Linh (macOS, iPad, iPhone) vốn chậm hơn Trúc Ly khoảng một nửa, đo 26/12 trên cùng câu. */
+const NHIP_MAY = (ten) => (/^Linh\b/.test(ten) ? 1.6 : 1.05);
 function giongMay(s, l) {
   return new Promise((xong) => {
     const S = window.speechSynthesis, v = S?.getVoices().filter((q) => q.lang.replace('_', '-').startsWith('vi')).sort((a, b) => b.localService - a.localService)[0]; if (!v) { xong(); return; }
-    const u = new SpeechSynthesisUtterance(s); u.voice = v; u.lang = 'vi-VN'; u.rate = TOC[toc][1] * 1.05; u.volume = am / 10; const het = setTimeout(xong, 12000); u.onend = u.onerror = () => { clearTimeout(het); xong(); }; if (l === luot) S.speak(u); else xong();
+    const u = new SpeechSynthesisUtterance(s); u.voice = v; u.lang = 'vi-VN'; u.rate = TOC[toc][1] * NHIP_MAY(v.name); u.volume = am / 10; const het = setTimeout(xong, 12000); u.onend = u.onerror = () => { clearTimeout(het); xong(); }; if (l === luot) S.speak(u); else xong();
   });
 }
 function mot(s, l) {

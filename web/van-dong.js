@@ -1,14 +1,15 @@
 // Trang thử vận động: camera → khung xương → động tác (docs/14-van-dong.md).
 import { Mat } from '/shared/van-dong/mat.js';
-import { Mau, LanTrung, LaiVo, CoVuon, GioTay, VungTay, BuocThat, XepNguoi, latNguoc } from '/shared/van-dong/dong-tac.js';
+import { Mau, LanTrung, LaiVo, CoVuon, GioTay, VungTay, BuocThat, TapTa, XepNguoi, latNguoc } from '/shared/van-dong/dong-tac.js';
 import { TRO, HAI, kich, Cham } from '/shared/van-dong/bai-thu.js';
+import { sucKeo, MUC as KHEN, CACH, SO as COT } from '/games/em-be-xoai/tro/nho-cot-luat.js';
 import { veOt, veDa } from '/shared/art/hinh-cay.js';
 
 const $ = (s) => document.querySelector(s), MAU = ['#2f9be6', '#ee4b33', '#43b649', '#f5b82e'], TRAI = '#2f7fd6', PHAI = '#e0453a', MUC = '#2b2118';
 const st = { tro: 'trung', n: 1, cam: '', gia: null, lat: localStorage.getItem('vd.lat') === '1', nguoi: [], buoc: 'nghi', bai: null }, soi = $('#soi'), c = soi.getContext('2d'), nhay = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let ac; const keu = (f = 660, s = 0.12) => { ac ??= new AudioContext(); ac.resume(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.18, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + s); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + s); };
 const cho = (ms) => new Promise((r) => setTimeout(r, ms)), lenh = (b = '', s = '', k = 0) => { const l = $('#lenh'); l.classList.toggle('on', !!b); l.children[0].textContent = b; l.children[1].textContent = s; l.style.setProperty('--k', k); };
-const may = (mau, ti) => ({ trung: () => new LanTrung(mau, ti), xichlo: () => new LaiVo(mau, ti), na: () => new CoVuon(mau, ti), nem: () => new VungTay(mau, ti), buoc: () => new BuocThat(mau, ti), xoay: () => new LanTrung(mau, ti) })[st.tro]();
+const may = (mau, ti) => ({ trung: () => new LanTrung(mau, ti), xichlo: () => new LaiVo(mau, ti), na: () => new CoVuon(mau, ti), nem: () => new VungTay(mau, ti), buoc: () => new BuocThat(mau, ti), xoay: () => new LanTrung(mau, ti), ta: () => new TapTa(mau, ti) })[st.tro]();
 
 /* ---------- Nút chọn ---------- */
 function nut(box, ds, dang, chon, khoa = () => false) { box.replaceChildren(...ds.map(([k, chu]) => { const b = Object.assign(document.createElement('button'), { className: 'gb light sm', textContent: chu, onclick: () => { chon(k); [...box.children].forEach((q) => q.setAttribute('aria-pressed', q === b)); } }); b.setAttribute('aria-pressed', k === dang); b.disabled = khoa(k); return b; })); }
@@ -80,7 +81,7 @@ $('#kq button').onclick = () => $('#kq').close();
 
 /* ---------- Người giả ---------- */
 function dong(the) { const g = st.gia; g.cu = g.the; g.the = the; g.tu = performance.now(); }
-function veGia() { const g = st.gia, k = Math.min(1, (performance.now() - g.tu) / 300), so = (n) => (g.cu[n] ?? 0) + ((g.the[n] ?? 0) - (g.cu[n] ?? 0)) * k; g.g.ve(Array.from({ length: st.n }, (_, i) => ({ x: (i - (st.n - 1) / 2) * (st.n === 2 ? 1.6 : 0.82) + so('di'), xa: (st.n > 1 || HAI.has(st.tro) ? 3.4 : 3) - so('toi'), cao: [1.2, 1.32, 1.08, 1.4][i], ao: ['#3d6fb0', '#c8443a', '#3f9a55', '#e0a030'][i], quay: so('quay'), tan: so('tan'), sang: so('sang'), buoc: so('buoc'), tay: g.the.tay }))); }
+function veGia() { const g = st.gia, k = Math.min(1, (performance.now() - g.tu) / 300), so = (n) => (g.cu[n] ?? 0) + ((g.the[n] ?? 0) - (g.cu[n] ?? 0)) * k; g.g.ve(Array.from({ length: st.n }, (_, i) => ({ x: (i - (st.n - 1) / 2) * (st.n === 2 ? 1.6 : 0.82) + so('di'), xa: (st.n > 1 || HAI.has(st.tro) ? 3.4 : 3) - so('toi'), cao: [1.2, 1.32, 1.08, 1.4][i], ao: ['#3d6fb0', '#c8443a', '#3f9a55', '#e0a030'][i], quay: so('quay'), tan: so('tan'), sang: so('sang'), buoc: so('buoc'), nam: so('nam'), nhay: so('nhay'), tay: g.the.tay }))); }
 
 /* ---------- Vẽ ---------- */
 const XUONG = [[11, 12], [11, 23], [12, 24], [23, 24], [11, 13], [13, 15], [12, 14], [14, 16], [23, 25], [25, 27], [24, 26], [26, 28]];
@@ -112,6 +113,13 @@ function sanAn(q, g, dt, i, buoc) {
   const kx = Math.abs(r?.x ?? 0) > 0.3, ky = Math.abs(r?.y ?? 0) > 0.3; if (st.bai) return chu(q, !r ? 'Không thấy' : [ky && (r.y > 0 ? 'Lên' : 'Xuống'), kx && (r.x > 0 ? 'Phải' : 'Trái')].filter(Boolean).join(', ') || (buoc ? 'Đứng giữa' : 'Đứng yên'), ''); chu(q, !r ? 'Không thấy' : `Đớp ${e.ot}/${e.ot + e.hut}`, !r ? 'đứng vào khung hình' : e.da ? `trúng đá ${e.da} lần` : 'chưa trúng đá');
 }
 const HINH = {
+  // trò 4: cột lên đúng luật thật; đủ 1280 thì bắt đầu cột mới
+  ta(q, g, dt) {
+    const r = q.r, e = (q.cot ??= { cao: 0, hien: 0, lan: 0, xong: 0, cu: null, no: null, dem: {} }); if (r?.keo && r.luc !== e.cu) { const k = r.keo.giay == null ? { muc: 0, len: 3 } : sucKeo(r.keo.bai, r.keo.giay); e.cu = r.luc; e.cao += k.len; e.ten = `${CACH[r.keo.bai].ten}${r.keo.giay == null ? ', chưa hết động tác' : `, ${r.keo.giay.toFixed(2).replace('.', ',')} giây, cột lên ${k.len}`}`; if (r.keo.giay != null) e.dem[r.keo.bai] = (e.dem[r.keo.bai] ?? 0) + 1; no(e, KHEN[k.muc].ten, ['#ff9a8a', '#d9b3ff', '#8fd0ff', '#8fe07a', '#ffcf3a'][k.muc]); }
+    e.hien += (e.cao - e.hien) * (1 - Math.exp(-9 * dt)); if (e.hien > COT.cao - 4) { e.xong++; e.cao = e.hien = 0; no(e, 'Nhổ được cột!', '#ffcf3a'); }
+    g.clearRect(0, 0, 360, 300); g.fillStyle = '#bfe3ef'; g.fillRect(0, 0, 360, 300); const h = 30 + e.hien / COT.cao * 210; g.lineWidth = 4; g.strokeStyle = MUC; g.fillStyle = '#d8402f'; g.fillRect(152, 262 - h, 56, h); g.strokeRect(152, 262 - h, 56, h); g.fillStyle = '#ffcf3a'; g.fillRect(146, 262 - h, 68, 18); g.strokeRect(146, 262 - h, 68, 18); for (let y = 44; y < h - 8; y += 34) { g.fillStyle = '#ffcf3a'; g.fillRect(170, 262 - h + y - 14, 20, 12); } g.fillStyle = '#e6cf98'; g.beginPath(); g.ellipse(180, 268, 118, 24, 0, 0, 7); g.fill(); g.stroke();
+    if (e.no && (e.no.t -= dt) > 0) chuTo(g, e.no.chu, 180, 36, e.no.mau); const d = e.dem, tong = [d.ta && `tạ ${d.ta}`, d.squat && `squat ${d.squat}`, d.sau && `squat sâu ${d.sau}`, d.burpee && `burpee ${d.burpee}`].filter(Boolean).join(', '); chu(q, !r ? 'Không thấy' : r.xuong ? 'ĐANG HẠ' : e.ten ?? 'Nâng tạ, squat hay burpee', !r ? 'đứng vào khung hình' : tong || 'làm bài nào cũng được');
+  },
   buoc: (q, g, dt, i) => sanAn(q, g, dt, i, true),
   xoay: (q, g, dt, i) => sanAn(q, g, dt, i, false),
   nem(q, g, dt) {

@@ -8,7 +8,7 @@ Bộ web game chơi chung trong nhà cho trẻ con. TV hoặc máy tính là mà
 |---|---|---|---|
 | [Nón Bay](#nón-bay) | Đấu trường ném nón | 1 đến 8 | Chơi được trọn vẹn |
 | [Xích Lô Thần Tốc](#xích-lô-thần-tốc) | Đua xích lô, chia màn hình | 1 đến 4 | Chơi được trọn vẹn |
-| [Baby Mango: New World Adventure](#baby-mango-new-world-adventure) | 43 mini game theo chuyện Tây Du | 1 đến 4 | Xong trò 1, 2 và 3, đang làm từng trò |
+| [Baby Mango: New World Adventure](#baby-mango-new-world-adventure) | 43 mini game theo chuyện Tây Du | 1 đến 4 | Xong trò 1, 2, 3 và 4, đang làm từng trò |
 
 Thiếu người thì máy vào chơi cùng.
 
@@ -85,7 +85,7 @@ Em bé Xoài và các bạn đi thỉnh kinh qua 43 mini game. Trước khi chơ
 - **Phiêu lưu:** đi theo chuyện, 36 trò chia bốn chương.
 - **Tiệc:** chơi theo giờ, tự xếp danh sách trò, hoặc chọn đúng một trò.
 
-Trò nào làm xong thì sáng lên trong menu. Hiện có trò 1, 2 và 3.
+Trò nào làm xong thì sáng lên trong menu. Hiện có trò 1, 2, 3 và 4.
 
 ### Trò 1: Chui ra từ trứng đá
 
@@ -124,6 +124,20 @@ Hai đội đấu nhau 60 giây. Mỗi đội có một bạn ném đứng trên
 | Chia hai đội | Màn hướng dẫn | Đội thua xì khói |
 |---|---|---|
 | ![Đội Rồng gặp Đội Hổ](docs/anh/baby-mango-khong-cay-hai-doi.webp) | ![Cách chơi của bạn ném](docs/anh/baby-mango-khong-cay-cach-choi.webp) | ![Đội Hổ thắng, Đội Rồng xì khói](docs/anh/baby-mango-khong-cay-an-mung.webp) |
+
+### Trò 4: Nhổ cột vàng
+
+Bốn bạn thi nhổ cột vàng ở sân Long Cung trong 55 giây. Kéo càng nhanh thì mỗi lần cột lên càng nhiều. Nhổ bật cột lên là được thưởng, xong càng sớm thưởng càng lớn. Dưới mỗi cột giấu một món đồ, bạn thắng giơ món của mình lên khoe.
+
+![Bốn bạn nhổ cột ở Long Cung, một bạn vừa nhổ được cây chổi](docs/anh/baby-mango-nho-cot.webp)
+
+- Trên điện thoại dùng **hai ngón**: ngón phải giữ nút **NẮM**, ngón trái đẩy cần lên thật nhanh, rồi thả cả hai và làm lại.
+- Hết giờ mà chưa ai nhổ được thì bạn kéo cột cao nhất thắng.
+- Các bạn chơi nhổ xong hết thì trận dừng, không đợi máy.
+
+| Màn hướng dẫn | Đang kéo | Bạn thắng khoe đồ |
+|---|---|---|
+| ![Cách chơi trò 4 bằng hai ngón tay](docs/anh/baby-mango-nho-cot-cach-choi.webp) | ![Bốn cột vừa nhô lên khỏi cát](docs/anh/baby-mango-nho-cot-dang-keo.webp) | ![Xoài thắng, giơ cây chổi](docs/anh/baby-mango-nho-cot-an-mung.webp) |
 
 Danh sách 43 trò và tiến độ: [docs/games/em-be-xoai.md](docs/games/em-be-xoai.md).
 

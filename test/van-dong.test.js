@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SO, gocNguc, goc90, bu, nguoc, LanTrung, LaiVo, CoVuon, Mau, XepNguoi, GioTay, latNguoc, VungTay, BuocThat } from '../shared/van-dong/dong-tac.js';
+import { SO, gocNguc, goc90, bu, nguoc, LanTrung, LaiVo, CoVuon, Mau, XepNguoi, GioTay, latNguoc, VungTay, BuocThat, TapTa } from '../shared/van-dong/dong-tac.js';
 
 /** Người que đứng trước camera. quay: độ, dương là quay sang phải của mình. tay: [trái, phải], mỗi tay { v: hướng cánh tay trên, c: hướng cẳng tay } theo [ra trước, ra ngoài, lên]. */
 const XUONG = { v: [0, 0.1, -1], c: [0, 0, -1] }, LEN = { v: [0, 0.2, 1], c: [0, 0, 1] }, THANG = { v: [1, 0, 0], c: [1, 0, 0] }, CHEO = { v: [0.6, 0.8, 0], c: [0.6, 0.8, 0] }, HONG = { v: [-0.5, 0.4, -0.8], c: [0.8, -0.2, 0.1] }, GAT = { v: [0.4, 0.3, -0.8], c: [0.4, -0.9, 0.3] }, CHUM = { v: [0.3, 0.2, -0.9], c: [0.5, -0.7, 0.6] };
@@ -126,4 +126,25 @@ test('trò 3, ăn: làm thử ghi sải bước riêng, bé bước ngắn vẫn
   const m = mauCua({}), k = new BuocThat(m), dung = (sang, toi, t) => giu(k, nguoi({ xa: 3 - toi, x: 0.5 - sang * 0.87 / (3 - toi) }), t); k.hoc(); let t = 0; for (const [s, l] of [[-0.25, 0], [0.27, 0], [0, 0.24], [0, -0.26], [0, 0]]) { dung(s, l, t); t += 1; }
   const truoc = new BuocThat({ ...m, sai: undefined }), r0 = giu(truoc, nguoi({ xa: 3, x: 0.5 - 0.25 * 0.87 / 3 }), 0); const [ngang, doc] = k.chot(); assert.ok(ngang < 0.3 && ngang >= SO.sai[0], String(ngang)); assert.ok(doc < 0.3 && doc >= SO.sai[0], String(doc)); const r = dung(0.25, 0, t); assert.ok(r.x > 0.9 && r.x > r0.x, `${r.x} so với ${r0.x}`);
   const q = new BuocThat(mauCua({})); q.hoc(); assert.deepEqual(q.chot(), [SO.ngang, SO.doc], 'chưa bước thì giữ mức chung');
+});
+
+/** Chạy một chuỗi động tác: [[giây, tư thế], …], đổi thế từ từ trong `doi` giây. */
+const tap = (chuoi, { mau = mauCua({}), hz = 15, doi = 0.3 } = {}) => {
+  const m = new TapTa(mau), ra = []; let t = 0, tay = 1, chan = 1, nam = 0; for (const [giay, o] of chuoi) { const d = [tay, chan, nam], c = [o.tay ?? 0, o.chan ?? 1, o.nam ?? 0]; for (const het = t + giay, bd = t; t < het; t += 1 / hz) { if (o.vang) continue; const k = Math.min(1, (t - bd + 1 / hz) / doi); [tay, chan, nam] = c.map((v, i) => d[i] + (v - d[i]) * k); const a = Math.PI * tay, T = { v: [Math.sin(a), 0.15, -Math.cos(a)], c: [Math.sin(a), 0.05, -Math.cos(a)] }, p = nguoi({ tay: [T, T], chan }); if (nam) { const y0 = p.diem[27][1]; for (const q of p.diem) q[1] = y0 - (y0 - q[1]) * (1 - nam * 0.85); } const r = m.xem(p, t); if (r.keo) ra.push(r.keo); } } return ra;
+};
+const LEN_TAY = { tay: 1 }, HA = { tay: 0 }, lap = (n, ...l) => Array.from({ length: n }, () => l).flat(), dem = (l) => l.map((r) => (r.giay == null ? 'hut' : r.bai)).join();
+
+test('trò 4: nâng tạ từ hông hay từ vai đều tính, mỗi cái một lần', () => {
+  for (const hz of [10, 15, 30]) { assert.equal(dem(tap([[1, HA], ...lap(4, [0.5, LEN_TAY], [0.5, HA])], { hz })), 'ta,ta,ta,ta', `${hz} hình một giây`); assert.equal(dem(tap([[1, HA], [0.5, LEN_TAY], ...lap(3, [0.5, { tay: 0.42 }], [0.5, LEN_TAY])], { hz })), 'ta,ta,ta,ta', `từ vai, ${hz}`); }
+  assert.equal(dem(tap([[1, HA], [4, LEN_TAY]])), 'ta', 'giơ rồi giữ yên thì chỉ một cái'); assert.equal(dem(tap([[1, HA], [3, { tay: 0.12 }], [1, HA]])), '', 'đung đưa tay không tính');
+  const nhanh = tap([[1, HA], [0.6, LEN_TAY]], { doi: 0.25, hz: 30 })[0].giay, cham = tap([[1, HA], [1.6, LEN_TAY]], { doi: 1.2, hz: 30 })[0].giay; assert.ok(nhanh < 0.16 && cham > nhanh * 4, `${nhanh} ${cham}`);
+});
+test('trò 4: squat thường, squat sâu, nhún nhẹ, squat kèm giơ tay', () => {
+  for (const hz of [10, 15, 30]) assert.equal(dem(tap([[1, HA], ...lap(3, [0.5, { chan: 0.74 }], [0.5, HA]), ...lap(2, [0.6, { chan: 0.5 }], [0.6, HA])], { hz })), 'squat,squat,squat,sau,sau', `${hz} hình một giây`);
+  assert.equal(dem(tap([[1, HA], [0.5, { chan: 0.94 }], [0.5, HA]])), '', 'đung đưa không tính'); assert.equal(dem(tap([[1, HA], [0.5, { chan: 0.82 }], [0.5, HA]])), 'hut'); assert.equal(dem(tap([[1, HA], [0.6, { chan: 0.6 }], [0.6, { tay: 1 }], [0.6, HA], [0.6, { chan: 0.6 }], [0.6, HA]])), 'sau,sau', 'đứng lên kèm giơ tay thì tính một cái squat');
+});
+test('trò 4: burpee tính một cái, nằm khuất khỏi khung hình cũng tính', () => {
+  assert.equal(dem(tap([[1, HA], [0.5, { chan: 0.55 }], [0.8, { nam: 1 }], [0.6, HA], [0.4, LEN_TAY], [0.8, HA], [0.5, LEN_TAY], [0.4, HA]])), 'burpee,ta', 'đứng dậy rồi mới nhảy giơ tay vẫn là một cái, lần giơ tay sau mới là nâng tạ');
+  const b = [[0.5, { chan: 0.55 }], [0.7, { chan: 0.9, nam: 1 }], [0.5, { chan: 0.6, nam: 0.3 }], [0.4, LEN_TAY], [0.5, HA]]; for (const hz of [10, 15, 30]) assert.equal(dem(tap([[1, HA], ...b, ...b], { hz })), 'burpee,burpee', `${hz} hình một giây`);
+  assert.equal(dem(tap([[1, HA], [0.5, { chan: 0.55 }], [1.4, { vang: true }], [0.4, { chan: 0.6 }], [0.4, LEN_TAY], [0.5, HA]])), 'burpee'); assert.equal(dem(tap([[1, HA], [1.4, { vang: true }], [1, HA]])), '', 'chỉ đi khuất rồi quay lại thì không tính');
 });

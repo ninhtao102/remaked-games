@@ -7,7 +7,7 @@ export const CHO = {
   nho: 0.085, // thân ngắn hơn mấy phần chiều cao hình thì là đứng quá xa
   lech: 0.3, nga: 0.4, // lệch giữa làn mấy phần bề rộng làn thì nhắc, đã vào chỗ rồi thì rộng tay hơn
   mau: 30, // lấy mẫu bao nhiêu hình
-  mat: 2, // mất dấu mấy giây thì máy chơi hộ
+  mat: 2, matNam: 4, // mất dấu mấy giây thì máy chơi hộ. matNam: trò có burpee, nằm xuống là camera mất người
   chan: 0.92, // Xích Lô: bàn chân cao hơn mép dưới hình chừng này để bước lunge tới vẫn còn thấy
   xa: 3.1, // Xích Lô: hai bạn cách nhau mấy lần chiều dài thân là đủ một sải tay rưỡi
   giu: 1, cho: 8, // giữ tay mấy giây thì nhận nhân vật; gọi mấy giây không ai nhận thì gọi bạn khác

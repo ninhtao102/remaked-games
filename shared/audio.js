@@ -148,6 +148,11 @@ const SFX = {
   daVo: (t) => { tone(140, t, 0.16, { to: 52, vol: 0.42, type: 'sine' }); for (let i = 0; i < 4; i++) noise(t + i * 0.035, 0.05, { f: 1700 - i * 260, q: 1, vol: 0.3 - i * 0.05 }); },
   bocLua: (t) => { noise(t, 0.7, { f: 260, to: 1900, q: 0.8, vol: 0.55, attack: 0.09 }); tone(110, t, 0.5, { to: 330, vol: 0.2, type: 'sawtooth', lp: 900, attack: 0.05 }); for (let i = 0; i < 6; i++) noise(t + 0.2 + i * 0.07, 0.016, { f: 2200 + Math.random() * 2400, q: 2.5, vol: 0.22 }); },
   xiLua: (t) => { noise(t, 0.55, { f: 5200, to: 1500, q: 0.7, vol: 0.26, attack: 0.03 }); tone(420, t, 0.3, { to: 150, vol: 0.08, type: 'sine' }); },
+  /* baby mango: nhổ cột vàng */
+  namCot: (t) => { tone(240, t, 0.05, { to: 170, vol: 0.26, type: 'sine' }); tone(1480, t, 0.12, { to: 1420, vol: 0.05, type: 'sine' }); },
+  keoCot: (t) => { noise(t, 0.3, { f: 300, to: 980, q: 2.2, vol: 0.5, attack: 0.02 }); tone(110, t, 0.32, { to: 245, vol: 0.3, type: 'sawtooth', lp: 760, trem: 30 }); tone(660, t + 0.2, 0.26, { to: 700, vol: 0.13, type: 'sine' }); tone(1330, t + 0.2, 0.18, { vol: 0.05, type: 'sine' }); },
+  hutCot: (t) => { noise(t, 0.14, { f: 1500, to: 520, q: 3, vol: 0.3 }); tone(420, t, 0.2, { to: 190, vol: 0.2, type: 'sine' }); },
+  nhoCot: (t) => { tone(130, t, 0.13, { to: 720, vol: 0.5, type: 'sine' }); noise(t + 0.08, 0.5, { f: 500, to: 2600, q: 0.8, vol: 0.5, attack: 0.04 }); for (let i = 0; i < 7; i++) tone(420 + i * 90 + Math.random() * 90, t + 0.14 + i * 0.055, 0.07, { to: 900 + i * 120, vol: 0.1, type: 'sine' }); },
   /* xích lô */
   bell: (t) => { for (const d of [0, 0.13]) { tone(2100, t + d, 0.34, { vol: 0.13, type: 'sine' }); tone(3150, t + d, 0.2, { vol: 0.07, type: 'sine' }); noise(t + d, 0.012, { f: 5200, vol: 0.14 }); } },
   skid: (t) => { noise(t, 0.26, { f: 1500, to: 900, q: 5, vol: 0.3, attack: 0.03 }); tone(640, t, 0.2, { to: 520, vol: 0.05, type: 'sawtooth', lp: 1500 }); },
@@ -193,8 +198,8 @@ const VOICE = {
   phi: (t) => { noise(t, 0.07, { f: 2600, q: 2.4, vol: 0.26 }); tone(1250, t + 0.08, 0.1, { type: 'sine', vol: 0.2 }); tone(760, t + 0.19, 0.12, { ...HI, to: 900, bp: [1800, 3], vol: 0.6 }); noise(t + 0.31, 0.06, { f: 2600, q: 2.4, vol: 0.2 }); },
 };
 /* Tiếng nào hay lặp thì mỗi lần lệch cao độ một chút; `gap` là khoảng cách tối thiểu giữa hai lần. */
-const VARY = new Set(['stepGrass', 'stepSnow', 'stepWater', 'stepWood', 'stepStone', 'daHuc', 'daLan', 'keoNa', 'thutBat', 'naBat', 'tom', 'fly', 'throw', 'dash', 'catch', 'clang', 'hit', 'pop', 'land', 'bump', 'knockWood', 'knockStone', 'knockIce', 'knockToy', 'jelly', 'swipe', 'splash', 'crackle', 'nhai', 'otNat', 'daVo']);
-const GAP = { fly: 0.06, crackle: 0.1, stepGrass: 0.05, stepSnow: 0.05, stepWood: 0.05, stepStone: 0.05, stepWater: 0.07, crown: 1.5, train: 3, tally: 0.07, plus: 0.1 }, SOFT = new Set(['fly', 'crackle', 'stepGrass', 'stepSnow', 'stepWood', 'stepStone', 'stepWater', 'daLan', 'charge', 'tally', 'hover']);
+const VARY = new Set(['stepGrass', 'stepSnow', 'stepWater', 'stepWood', 'stepStone', 'daHuc', 'daLan', 'keoNa', 'thutBat', 'naBat', 'tom', 'fly', 'throw', 'dash', 'catch', 'clang', 'hit', 'pop', 'land', 'bump', 'knockWood', 'knockStone', 'knockIce', 'knockToy', 'jelly', 'swipe', 'splash', 'crackle', 'nhai', 'otNat', 'daVo', 'namCot', 'hutCot', 'nhoCot']);
+const GAP = { keoCot: 0.07, fly: 0.06, crackle: 0.1, stepGrass: 0.05, stepSnow: 0.05, stepWood: 0.05, stepStone: 0.05, stepWater: 0.07, crown: 1.5, train: 3, tally: 0.07, plus: 0.1 }, SOFT = new Set(['fly', 'crackle', 'stepGrass', 'stepSnow', 'stepWood', 'stepStone', 'stepWater', 'daLan', 'charge', 'tally', 'hover']);
 /* Cân to nhỏ sau khi đo bằng measure(): tiếng nào nghe chìm thì nâng, giọng nào át bạn khác thì hạ. */
 const EVEN = { open: 2, whoosh: 2.2, whooshIn: 1.6, throw: 1.7, fly: 1.5, recall: 1.5, swipe: 1.3, dash: 1.3, stepGrass: 1.5, stepSnow: 1.4, splash: 1.5, charm_gio: 1.4, crown: 1.4, vay: 2.4, thach: 1.6, cotket: 1.9, phi: 1.9, xoai: 1.4, voc: 1.4, lac: 1.4, bip: 1.4, luclac: 1.4, may: 1.3, nghe: 0.6 };
 const lastPlayed = {}; let busy = [];
@@ -223,7 +228,7 @@ const bed = (f, type, q, vol, lfo) => () => {
 };
 const BED = {
   rain: bed(2600, 'bandpass', 0.35, 0.2), pour: bed(1500, 'bandpass', 0.3, 0.3), wind: bed(420, 'bandpass', 1.5, 0.42, [0.13, 190]), breeze: bed(380, 'bandpass', 1.3, 0.12, [0.09, 130]),
-  river: bed(520, 'lowpass', 0.6, 0.2, [0.31, 150]), lua: bed(900, 'bandpass', 0.7, 0.1, [7.3, 420]), cave: bed(190, 'lowpass', 1, 0.3, [0.07, 50]), space: bed(720, 'bandpass', 7, 0.16, [0.06, 280]),
+  bien: bed(260, 'lowpass', 0.7, 0.24, [0.11, 90]), river: bed(520, 'lowpass', 0.6, 0.2, [0.31, 150]), lua: bed(900, 'bandpass', 0.7, 0.1, [7.3, 420]), cave: bed(190, 'lowpass', 1, 0.3, [0.07, 50]), space: bed(720, 'bandpass', 7, 0.16, [0.06, 280]),
 };
 /** Tiếng lẻ thỉnh thoảng mới có: [nghỉ ít nhất, nghỉ nhiều nhất, cách kêu]. */
 const CALL = {
@@ -232,6 +237,7 @@ const CALL = {
   owl: [14, 30, (t) => { tone(370, t, 0.22, { type: 'sine', to: 350, vol: 0.12, attack: 0.05 }); tone(340, t + 0.34, 0.45, { type: 'sine', to: 310, vol: 0.12, attack: 0.06 }); }],
   frog: [1.6, 5, (t) => { for (let i = 0; i < 2 + Math.random() * 2; i++) tone(230, t + i * 0.24, 0.17, { type: 'square', to: 280, trem: 32, bp: [700, 2.2], vol: 0.22 }); }],
   cock: [14, 34, (t) => { out.gain.value *= 0.3; rate = 0.92; VOICE.tia(t); }],
+  bong: [1.2, 4, (t) => { const n = 2 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) { const f = 380 + Math.random() * 420; tone(f, t + i * 0.09, 0.07, { type: 'sine', to: f * 2.1, vol: 0.05 }); } }],
   bells: [4, 9, (t) => { for (let i = 0; i < 8; i++) tone(3136 + (i % 2) * 380, t + i * 0.14, 0.12, { type: 'sine', vol: 0.045 }); }],
   drums: [7, 14, (t) => [0, 0.3, 0.45, 0.6, 0.9].forEach((d) => tone(130, t + d, 0.2, { type: 'sine', to: 58, vol: 0.24 }))],
   cracker: [8, 18, (t) => { for (let i = 0; i < 16; i++) noise(t + i * 0.06 + Math.random() * 0.04, 0.035, { f: 800 + Math.random() * 1700, vol: 0.12 }); }],

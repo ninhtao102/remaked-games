@@ -174,6 +174,40 @@ export class BuocThat {
   chot() { const l = this.xaNhat; this.xaNhat = null; if (!l || !this.mau) return null; return (this.mau.sai = l.map(([a, b], i) => { const co = [a, b].filter((v) => v > SO.yen * 2); return co.length ? kep(Math.min(...co) * 0.9, SO.sai[0], SO.sai[1]) : [SO.ngang, SO.doc][i]; })); }
 }
 
+/** Số riêng của trò 4. Tay đo từ mũi tới cổ tay, tính bằng mấy lần thân, dương là cao hơn mũi. */
+const TAP = {
+  ta: [-1, -0.2], // nâng từ hông: hai cổ tay thấp hơn mũi hơn một thân rồi lên tới ngang trán. Anh giơ tay chỉ tới đó (đo 26/12)
+  vai: [-0.28, 0.25], // đẩy từ vai: hạ về ngang vai rồi duỗi thẳng quá đầu
+  ngoi: [0.88, 0.8, 0.62, 0.92], // squat: bắt đầu hạ, đủ thấp, squat sâu, đứng lại (phần chân so với lúc đứng thẳng)
+  som: [0.4, 1], // nhanh hơn chừng này giây thì không phải squat, không phải burpee
+  kem: [0.5, 1.2], // vừa đứng dậy sau squat, burpee mà giơ tay ngay trong bấy lâu thì là phần cuối của động tác đó, không tính thêm
+  nam: 0.4, mat: 0.35, // burpee: đầu xuống dưới mức này của chiều cao, hoặc máy mất dấu người bấy lâu vì người nằm sát sàn
+};
+/** Trò 4: ba bài tập, làm bài nào cũng được, máy tự biết. Nâng tạ (hai tay từ hông lên quá đầu), squat (thường hoặc sâu), burpee (chống tay xuống sàn, nằm, đứng dậy).
+ *  Một cái chỉ tính một lần, lấy bài nặng nhất: squat kèm giơ tay là squat, burpee kèm nhảy giơ tay là burpee. `giay`: làm nhanh cỡ nào, null là hụt. */
+export class TapTa {
+  constructor(mau, ti = 16 / 9) { this.mau = mau; this.ti = ti; this.san = null; this.lan = 0; this.hutLan = 0; this.bai = null; this.giay = null; this.luc = -9; this.truoc = null; this.dinh = -9; this.cao = null; }
+  /** Đầu cách bàn chân bao nhiêu trong hình, so với lúc đứng thẳng. Người nằm thì gần 0. */
+  dau(p) { const y0 = this.mau?.cho?.y || p.diem[CHAN[0]][1]; if (!this.xuong) { const h = y0 - p.diem[MUI][1]; this.cao = this.cao ? this.cao + (h - this.cao) * 0.1 : h; } return (y0 - p.diem[MUI][1]) / (this.cao || 1); }
+  ra(bai, giay, t) { this.san = null; this.tuTay = null; this.dinh = -9; this.luc = t; this.bai = bai; this.giay = giay; if (bai !== 'ta') this.kem = t + TAP.kem[bai === 'burpee' ? 1 : 0]; if (giay == null) this.hutLan++; else this.lan++; return { bai, giay }; }
+  xem(p, t) {
+    const o = this.truoc, c = chan(p), chanTi = c.mot > 0.4 ? c.dai / (this.mau?.chan || c.dai) : o?.chanTi ?? 1, T = than(p, this.ti), tay = Math.min(...CO.map((i) => (p.diem[i][3] < SO.mo && o ? -2 : (p.diem[MUI][1] - p.diem[i][1]) / T))), dau = this.dau(p), q = { t, chanTi, tay, dau }, cat = (k, m) => (o && (o[k] - m) * (q[k] - m) < 0 ? o.t + (t - o.t) * (m - o[k]) / (q[k] - o[k]) : t);
+    this.truoc = q; let vua = null; const [bat, du, sau, len] = TAP.ngoi, mat = o && t - o.t > TAP.mat;
+    // chân: từ lúc bắt đầu hạ tới lúc đứng thẳng lại
+    if (!this.xuong && (chanTi < bat || dau < 0.8)) this.xuong = { t: cat('chanTi', bat), thap: chanTi, nam: false };
+    if (this.xuong) {
+      const x = this.xuong; x.thap = Math.min(x.thap, chanTi); if (dau < TAP.nam || (mat && (x.thap < du || o.dau < 0.75))) x.nam = true;
+      if (chanTi > len && dau > 0.85) { const giay = cat('chanTi', len) - x.t; this.xuong = null; if (giay < TAP.som[x.nam ? 1 : 0]) { /* máy đọc nhiễu một hai hình, không ai làm nhanh vậy được */ } else if (x.nam) vua = this.ra('burpee', giay, t); else if (x.thap < du) vua = this.ra(x.thap < sau ? 'sau' : 'squat', giay, t); else if (x.thap < bat - 0.03 && giay > 0.25 && !this.tuTay) vua = this.ra('squat', null, t); }
+    }
+    // tay: chỉ tính khi chân đang đứng. Lần đầu phải đưa từ hông lên, sau đó hạ về hông hay chỉ hạ về vai đều được
+    const [ha, qua] = TAP.ta, [vai, thang] = TAP.vai; if (tay < ha) { if (this.tuTay && this.dinh > -0.55 && !this.xuong) vua ??= this.ra('ta', null, t); this.san = 'hong'; this.tuTay = null; this.dinh = -9; }
+    else if (!this.san && this.dinh > 0.1 && tay < vai) { this.san = 'vai'; this.tuTay = null; this.dinh = -9; }
+    else if (this.san && !vua) { const hong = this.san === 'hong', [a, b] = hong ? TAP.ta : TAP.vai; if (tay >= a) { this.tuTay ??= cat('tay', a); this.dinh = Math.max(this.dinh, tay); if (tay >= b && this.tuTay < (this.kem ?? 0)) { this.san = null; this.tuTay = null; this.dinh = tay; } else if (tay >= b && !this.xuong) { vua = this.ra('ta', (cat('tay', b) - this.tuTay) * (hong ? 1 : 1.5), t); this.dinh = tay; } } else this.tuTay = null; }
+    else if (!this.san) this.dinh = Math.max(this.dinh, tay);
+    return { keo: vua, bai: this.bai, giay: this.giay, lan: this.lan, hut: this.hutLan, vuon: !!vua && vua.giay != null, luc: this.luc, xuong: !!this.xuong, chan: chanTi, tay, dau };
+  }
+}
+
 /** Ai là ai: giữ đúng thứ tự người khi máy trả danh sách lộn xộn. Ghép theo chỗ đứng gần nhất. */
 export class XepNguoi {
   constructor(n) { this.cho = Array.from({ length: n }, () => null); }
