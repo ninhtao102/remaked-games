@@ -11,7 +11,7 @@
 
 Màn chọn có đủ 25 nhân vật, xếp theo ba thế giới; bạn khác đã chọn thì tự đổi sang con còn trống. Nền tay cầm cùng màu với bạn đó trên màn hình lớn.
 
-Gamepad đi qua Gamepad API chuẩn của trình duyệt nên mua tay cầm về là cắm vào thử được.
+Gamepad đi qua Gamepad API chuẩn của trình duyệt nên mua tay cầm về là cắm vào thử được. Mua về thì kiểm bằng [trang thử tay cầm](13-thu-tay-cam.md) ở sảnh hoặc admin. Một cặp Joy-Con hiện tính là một người chơi.
 
 **Chữ trên hai nút** đổi theo game: Nón Bay là NÉM và LƯỚT, Xích Lô là DÙNG ĐỒ (A) và DRIFT (B), menu là CHỌN và LẠI.
 

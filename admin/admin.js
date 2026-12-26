@@ -13,6 +13,7 @@ import { KINDS as KXL, studio as studioXL } from '/admin/xich-lo.js';
 import { KINDS as KBM, studio as studioBM } from '/admin/baby-mango.js';
 import { KINDS as KVD, studio as studioVD } from '/admin/van-dong.js';
 import { SLOTS, drawMusic, stop } from '/admin/nhac.js';
+import { mountPadTest } from '/shared/thu-tay-cam.js';
 import { TRO } from '/games/em-be-xoai/danh-sach.js';
 import { chiaNhom, conCho, demCho, docDiaChi } from '/admin/nhom.js';
 import { PHASES, SEASONS, WEATHERS, EVENTS } from '/shared/season.js';
@@ -76,6 +77,7 @@ const many = (kind) => kind === 'hub' || !!XL[kind];
 const okV = (r) => (r.status !== 'duyet' ? [] : r.vs ?? [r.v ?? 1]);
 
 /* ---------- Giao diện ---------- */
+let endPad = null; // dọn trang thử tay cầm khi rời tab
 const nho = (() => { try { return JSON.parse(localStorage.getItem('xuong.tab')) ?? {}; } catch { return {}; } })(); // nhóm nào lần trước đang xem tab nào
 const cho = (t) => demCho(t, rev, SLOTS), choNhom = (g) => g.tab.reduce((n, t) => n + cho(t), 0), so = (n) => (n ? `<small aria-label="${n} hình chờ duyệt">${n}</small>` : '');
 const mucCho = (m) => m.list.filter((i) => conCho(rev(m.kind, i.id))).length, coHinh = (t) => !!t.muc || t.id === 'nhac';
@@ -100,7 +102,8 @@ function mucBay() {
 }
 let bay = [];
 function draw() {
-  queue.length = 0; stop(); drawTabs(); const f = $('#filters'), m = $('#list'), t = dangTab(); f.innerHTML = ''; m.innerHTML = ''; bay = [];
+  queue.length = 0; stop(); endPad = endPad?.(); drawTabs(); const f = $('#filters'), m = $('#list'), t = dangTab(); f.innerHTML = ''; m.innerHTML = ''; bay = [];
+  if (t.id === 'taycam') { endPad = mountPadTest(m); return; }
   if (t.opt) return drawOptions(m, t.opt);
   if (t.id === 'nhac') return drawMusic(m, (id) => rev('nhac', id), (id, p) => setRev('nhac', id, p));
   const chip = (g, k, l, cur) => `<button class="gb sm light" data-g="${g}" data-k="${k}" aria-pressed="${cur === k}">${l}</button>`, hang = (ten, l) => (l.length > 1 ? `<div class="loc" role="group" aria-label="${ten}"><b>${ten}</b>${l.join('')}</div>` : '');

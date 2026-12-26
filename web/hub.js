@@ -78,6 +78,15 @@ $('#mute').onclick = () => { if (asleep) { asleep = false; return; } toggleMute(
 /* ---------- Cài đặt: nút bánh răng, ☰ trên điện thoại, Start, Esc ---------- */
 const ui = new UI(input, stage);
 async function settings() { if (playing) return; if (ui.menu) { ui.settings(); return; } document.activeElement?.blur?.(); $('#ui').hidden = false; await ui.settings(); $('#ui').hidden = true; }
+/* ---------- Thử tay cầm: phủ lên sảnh, nút trên tay cầm đang thử không đóng trang ---------- */
+async function padTest() {
+  if (playing || ui.menu) return; document.activeElement?.blur?.(); const { mountPadTest } = await import('/shared/thu-tay-cam.js'); if (playing || ui.menu) return;
+  const s = document.createElement('div'); s.className = 'thulop'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', 'Thử tay cầm');
+  s.innerHTML = `<section><div class="dau0"><h1>Thử tay cầm</h1><button class="gb">${icon('back')}<span class="t">Đóng</span></button></div></section>`; document.body.append(s); sfx('open');
+  const end = mountPadTest(s.firstElementChild), layout = input.lastLayout, join = input.join; input.join = false; input.layout({ kind: 'stick', a: '', b: '', hint: 'Đang thử tay cầm trên màn hình lớn. Bấm ☰ để đóng' });
+  const close = () => { if (!s.isConnected) return; sfx('back'); end(); s.remove(); ui.menu = null; input.join = join; if (layout) input.layout(layout); };
+  ui.menu = { i: 0, ready: 0, thu: true, move() {}, choose() {}, close }; s.querySelector('.gb').onclick = close;
+}
 /* ---------- Điều khiển bằng người: bấm nút Vận động một lần, rồi chọn game, chơi, về sảnh đều bằng động tác (docs/15-dieu-khien-va-giong-doc.md) ---------- */
 const nutTren = () => ['#cai', '#vd', '#mute'].map($).filter((e) => !e.hidden), TEN_NUT = { cai: 'Cài đặt', vd: 'Tắt camera', mute: 'Tắt tiếng' };
 /** Sảnh như một bảng chọn hai hàng: các game ở dưới, ba nút ở trên. */
@@ -97,7 +106,8 @@ async function vanDong() {
 $('#vd').onclick = vanDong;
 /* tiếng vừa được phép phát thì chào một câu, mỗi buổi một lần */
 const chaoNha = () => { if (!audioOn() || playing || sessionStorage.getItem('doc.chao')) return; sessionStorage.setItem('doc.chao', '1'); removeEventListener('muted', chaoNha); setTimeout(() => { if (!LAI.cam.on && !dangMo && !playing) noi(CAU.chao, { nhe: true }); }, 700); }; addEventListener('muted', chaoNha);
-input.onMenu = settings; $('#cai').innerHTML = icon('cog'); $('#cai').onclick = settings;
+input.onMenu = (p) => { if (!ui.menu?.thu) settings(); else if (!p?.key.startsWith('gp:')) ui.menu.close(); }; $('#thu').innerHTML = icon('pad'); $('#thu').onclick = padTest;
+$('#cai').innerHTML = icon('cog'); $('#cai').onclick = settings;
 $('#full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}));
 document.addEventListener('keydown', (e) => { if (playing || ui.menu) return; const i = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code); if (GAMES[i]) play(GAMES[i]); if (e.code === 'KeyF') $('#full').click(); });
 

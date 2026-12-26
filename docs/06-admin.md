@@ -12,7 +12,7 @@ Từ 26/12, tab chia thành **nhóm › tab › mục**, theo ý anh cho dễ xe
 | **Nón Bay** | Bản đồ, Vật phẩm |
 | **Xích Lô** | Xe, Đường đua, Món đồ |
 | **Baby Mango** | mỗi trò một tab, rồi Trang phục. Trò mới tự có tab |
-| **Điều khiển** | Vận động |
+| **Điều khiển** | Vận động, Tay cầm |
 | **Cấu hình** | Chung, Nón Bay, Xích Lô, Baby Mango, Điều khiển |
 
 - Cấp ba là hàng **Mục**: ba thế giới, bộ trang phục, hay từng phần của một trò.
@@ -44,6 +44,8 @@ Tám hình của phần [chơi bằng vận động](14-van-dong.md#hình): bạ
 
 ## Nghe và duyệt nhạc
 **Dùng chung › Nhạc nền**: ba chỗ (sảnh, khi chơi, kết quả), mỗi chỗ duyệt được nhiều bài, game phát lần lượt. Xem [12-nhac-nen.md](12-nhac-nen.md).
+
+**Điều khiển › Tay cầm**: kiểm tay cầm mới mua, không có gì để duyệt. Xem [13-thu-tay-cam.md](13-thu-tay-cam.md).
 
 ## Cấu hình
 Khai báo một chỗ ở `shared/options.js`. Mục nào game chưa dùng tới thì admin ghi rõ "chưa nối vào game", không giả vờ là đã chạy.

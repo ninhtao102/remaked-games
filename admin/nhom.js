@@ -15,7 +15,7 @@ export function chiaNhom(K, { WORLDS = {}, OPTIONS = [], xichlo = [], mango = []
     { id: 'nonbay', label: 'Nón Bay', icon: 'throw', tab: [the('map', 'map', theoTheGioi('map')), the('item', 'throw', theoTheGioi('item'))] },
     { id: 'xichlo', label: 'Xích Lô', icon: 'flag', tab: xichlo.map((k) => the(k, XL[k]?.[1] ?? 'flag', undefined, XL[k]?.[0])) },
     { id: 'mango', label: 'Baby Mango', icon: 'trung', tab: [...troTab, ...khac] },
-    { id: 'dieukhien', label: 'Điều khiển', icon: 'pad', tab: [...vandong.map((k) => the(k, 'vandong', undefined, 'Vận động'))] },
+    { id: 'dieukhien', label: 'Điều khiển', icon: 'pad', tab: [...vandong.map((k) => the(k, 'vandong', undefined, 'Vận động')), { id: 'taycam', label: 'Tay cầm', icon: 'pad' }] },
     { id: 'opt', label: 'Cấu hình', icon: 'fix', tab: ch.filter((t) => t.opt.length) },
   ];
 }

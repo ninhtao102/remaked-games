@@ -1,4 +1,5 @@
 import { WHO, PCOLORS, nameOf } from './who.js';
+import { gamePad } from './joycon.js';
 
 const KEYS = {
   kb1: { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', a: 'Space', b: 'ShiftLeft', name: 'Phím 1' },
@@ -95,11 +96,10 @@ export class Input {
     }
     for (const g of navigator.getGamepads?.() ?? []) {
       if (!g) continue;
-      const key = 'gp:' + g.index, a = !!g.buttons[0]?.pressed, b = !!(g.buttons[1]?.pressed || g.buttons[7]?.pressed), start = !!g.buttons[9]?.pressed;
+      const key = 'gp:' + g.index, { a, b, start, x, y } = gamePad(g);
       let p = this.find(key);
       if (!p) { if (!this.join || !(a || start)) continue; p = this.add(key, `Tay cầm ${g.index + 1}`); if (!p) continue; p.a = a; p.an++; p.start = start; continue; }
-      const dx = (g.buttons[15]?.pressed ? 1 : 0) - (g.buttons[14]?.pressed ? 1 : 0), dy = (g.buttons[12]?.pressed ? 1 : 0) - (g.buttons[13]?.pressed ? 1 : 0);
-      p.x = dx || g.axes[0] || 0; p.y = dy || -(g.axes[1] || 0);
+      p.x = x; p.y = y;
       if (a && !p.a) { p.an++; p.anAt = performance.now(); } if (b && !p.b) p.bn++; if (start && !p.start) this.onMenu?.(p);
       p.a = a; p.b = b; p.start = start;
     }
