@@ -53,7 +53,7 @@ Bây giờ kết quả duyệt nằm trong một file ở máy anh. Đưa lên m
 - **Bản trên mạng làm gốc.*** Anh duyệt từ điện thoại hay từ máy khác thì game trên mạng đổi ngay.
 - Lần đầu em chép 296 mục đã duyệt lên.
 - Ở máy có lệnh kéo kết quả về trước khi em làm việc, giữ bản cũ phòng khi hỏng.
-- Đưa code mới lên **không đụng** tới phần duyệt.
+- Đưa code mới lên thì mục nào **đã có trên mạng được giữ nguyên**, chỉ thêm những mục mới có ở máy này.
 
 ## Code nằm ở đâu
 Mọi thứ của bản trên mạng ở thư mục `cloudflare/`, thư viện để riêng nên `npm start` ở nhà không nặng thêm.
@@ -112,9 +112,9 @@ Chạy trong thư mục `cloudflare/`, Node 22:
 |---|---|
 | `npm run dung && npm run thu` | gom file rồi thử trên máy, khoảng hai phút |
 | `npm run thu -- mo` | thử xong để mở mà xem, địa chỉ và passcode thử hiện trong Terminal |
-| `npm run dua:factory` rồi `npm run dua:crazyon` | đưa bản mới lên, không đụng tới phần duyệt |
+| `npm run dua:factory` rồi `npm run dua:crazyon` | đưa bản mới lên. Mục duyệt chỉ có ở máy này được thêm vào kho, mục đã có trên mạng giữ nguyên |
 | `npm run passcode` | đổi passcode, mọi thiết bị phải nhập lại (chậm nhất 10 phút) |
-| `npm run keo` | kéo kết quả duyệt về `data/admin.json`, bản cũ giữ ở `data/admin-cu/`. **Bản trên mạng đè bản ở máy:** duyệt ghi ở máy mà chưa đưa lên thì mất. Đang có 22 hình trò 8 như vậy (27/12), đưa lên trước rồi mới kéo |
+| `npm run keo` | kéo kết quả duyệt về `data/admin.json`, bản cũ giữ ở `data/admin-cu/`. **Bản trên mạng đè bản ở máy:** vừa ghi duyệt ở máy thì đưa `factory` lên trước rồi mới kéo |
 
 **Sau khi có bản trên mạng, đừng duyệt ở Xưởng trong nhà nữa.** Lần kéo sau sẽ ghi đè. Lệnh kéo có in ra những mục chỉ có ở máy này trước khi ghi.
 

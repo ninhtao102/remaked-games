@@ -40,6 +40,8 @@ Game dùng vận động: Xích Lô Thần Tốc (`steer`), trò 1 của Baby Ma
 
 **Trò ngắm bắn:** bố cục có `ban: 1` thì cần gạt bên trái, nút BẮN lớn bên phải, ở giữa là số chỗ ngồi và điểm. Gói `tim` kèm `diem`; trúng thì mực nháy quanh nút. Thêm `lao: 1.5` (trò 8) thì nút là LAO: gói `tim` có `con: 2` nghĩa là vừa lao, nút tối đi rồi sáng dần trong 1,5 giây; ô điểm mang màu đội.
 
+**Trò bưng đồ:** bố cục có `dao: 12` (sức chứa tối đa) thì cần gạt to bên trái, bên phải là khay hiện chồng đĩa và số đĩa. Gói `tim`: `con` là 1 đang bưng, 2 đang quay về, 0 chưa vào; số đĩa gửi trong `diem` vì máy chủ chặn `con` ở 9. Vòng quanh cần xanh khi gạt nhẹ, cam khi gạt quá 0,8.
+
 **Đo độ trễ:** màn hình lớn gửi `{ t: 'ping', id, k }`, điện thoại trả `{ t: 'pong', k }`. `input.js` tính ra `p.tre` (mili giây một chiều) và `p.anAt` (lúc ngón tay chạm nút A), trò nào cần bấm chính xác thì dùng.
 
 **An toàn:** nhắc trẻ cầm chắc máy, đứng cách nhau một sải tay.

@@ -1,7 +1,7 @@
 // Kho của cả nhà trên Cloudflare: kết quả duyệt, cấu hình, passcode. Nằm ở kênh factory, kênh crazyon gọi sang.
 import { DurableObject } from 'cloudflare:workers';
 import { createHmac, randomBytes } from 'node:crypto';
-import { KhoDuyet } from '../server/kho.js';
+import { KhoDuyet, boSung } from '../server/kho.js';
 import * as dem from './dem-sai.js';
 import { NHO, lam, giong } from './ve.js';
 import gieo from './.dung/gieo.json';
@@ -9,9 +9,10 @@ import gieo from './.dung/gieo.json';
 export class Kho extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); const kv = ctx.storage.kv;
-    // Lần đầu tiên chạy thì chép kết quả duyệt đang có ở máy nhà. Những lần đưa code lên sau không đụng tới nữa.
+    // Lần đầu tiên chạy thì chép kết quả duyệt đang có ở máy nhà. Những lần đưa code lên sau chỉ thêm mục còn thiếu, mục đã có trên mạng thì giữ nguyên.
     if (!kv.get('duyet')) kv.put('duyet', JSON.stringify(gieo));
     this.duyet = new KhoDuyet(); this.duyet.data = JSON.parse(kv.get('duyet')); this.duyet.save = () => kv.put('duyet', JSON.stringify(this.duyet.data));
+    if (boSung(this.duyet.data, gieo)) this.duyet.save();
     let muoi = kv.get('muoi'); if (!muoi) kv.put('muoi', muoi = randomBytes(32).toString('hex'));
     // Đổi passcode thì khóa đổi theo: mọi thiết bị đã nhớ đều phải nhập lại.
     this.khoaKy = env.PASSCODE ? createHmac('sha256', muoi).update(env.PASSCODE).digest('hex') : null;

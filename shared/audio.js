@@ -172,6 +172,9 @@ const SFX = {
   hutGio: (t) => { noise(t, 2.3, { f: 260, to: 3000, q: 1.5, vol: 0.42, attack: 1.5 }); tone(110, t, 2.2, { to: 520, vol: 0.12, type: 'sine', vib: [7, 22], attack: 1.2 }); },
   chuongDong: (t) => { const f = 146.8; for (const [k, v, l] of [[1, 0.34, 3.4], [2.01, 0.2, 2.6], [2.42, 0.13, 1.9], [3.02, 0.1, 1.4], [4.2, 0.07, 0.8]]) tone(f * k, t, l, { vol: v, type: 'sine' }); noise(t, 0.05, { f: 1900, vol: 0.2 }); },
   /* xích lô */
+  /* baby mango: hội bàn đào. Đĩa son rơi lộc cộc rồi nảy nhỏ dần; đặt cả chồng xuống bàn */
+  diaRoi: (t) => { for (const [d, k] of [[0, 1], [0.12, 0.55], [0.2, 0.3], [0.25, 0.16]]) { tone(610 + d * 500, t + d, 0.055, { to: 400, vol: 0.3 * k, type: 'triangle' }); noise(t + d, 0.03, { f: 1900, q: 1.2, vol: 0.3 * k }); } },
+  datDao: (t) => { tone(190, t, 0.13, { to: 92, vol: 0.4, type: 'sine' }); tone(560, t + 0.02, 0.06, { to: 420, vol: 0.16, type: 'triangle' }); noise(t, 0.05, { f: 1200, q: 0.9, vol: 0.25 }); },
   nguaHi: (t) => { tone(1150, t, 0.62, { type: 'sawtooth', mid: 1500, to: 520, trem: 17, vib: [15, 70], bp: [1700, 1.1], vol: 0.6, attack: 0.05 }); noise(t + 0.56, 0.22, { f: 900, to: 420, q: 1.4, vol: 0.2, attack: 0.03 }); },
   bell: (t) => { for (const d of [0, 0.13]) { tone(2100, t + d, 0.34, { vol: 0.13, type: 'sine' }); tone(3150, t + d, 0.2, { vol: 0.07, type: 'sine' }); noise(t + d, 0.012, { f: 5200, vol: 0.14 }); } },
   skid: (t) => { noise(t, 0.26, { f: 1500, to: 900, q: 5, vol: 0.3, attack: 0.03 }); tone(640, t, 0.2, { to: 520, vol: 0.05, type: 'sawtooth', lp: 1500 }); },
@@ -218,7 +221,7 @@ const VOICE = {
   phi: (t) => { noise(t, 0.07, { f: 2600, q: 2.4, vol: 0.26 }); tone(1250, t + 0.08, 0.1, { type: 'sine', vol: 0.2 }); tone(760, t + 0.19, 0.12, { ...HI, to: 900, bp: [1800, 3], vol: 0.6 }); noise(t + 0.31, 0.06, { f: 2600, q: 2.4, vol: 0.2 }); },
 };
 /* Tiếng nào hay lặp thì mỗi lần lệch cao độ một chút; `gap` là khoảng cách tối thiểu giữa hai lần. */
-const VARY = new Set(['stepGrass', 'stepSnow', 'stepWater', 'stepWood', 'stepStone', 'daHuc', 'daLan', 'keoNa', 'thutBat', 'naBat', 'tom', 'fly', 'throw', 'dash', 'catch', 'clang', 'hit', 'pop', 'land', 'bump', 'knockWood', 'knockStone', 'knockIce', 'knockToy', 'jelly', 'swipe', 'splash', 'crackle', 'nhai', 'otNat', 'daVo', 'namCot', 'hutCot', 'nhoCot', 'phunMuc', 'trungMuc']);
+const VARY = new Set(['stepGrass', 'stepSnow', 'stepWater', 'stepWood', 'stepStone', 'daHuc', 'daLan', 'keoNa', 'thutBat', 'naBat', 'tom', 'fly', 'throw', 'dash', 'catch', 'clang', 'hit', 'pop', 'land', 'bump', 'knockWood', 'knockStone', 'knockIce', 'knockToy', 'jelly', 'swipe', 'splash', 'crackle', 'nhai', 'otNat', 'daVo', 'namCot', 'hutCot', 'nhoCot', 'phunMuc', 'trungMuc', 'diaRoi', 'datDao']);
 const GAP = { keoCot: 0.07, fly: 0.06, crackle: 0.1, stepGrass: 0.05, stepSnow: 0.05, stepWood: 0.05, stepStone: 0.05, stepWater: 0.07, crown: 1.5, train: 3, tally: 0.07, plus: 0.1 }, SOFT = new Set(['fly', 'crackle', 'stepGrass', 'stepSnow', 'stepWood', 'stepStone', 'stepWater', 'daLan', 'charge', 'tally', 'hover']);
 /* Cân to nhỏ sau khi đo bằng measure(): tiếng nào nghe chìm thì nâng, giọng nào át bạn khác thì hạ. */
 const EVEN = { latTrang: 1.7, giayDung: 1.8, open: 2, whoosh: 2.2, whooshIn: 1.6, throw: 1.7, fly: 1.5, recall: 1.5, swipe: 1.3, dash: 1.3, stepGrass: 1.5, stepSnow: 1.4, splash: 1.5, charm_gio: 1.4, crown: 1.4, vay: 2.4, thach: 1.6, cotket: 1.9, phi: 1.9, xoai: 1.4, voc: 1.4, lac: 1.4, bip: 1.4, luclac: 1.4, may: 1.3, nghe: 0.6 };

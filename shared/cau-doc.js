@@ -27,6 +27,8 @@ export const CAU = {
   theBan: 'Bắn trúng thật nhiều trang sách nhé!', hdNgam: 'Gạt cần để ngắm!', hdBan: 'Bấm nút to để bắn!', hdVang: 'Trang vàng được gấp đôi điểm!', hdSung: 'Tay phải làm khẩu súng, đưa đi đâu ngắm đó!', hdVo: 'Ngửa bàn tay trái, vỗ lên dưới tay phải để bắn!', hdNhe: 'Vỗ nhẹ thôi nhé!', thuBan: 'Ai cũng bắn thử ba phát nhé!', banDi: 'Bắn!', sachTo: 'Sách khổng lồ! Bắn đi!',
   // trò 8, Người giữ ngựa trời
   hdLayCo: 'Chạy tới máng sáng để lấy cỏ!', hdMangCo: 'Mang cỏ về cho ngựa thật nhanh!', hdLao: 'Bấm nút lao để đẩy bạn đội kia!', thuNgua: 'Ai cũng mang thử một bó nhé!', doiMang: 'Máng cỏ đổi chỗ rồi!',
+  // trò 9, Hội bàn đào
+  hdDiEm: 'Gạt nhẹ để đi êm!', hdDiVoi: 'Đi vội là rơi đào đấy!', thuDao: 'Ai cũng bưng thử một chồng nhé!', coiAo: 'Coi chừng ngã xuống ao!',
   thuTrung: 'Ai cũng gạt thử một vòng nhé!', thuNa: 'Ai cũng bấm thử một cái nhé!', duoc: 'Được rồi! Vào trận thôi!', dienThoai: 'Trò này chơi bằng điện thoại. Quét mã ở sảnh để vào chơi nhé!',
   // trong trận
   ba: 'Ba!', hai: 'Hai!', mot: 'Một!', di: 'Đi thôi!', batDau: 'Bắt đầu!', ketThuc: 'Kết thúc!', hoa: 'Hòa nhau rồi!', motTim: 'Ai cũng chỉ còn một tim thôi! Cố lên!', nut: 'Vách núi sắp nứt! Chạy vào trong mau!', muoiGiay: 'Còn mười giây nữa thôi!', luotCuoi: 'Lượt cuối rồi! Cố lên!', vongCuoi: 'Vòng cuối rồi! Tăng tốc nào!', tamDung: 'Tạm dừng!', choiTiep: 'Chơi tiếp nào!',

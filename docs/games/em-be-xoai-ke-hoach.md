@@ -1,6 +1,6 @@
 # Mục lục kế hoạch 36 trò còn lại
 
-Em viết 27/12/2026. Mỗi trò một file, xem riêng từng trò với video gốc. **Trò 8 đã duyệt 27/12, chơi bằng điện thoại, vận động làm sau. Trò 9 tới 43 chưa duyệt, chưa code.** Bấm tên trò để mở.
+Em viết 27/12/2026. Mỗi trò một file, xem riêng từng trò với video gốc. **Trò 8 và 9 đã duyệt 27/12, chơi bằng điện thoại, vận động làm sau. Trò 10 tới 43 chưa duyệt, chưa code.** Bấm tên trò để mở.
 
 **Đợt tới làm tay cầm điện thoại trước, vận động làm sau** (anh dặn 27/12, vì từ chương 2 anh chưa chơi thật lần nào). Mỗi trò vẫn qua đủ các bước, chỉ bỏ phần luật nhận động tác, tờ hướng dẫn vận động và bài đứng thử ra đợt sau.
 

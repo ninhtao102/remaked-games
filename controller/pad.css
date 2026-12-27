@@ -128,3 +128,22 @@ body{background:var(--giay);color:var(--than);-webkit-user-select:none;user-sele
 #pad.ban #hint{font-size:16px;padding:0 18px;text-wrap:balance}
 #pad.ban #motion,#pad.ban #center{display:none}
 @media (orientation:portrait){#pad.ban #a,#vet{bottom:42%}#pad.ban #base{top:58%}}
+/* trò bưng đào: cần to bên trái có vòng báo gạt mạnh nhẹ, khay bên phải là chồng đĩa đang bưng */
+#base .manh{display:none;fill:none;stroke:#8fe05a;stroke-width:9;stroke-dasharray:102 102;stroke-dashoffset:102;opacity:0;rotate:-90deg;transform-origin:50% 50%}#base .manh.het{stroke:#ff6a3a}
+#pad.dao #base .manh{display:block}
+#pad.dao{grid-template-columns:1.35fr 1fr}
+#pad.dao #btns{display:none}
+#pad.dao #base{scale:1.4}
+#pad.dao #motion,#pad.dao #center{display:none}
+#khay{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2.4vw,22px);margin:6px 16px 34px;border-radius:28px;background:#2b1a2280;pointer-events:none}
+#khay[hidden]{display:none}
+#khay svg{height:min(62vh,330px);max-height:86%;width:auto;overflow:visible}
+#khay .mat{opacity:.2}
+#khay p{margin:0;display:grid;justify-items:center;color:#fff;font:800 clamp(20px,5.4vmin,28px)/1 var(--display)}
+#khay b{font-size:clamp(58px,19vmin,100px);line-height:1;color:#ffe27a;-webkit-text-stroke:.14em var(--than);paint-order:stroke fill;min-width:1.25em;text-align:center}
+#khay em{display:none;font:800 clamp(24px,7vmin,38px)/1.15 var(--display);color:#fff;text-align:center;font-style:normal}
+#khay.ve svg,#khay.ve p{display:none}#khay.ve em{display:block}
+#pad.dao #tim{left:auto;right:26px;top:calc(76px + env(safe-area-inset-top));flex-direction:row;z-index:2}
+#pad.dao #so{width:42px;height:42px;font-size:25px}
+#pad.dao #hint{font-size:16px;padding:0 18px;text-wrap:balance}
+@media (orientation:portrait){#pad.dao{grid-template:auto minmax(150px,30%) 1fr/1fr}#pad.dao #khay{grid-row:2;margin:4px 16px 14px}#pad.dao #stick{grid-row:3;border-radius:34px 34px 0 0}#pad.dao #tim{top:calc(86px + env(safe-area-inset-top))}#khay svg{height:88%;max-height:88%}}

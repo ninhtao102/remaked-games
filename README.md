@@ -251,6 +251,25 @@ Hai đội thi cho ngựa trời ăn trên sân băng trong 90 giây. Chạy t�
 
 Trò này chưa chơi trước camera được. Bạn nào đang bật vận động thì máy chơi thay.
 
+### Trò 9: Hội bàn đào
+
+Vườn đào trên trời mở hội. Bốn bạn bưng chồng đĩa đào đi theo thảm đỏ tới bàn của Vương Mẫu, đặt xuống rồi quay ra bưng chồng mới. Hết 100 giây, ai nhiều điểm nhất thì thắng.
+
+![Bốn bạn bưng những chồng đào cao đi trên thảm đỏ](docs/anh/baby-mango-hoi-dao.webp)
+
+- Trên điện thoại chỉ có **một cần gạt**: gạt nhẹ thì đi êm, gạt hết thì đi nhanh nhưng đĩa rơi từng cái. Vòng quanh cần màu xanh là êm, màu cam là đang vội.
+- Chồng đào cao dần từ 2 tới 12 đĩa. Càng nhiều đĩa còn trên tay lúc đặt thì điểm càng vọt.
+- Đụng bạn khác thì cả hai chồng cùng lắc.
+- Gần nửa trận, bờ đá nháy vàng rồi biến mất. Bước hụt là ngã xuống ao sen.
+
+| Màn hướng dẫn | Bờ đá sắp mất | Ăn mừng |
+|---|---|---|
+| ![Cách chơi trò 9: gạt nhẹ và gạt mạnh](docs/anh/baby-mango-hoi-dao-cach-choi.webp) | ![Bờ đá nháy vàng, chữ Coi chừng ngã xuống ao](docs/anh/baby-mango-hoi-dao-sap-mat-bo.webp) | ![Bạn thắng đứng cạnh bàn tiệc của Vương Mẫu](docs/anh/baby-mango-hoi-dao-an-mung.webp) |
+
+![Tay cầm trò 9, bên phải là chồng đào còn 6 đĩa](docs/anh/baby-mango-hoi-dao-dien-thoai.webp)
+
+Trò này cũng chưa chơi trước camera được. Bạn nào đang bật vận động thì máy chơi thay.
+
 Danh sách 43 trò và tiến độ: [docs/games/em-be-xoai.md](docs/games/em-be-xoai.md).
 
 ## Có gì dùng chung cho cả ba game

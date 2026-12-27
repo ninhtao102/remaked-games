@@ -28,7 +28,7 @@ function drawAnimals() {
 $('#animals').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; animal = b.dataset.a; for (const q of $('#animals').querySelectorAll('button')) q.setAttribute('aria-checked', q === b); say(() => voice(animal)); rung(15); const h = b.querySelector('.mat'); if (SMALL && !calm()) h.animate([{ translate: '0 0' }, { translate: '0 -22%', scale: '.94 1.08' }, { translate: '0 0', scale: '1.1 .88' }, { translate: '0 0', scale: '1' }], { duration: 420, easing: 'ease-out' }); };
 drawAnimals(); juice({ sfx: (n) => { if (!joined || !$('#join').hidden) say(() => sfx(n)); } });
 $('#go').innerHTML = `${icon('play')}<span class="t">Vào chơi</span>`; $('#menu').innerHTML = icon('pause'); $('#motion').innerHTML = `${icon('motion')}Vận động`; $('#center').innerHTML = `${icon('center')}Cân lại`;
-$('#base').insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 166 166" aria-hidden="true">${[0, 90, 180, 270].map((d) => `<path transform="rotate(${d} 83 83)" d="M83 9 L94 23 H72Z" fill="#fff" stroke="#2b2118" stroke-width="3" stroke-linejoin="round"/>`).join('')}</svg>`);
+$('#base').insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 166 166" aria-hidden="true">${[0, 90, 180, 270].map((d) => `<path transform="rotate(${d} 83 83)" d="M83 9 L94 23 H72Z" fill="#fff" stroke="#2b2118" stroke-width="3" stroke-linejoin="round"/>`).join('')}<circle class="manh" cx="83" cy="83" r="78" pathLength="100"/></svg>`);
 $('#go').onclick = () => {
   store.set('name', $('#name').value.trim()); store.set('animal', animal);
   say(() => sfx('join')); joined = true; $('#join').hidden = true; $('#pad').hidden = false;
@@ -80,7 +80,7 @@ function onMessage(m) {
   } else if (m.t === 'layout') setLayout(m.layout);
   else if (m.t === 'color') { $('#pad').style.setProperty('--me', `color-mix(in srgb,${m.color},#1c1020 14%)`); $('#pad').style.setProperty('--mau', m.color); }
   else if (m.t === 'ping') link?.send({ t: 'pong', k: m.k });
-  else if (m.t === 'tim') layout.ban ? veBan(m) : layout.ve ? veBang(m) : layout.vuot ? veVuot(m) : layout.keo ? veKeo(m) : layout.nut ? veNut(m) : layout.vai ? veVai(m) : veTim(m);
+  else if (m.t === 'tim') layout.dao ? veDao(m) : layout.ban ? veBan(m) : layout.ve ? veBang(m) : layout.vuot ? veVuot(m) : layout.keo ? veKeo(m) : layout.nut ? veNut(m) : layout.vai ? veVai(m) : veTim(m);
   else if (m.t === 'buzz') { rung(m.ms); react(m); }
   else if (m.t === 'full') $('#state').textContent = 'Phòng đã đủ 8 bạn';
 }
@@ -117,6 +117,15 @@ function veVai({ so, con, loai }) {
 function veKeo({ so, con }) { $('#tim').hidden = !so; if (so) { $('#so').textContent = so; $('#tim').dataset.so = so; } const h = !so ? 'Lượt sau tới bạn nhé' : con ? layout.hint ?? '' : 'Nhổ được rồi! Cổ vũ các bạn nào'; if ($('#hint').textContent !== h) $('#hint').textContent = h; }
 /** Trò có cần bên trái, một nút thật to bên phải (bắn sổ, giữ ngựa), giữa là số chỗ ngồi và điểm. con: 1 là đang trong trận, có `diem`. Bố cục có `lao` giây thì con 2 là vừa lao xong, nút tối đi rồi sáng dần lại. */
 function veBan({ so, con, diem, loai }) { const e = $('#tim'); e.hidden = !so; $('#hint').textContent = so ? layout.hint ?? '' : 'Lượt sau tới bạn nhé'; if (!so) return; $('#so').textContent = so; e.dataset.so = so; $('#mang').textContent = con && diem != null ? diem.toLocaleString('vi-VN') : ''; if (layout.lao) { e.dataset.doi = loai ? 'ho' : 'rong'; if (con === 2) nguoi(layout.lao); } }
+/** Trò bưng đào (Hội bàn đào): cần to bên trái, khay bên phải vẽ chồng đĩa đang bưng. con: 1 đang bưng, 2 đang tự chạy về, 0 chưa vào; diem: còn mấy đĩa. Đĩa rơi thì mờ đi, số nảy lên đỏ. */
+const DIA = `<g stroke-linejoin="round"><path d="M-30 0H30Q24 13 12 14H-12Q-24 13-30 0Z" fill="#c0542a" stroke="#2b1a22" stroke-width="6"/><g fill="#ff9a7a" stroke="#2b1a22" stroke-width="5"><circle cx="-15" cy="-7" r="9"/><circle cx="15" cy="-7" r="9"/><circle cx="0" cy="-10" r="10.5"/></g><rect x="-31" y="-3" width="62" height="6" rx="3" fill="#f6bf3a"/></g>`;
+let kCu = 0, caoCu = 0;
+function veDao({ so, con, diem: k = 0 }) {
+  const e = $('#khay'); $('#tim').hidden = e.hidden = !so; $('#hint').textContent = so ? layout.hint ?? '' : 'Lượt sau tới bạn nhé'; if (!so) return; $('#so').textContent = so; $('#tim').dataset.so = so;
+  if (!e.firstChild) e.innerHTML = `<svg viewBox="-36 -230 72 248" aria-hidden="true">${Array.from({ length: layout.dao }, (_, i) => `<g transform="translate(0 ${-i * 18})">${DIA}</g>`).join('')}</svg><p><b></b><span>đĩa</span></p><em>Đang<br>quay về</em>`;
+  e.classList.toggle('ve', con !== 1); if (con !== 1) { kCu = caoCu = 0; return; } const rot = k < kCu; if (k > kCu) caoCu = k; kCu = k; e.querySelector('b').textContent = k; e.querySelectorAll('svg>g').forEach((q, i) => { q.style.display = i < caoCu ? '' : 'none'; q.classList.toggle('mat', i >= k); });
+  if (rot) { const b = e.querySelector('b'); b.animate([{ color: '#ff5a3a', scale: '1.45' }, { color: '#ff5a3a', scale: '1', offset: 0.6 }, { color: '#ffe27a' }], { duration: 420, easing: 'ease-out' }); if (!calm()) e.animate([{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '6px 0' }, { translate: '0 0' }], { duration: 200 }); }
+}
 /** Nút đang chờ: miếng tối quét hết một vòng đúng `giay` giây rồi nút nảy lên. */
 function nguoi(giay) { const c = $('#a .cho circle'); c?.getAnimations().forEach((q) => q.cancel()); const q = c?.animate([{ strokeDashoffset: 0, opacity: 1 }, { strokeDashoffset: -100, opacity: 1 }], { duration: giay * 1000 }); if (q) q.onfinish = () => { if (!calm()) $('#a').animate([{ scale: '1' }, { scale: '1.07' }, { scale: '1' }], { duration: 220, easing: 'ease-out' }); }; }
 /** Bắn trúng thì mực nháy quanh nút, vì iPhone không cho trang web rung. */
@@ -153,14 +162,14 @@ function setLayout(l) {
   for (const k of ['a', 'b']) { const e = $('#' + k), t = l[k] ?? ''; e.innerHTML = `${icon(LOOK[t])}<span class="t"></span><i class="wave"></i>`; e.querySelector('.t').textContent = t; e.hidden = !t; }
   if (l.lao) $('#a').insertAdjacentHTML('beforeend', '<svg class="cho" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="25" pathLength="100"/></svg>'); pad.classList.toggle('lao', !!l.lao); delete $('#tim').dataset.doi;
   khoa = false; pad.classList.remove('khoa'); pad.classList.toggle('nut', !!l.nut); if (l.nut) { $('#a').innerHTML = `${THUT}<i class="wave"></i>`; $('#a').setAttribute('aria-label', l.a); } else $('#a').removeAttribute('aria-label');
-  pad.classList.toggle('mot', !!l.tim || !!l.vai); pad.classList.toggle('vai', !!l.vai); pad.classList.toggle('keo', !!l.keo); pad.classList.toggle('vuot', !!l.vuot); vuot.bat(!!l.vuot); if (l.vuot) { st.v ??= 0; st.g ??= 0; st.vt ??= 0; st.q ??= 0; } pad.classList.toggle('ve', !!l.ve); pad.classList.toggle('ban', !!l.ban); $('#vet').toggleAttribute('hidden', !l.ban); bang.bat(!!l.ve); if (l.ve) { st.n ??= 0; st.p = []; st.h = true; } else delete st.p; pad.classList.remove('ngang'); $('#mang').textContent = ''; $('#tim').hidden = true; timCu = null; if (l.motion === 'tilt' || typeof neutral === 'object') neutral = null;
+  pad.classList.toggle('mot', !!l.tim || !!l.vai); pad.classList.toggle('vai', !!l.vai); pad.classList.toggle('keo', !!l.keo); pad.classList.toggle('vuot', !!l.vuot); vuot.bat(!!l.vuot); if (l.vuot) { st.v ??= 0; st.g ??= 0; st.vt ??= 0; st.q ??= 0; } pad.classList.toggle('ve', !!l.ve); pad.classList.toggle('ban', !!l.ban); $('#vet').toggleAttribute('hidden', !l.ban); bang.bat(!!l.ve); if (l.ve) { st.n ??= 0; st.p = []; st.h = true; } else delete st.p; pad.classList.remove('ngang'); $('#mang').textContent = ''; $('#tim').hidden = true; timCu = null; pad.classList.toggle('dao', !!l.dao); $('#khay').hidden = true; $('#khay').innerHTML = ''; kCu = caoCu = 0; if (l.motion === 'tilt' || typeof neutral === 'object') neutral = null;
   release(); hint();
 }
 const MOVES = { tilt: 'Nghiêng máy về hướng nào thì lăn về hướng đó', steer: 'Nghiêng máy như vô lăng', swing: 'Vung tay để đánh', shake: 'Lắc thật nhanh', jump: 'Nhún người để nhảy' };
 function hint() { $('#hint').textContent = motionOn && layout.motion ? `${MOVES[layout.motion]}. Cầm chắc máy nhé!` : layout.hint ?? ''; }
 function release() { vuot.tha(); bang.tha(); st.a = st.b = false; st.x = st.y = 0; stickId = null; $('#a').classList.remove('on'); $('#b').classList.remove('on'); $('#knob').style.transform = ''; aim(0, 0); push(true); }
 /** Mũi tên quanh cần gạt sáng theo hướng đang đẩy. */
-function aim(x, y) { const k = Math.hypot(x, y) < 0.35 ? -1 : ((Math.round(Math.atan2(x, y) / (Math.PI / 2)) % 4) + 4) % 4; if (k !== aim.k) { aim.k = k; document.querySelectorAll('#base path').forEach((e, i) => e.classList.toggle('sang', i === k)); } }
+function aim(x, y) { const k = Math.hypot(x, y) < 0.35 ? -1 : ((Math.round(Math.atan2(x, y) / (Math.PI / 2)) % 4) + 4) % 4; if (k !== aim.k) { aim.k = k; document.querySelectorAll('#base path').forEach((e, i) => e.classList.toggle('sang', i === k)); } if (layout.dao) { const r = Math.min(1, Math.hypot(x, y)), c = $('#base .manh'); c.style.strokeDashoffset = 102 - r * 102; c.style.opacity = r > 0.06 ? 1 : 0; c.classList.toggle('het', r > 0.8); } }
 function press(k, on) {
   if (st[k] === on || (on && khoa)) return;
   st[k] = on; if (on) { st[k + 'n']++; rung(12); wave($('#' + k)); }
@@ -181,9 +190,9 @@ zone.addEventListener('pointerdown', (e) => {
 });
 zone.addEventListener('pointermove', (e) => {
   if (e.pointerId !== stickId) return;
-  let dx = e.clientX - ox, dy = e.clientY - oy; const d = Math.hypot(dx, dy), R = 56;
+  let dx = e.clientX - ox, dy = e.clientY - oy; const d = Math.hypot(dx, dy), R = layout.dao ? 78 : 56; // trò bưng đào cần gạt nhẹ được nên cần đi xa hơn
   if (d > R) { dx *= R / d; dy *= R / d; }
-  knob.style.transform = `translate(${dx}px,${dy}px)`; st.x = dx / R; st.y = -dy / R; aim(st.x, st.y); push(false);
+  knob.style.transform = `translate(${dx / R * 56}px,${dy / R * 56}px)`; st.x = dx / R; st.y = -dy / R; aim(st.x, st.y); push(false);
 });
 const end = (e) => { if (e.pointerId !== stickId) return; stickId = null; st.x = st.y = 0; knob.style.transform = ''; base.style.left = base.style.top = ''; aim(0, 0); push(true); };
 zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);

@@ -35,7 +35,7 @@ Trò dễ học nhất của chương này, hợp bé nhỏ. Trên điện tho�
 
 Trận trong video: 14.072 và 9.258 điểm.
 
-**Công thức điểm** em tìm ra từ tám mức trên: với *k* phần thì được 15,5 × k × k + 36,5 × k. Khớp cả tám mức. **Chưa chắc:** một phần là một hay hai khoanh dưa, vì trên hình chồng 15 khoanh rớt bớt rồi mới đặt. Em lấy **hai khoanh là một phần, làm tròn lên**.*
+**Công thức điểm** em tìm ra từ tám mức trên: với *k* phần thì được 15,5 × k × k + 36,5 × k. Khớp cả tám mức. **Chưa chắc:** một phần là một hay hai khoanh dưa, vì trên hình chồng 15 khoanh rớt bớt rồi mới đặt. Em lấy **hai khoanh là một phần, làm tròn lên**.* **Xem lại khi làm trò này:** đo kỹ [trò 9](em-be-xoai-09-hoi-ban-dao.md#luật-đo-từ-bản-gốc) thì một đĩa là một phần, nên ở đây có thể một khoanh cũng là một phần.
 
 Mức Dễ dưa bám chắc hơn, lan can không biến mất.* Mức Ác mộng chuyến nào cũng cao hơn 2 khoanh.*
 
