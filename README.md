@@ -12,14 +12,39 @@ Bộ web game chơi chung trong nhà cho trẻ con. TV hoặc máy tính là mà
 
 Thiếu người thì máy vào chơi cùng.
 
-## Chạy thử
+## Chạy và chơi
 
-Cần Node.js 20 trở lên.
+Cần Node.js 20. Mở Terminal trong thư mục `remaked-games` rồi chạy **đúng một lệnh** theo trường hợp của máy.
+
+**1. Có nvm và Node.js 20:** tự chuyển sang Node 20 rồi chạy.
 
 ```bash
-npm install
+nvm use 20 && npm start
+```
+
+**2. Có Node.js 20, không có nvm:**
+
+```bash
 npm start
 ```
+
+**Ngoại lệ, máy chưa có Node.js 20:** cài Node 20 rồi chạy luôn.
+
+Đã có nvm:
+
+```bash
+nvm install 20 && npm start
+```
+
+Chưa có nvm (macOS, Linux): lệnh này cài nvm trước, rồi cài Node 20 và chạy.
+
+```bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash && . "$HOME/.nvm/nvm.sh" && nvm install 20 && npm start
+```
+
+Lần đầu máy tự cài thư viện nên cần có Internet, các lần sau thì không. Muốn tắt thì bấm Ctrl + C.
+
+Khi Terminal hiện "XÓM QUẬY đã mở cửa!":
 
 1. Trên TV hoặc máy tính, mở `http://localhost:8080`.
 2. Điện thoại nối cùng Wi-Fi, quét mã QR trên màn hình, đặt tên và chọn nhân vật.
@@ -226,6 +251,7 @@ Danh sách 43 trò và tiến độ: [docs/games/em-be-xoai.md](docs/games/em-be
 | `games/` | Mỗi game một thư mục |
 | `shared/` | Hình 3D, âm thanh, giao diện và phần đọc tay cầm dùng chung |
 | `admin/` | Trang admin |
+| `cloudflare/` | Bản chạy trên Cloudflare để chơi bằng thiết bị ngoài nhà, có passcode. Xem [docs/16](docs/16-dua-len-cloudflare.md) |
 | `docs/` | Đặc tả, luật chơi, tiến độ. Bắt đầu từ [docs/00-tong-quan.md](docs/00-tong-quan.md) |
 | `test/` | Kiểm thử tự động |
 

@@ -1,0 +1,50 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "factory",
+  "main": "factory.js",
+  "compatibility_date": "2026-12-25",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "send_metrics": false,
+  "workers_dev": true,
+  "preview_urls": false,
+  // Mọi lượt gọi đều qua cổng passcode trước, kể cả file tĩnh.
+  "assets": {
+    "directory": ".dung/factory",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "KHO",
+        "class_name": "Kho"
+      }
+    ]
+  },
+  "exports": {
+    "Kho": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
+  "secrets": {
+    "required": [
+      "PASSCODE"
+    ]
+  },
+  // Chỉ ghi lỗi. Không ghi từng lượt gọi: địa chỉ có thể chứa vé QR, và lượt ghi tính chung với hub.
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    },
+    "traces": {
+      "enabled": false
+    }
+  }
+}

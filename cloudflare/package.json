@@ -1,0 +1,20 @@
+{
+  "name": "xom-quay-cloudflare",
+  "private": true,
+  "type": "module",
+  "description": "Bản chạy trên Cloudflare của Xóm Quậy. Thư viện để riêng ở đây cho bản chơi trong nhà nhẹ, xem docs/16-dua-len-cloudflare.md",
+  "scripts": {
+    "dung": "node dung.mjs",
+    "thu": "node thu.mjs",
+    "dua:factory": "node dung.mjs && wrangler deploy -c wrangler.factory.jsonc",
+    "dua:crazyon": "node dung.mjs && wrangler deploy -c wrangler.crazyon.jsonc",
+    "passcode": "wrangler secret put PASSCODE -c wrangler.factory.jsonc",
+    "keo": "node keo.mjs"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

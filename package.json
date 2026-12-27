@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Xóm Quậy: bộ web game chơi chung trong nhà, tay cầm là điện thoại",
   "scripts": {
+    "prestart": "node tools/san-sang.mjs",
     "start": "node server/index.js",
     "test": "node --test test/"
   },

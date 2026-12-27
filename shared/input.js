@@ -1,4 +1,4 @@
-import { WHO, PCOLORS, nameOf } from './who.js';
+import { WHO, PCOLORS, OPT, nameOf } from './who.js';
 import { gamePad, canPhai } from './joycon.js';
 
 const KEYS = {
@@ -15,13 +15,13 @@ export class Input {
     addEventListener('keydown', (e) => this.key(e, true));
     addEventListener('keyup', (e) => this.key(e, false));
     addEventListener('blur', () => { this.down.clear(); for (const p of this.players) if (p.key.startsWith('kb')) p.a = p.b = false; });
-    this.connect();
+    this.connect(); if (OPT.mang) setInterval(() => this.send({ t: 'nhip' }), 30e3); // qua Cloudflare: đường im lặng lâu quá thì bị cắt
   }
   connect() {
     const ws = this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
-    ws.onopen = () => { this.send({ t: 'host' }); if (this.lastLayout) this.layout(this.lastLayout); };
+    ws.onopen = () => { this.hong = 0; this.send({ t: 'host' }); if (this.lastLayout) this.layout(this.lastLayout); };
     ws.onmessage = (e) => this.message(JSON.parse(e.data));
-    ws.onclose = () => setTimeout(() => this.connect(), 1000);
+    ws.onclose = () => { const n = this.hong = (this.hong ?? 0) + 1; setTimeout(() => this.connect(), OPT.mang ? Math.min(30e3, 500 * 2 ** n) : 1000); if (OPT.mang && n === 3) fetch('/api/info').then((r) => { if (r.status === 401) top.location.reload(); }).catch(() => {}); };
   }
   send(o) { if (this.ws.readyState === 1) this.ws.send(JSON.stringify(o)); }
   layout(l) { this.lastLayout = l; this.send({ t: 'layout', layout: l }); }

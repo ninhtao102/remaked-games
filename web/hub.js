@@ -183,5 +183,5 @@ stage.loop((dt) => {
 });
 const pullWeather = async () => { try { live = await (await fetch('/api/weather')).json(); } catch { live = null; } };
 (async () => { drawQR(); await Promise.race([document.fonts.load('800 40px Baloo', 'Xóm Quậy'), new Promise((r) => setTimeout(r, 1500))]).catch(() => {}); refresh(); await pullWeather(); refresh(); })();
-setInterval(() => { if (!playing) refresh(); }, 30e3); setInterval(pullWeather, 15 * 60e3); setInterval(drawQR, 60e3);
+setInterval(() => { if (!playing) refresh(); }, 30e3); setInterval(pullWeather, 15 * 60e3); setInterval(drawQR, OPT.mang ? 5 * 60e3 : 60e3); /* qua Cloudflare: vé trong mã QR sống 10 phút */
 input.layout(LAYOUT); music('hub'); window.__hub = { LAI, SANH, ui, actors, gauge, get v() { return hubV(); }, input, stage, GAMES, play, force, refresh };

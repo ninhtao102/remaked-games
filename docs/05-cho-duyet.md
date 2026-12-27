@@ -2,6 +2,12 @@
 
 Cập nhật 27/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm, 25 nhân vật quân cờ, ba bản sảnh), âm thanh, hiệu ứng nhỏ, nhạc nền và nút Cài đặt. Phần còn lại trong `docs/` vẫn là đề xuất.**
 
+**Đưa web lên Cloudflare**, [tài liệu](16-dua-len-cloudflare.md): hai web **đã lên mạng 27/12**. Chờ anh nhập passcode vào thử bằng TV và điện thoại thật, và xem **màn nhập passcode** mới.
+
+**Vận động của các trò 8 tới 43**: anh góp ý trò 8, 9, 10, 12, 23 ngày 27/12, em đã viết lại. Mười một trò khác em đề xuất dùng chung theo cách của anh, **chờ anh gật**, xem [bảng bộ động tác](games/em-be-xoai-ke-hoach.md#tổng-kết-vận-động). Đợt tới làm tay cầm điện thoại trước, vận động sau.
+
+**Phim của Baby Mango**, [kịch bản và luật chiếu](games/em-be-xoai-phim.md): anh duyệt hình 16 cảnh của cả hai kiểu và nhạc 27/12, giọng Thiền Tâm Đức, đang dùng kiểu A sách nổi. Đã gắn vào Phiêu lưu cùng tiếng động, kinh thư vẽ lại liền gáy theo ý anh. **Chờ anh xem trong game.**
+
 **Kế hoạch trò 7 của Baby Mango**, [Bắn sổ sinh tử](games/em-be-xoai-07-ban-so-sinh-tu.md): anh duyệt kế hoạch và hết 24 hình 27/12, ảnh đại diện Xoài. Màn hướng dẫn và màn chơi xong cùng ngày, đã có trong menu, vào thẳng bằng `?thu=7`. **Anh duyệt trò 7 ngày 27/12.** Còn chờ anh đứng thử bài vỗ tay ở `/van-dong`.
 
 **Trò 6 của Baby Mango**, [Lẻn vào âm phủ](games/em-be-xoai-06-len-vao-am-phu.md): anh duyệt hết 30 hình 27/12, ảnh đại diện Xoài. Màn hướng dẫn và màn chơi xong cùng ngày, đã có trong menu, vào thẳng bằng `?thu=6`. **Anh duyệt trò 6 ngày 27/12.** Còn chờ anh đứng thử hai bài ở `/van-dong`: vẽ hình và tạo dáng.
@@ -63,7 +69,7 @@ Trò 2 của Baby Mango, [Bắn ná lên ngôi vua](games/em-be-xoai-02-ban-na.m
 | Nút Cài đặt | xong ở sảnh và Nón Bay, điều khiển được bằng điện thoại. Chưa thử điện thoại thật |
 | Nón Bay | 8 sân, vật phẩm V3, nhân vật quân cờ, bảng xếp hạng mới. Máy đấu với máy trọn trận ở cả ba chế độ. **Chưa thử với điện thoại thật** |
 | Xích Lô Thần Tốc | hình đã duyệt hết. Đua một đường, Cúp Làng, chia màn 1 đến 4 người đã code, chín đường. **Chưa thử với điện thoại thật và máy yếu** |
-| Baby Mango: New World Adventure | 43 trò theo game gốc, làm từng trò. Trò 1 đã duyệt. **Chưa thử với điện thoại thật** |
+| Baby Mango: New World Adventure | 43 trò theo game gốc, làm từng trò. Trò 1 tới 7 đã duyệt. **Trò 8 tới 43: đã viết kế hoạch 27/12, chờ anh duyệt từng trò**, xem [mục lục](games/em-be-xoai-ke-hoach.md). **Màn chờ, bản đồ chương 1, lời kể (đợt 1 phần truyện): đã duyệt và vào game 27/12, đang làm phim**, xem [đặc tả](games/em-be-xoai-cot-truyen.md) |
 
 ## Những điều em tự quyết, cần anh chốt
 | # | Điều tự quyết | Ở đâu |

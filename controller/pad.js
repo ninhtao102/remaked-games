@@ -37,16 +37,18 @@ $('#go').onclick = () => {
 };
 $('#me').onclick = () => { $('#pad').hidden = true; $('#join').hidden = false; };
 
-/* ---------- Đường truyền: WebSocket, hỏng thì chuyển POST + SSE ---------- */
+/* ---------- Đường truyền: WebSocket, hỏng thì chuyển POST + SSE ----------
+   MANG: đang chơi qua Cloudflare (docs/16-dua-len-cloudflare.md). Tin gửi lên bị đếm theo ngày nên gửi 30 lần một giây thay vì 60, đứng yên thì chỉ gửi nhịp. */
+const MANG = OPT.mang === true, CACH = MANG ? 33 : 15;
 let link = null, fails = 0, linkNo = 0, cut = false;
 const bar = (c) => { const h = $('#pad header'); h.classList.toggle('mat-noi', c === 'mat-noi'); h.classList.toggle('noi-lai', c === 'noi-lai'); };
 const hello = () => ({ t: 'hello', id, name: $('#name').value || nameOf(animal), animal });
 function connect() {
   const no = ++linkNo; link?.close(); link = null;
   $('#state').textContent = 'Đang nối…';
-  fails >= 2 ? viaSSE(no) : viaWS(no);
+  fails >= 2 && !MANG ? viaSSE(no) : viaWS(no);
 }
-function lost(no) { if (no !== linkNo) return; link = null; $('#state').textContent = 'Mất kết nối, đang nối lại…'; if (!cut) { cut = true; bar('mat-noi'); say(() => sfx('lost')); } setTimeout(() => { if (no === linkNo) connect(); }, 900); }
+function lost(no) { if (no !== linkNo) return; link = null; $('#state').textContent = 'Mất kết nối, đang nối lại…'; if (!cut) { cut = true; bar('mat-noi'); say(() => sfx('lost')); } setTimeout(() => { if (no === linkNo) connect(); }, MANG ? Math.min(20000, 900 * 2 ** fails) : 900); if (MANG && fails === 2) fetch('/api/info').then((r) => { if (r.status === 401) location.reload(); }).catch(() => {}); /* hết hạn thẻ thì về màn nhập passcode */ }
 function viaWS(no) {
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   let opened = false;
@@ -133,7 +135,8 @@ function push(force) {
   if (!link) return;
   const s = JSON.stringify([+st.x.toFixed(2), +st.y.toFixed(2), st.a, st.b, st.an, st.bn, st.v, st.q, st.n, st.h, st.p?.length]);
   const now = performance.now();
-  if (!force && (s === lastSent ? now - lastAt < 1000 : now - lastAt < 15)) return;
+  if (!force && (s === lastSent ? now - lastAt < (MANG ? 5000 : 1000) : now - lastAt < CACH)) return;
+  if (MANG && !force && s === lastSent) { lastAt = now; link.send({ t: 'nhip' }); return; }
   lastSent = s; lastAt = now; link.send({ t: 'in', ...st });
 }
 setInterval(() => joined && push(false), 16);

@@ -1,4 +1,8 @@
 node_modules/
+# bản gom để đưa lên Cloudflare, tạo bằng npm run dung trong cloudflare/
+cloudflare/.dung/
+cloudflare/.wrangler/
+.dev.vars*
 .certs/
 .DS_Store
 data/
