@@ -31,11 +31,11 @@ export class UI {
     }
   }
   /** options: [{art,icon,title,text,color,off,doc}], `off` là chưa chọn được, `doc` là câu đọc lên nếu khác chữ trên màn hình. Trả về vị trí được chọn, -1 là quay lại. Không có art thì thành nút dài. */
-  choose({ title, sub = '', options, dense = false, back = true, start = 0, keys = true, doc = title }) {
+  choose({ title, sub = '', options, dense = false, back = true, start = 0, keys = true, doc = title, khoa = 250 }) {
     return new Promise((done) => {
       const s = el(`<div class="screen"><h1 class="title">${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}<div class="opts ${dense ? 'dense' : ''}">${options.map((o, i) => `<button class="gb opt quiet ${o.art ? '' : 'bar'} ${o.off ? 'khoa' : ''}" style="--c:${o.color ?? 'var(--la)'};--i:${i}">${o.art ? `<div class="art">${o.art}</div>` : icon(o.icon)}<strong>${o.title}</strong>${o.text ? `<span>${o.text}</span>` : ''}<b class="key">A</b></button>`).join('')}</div>${keys ? `<p class="keys"><span>Cần để chọn</span><span><b class="key">A</b>đồng ý</span>${back ? '<span><b class="key b">B</b>quay lại</span>' : ''}</p>` : ''}</div>`);
       root.append(s); sfx('open'); const btns = [...s.querySelectorAll('.opt')], prev = this.menu, cau = (o) => o?.doc ?? o?.title; if (this.lai?.on) { const h = this.lai.dongNhac(back); if (keys) s.querySelector('.keys').replaceChildren(h); }
-      const menu = this.menu = { i: start, back, ready: performance.now() + 250, el: () => btns[menu.i],
+      const menu = this.menu = { i: start, back, ready: performance.now() + khoa, /* khoa: chưa nhận nút trong bấy nhiêu ms */ el: () => btns[menu.i],
         paint: () => btns.forEach((b, i) => b.classList.toggle('sel', i === menu.i)),
         move: (d) => {
           const top = (b) => b.offsetTop, cur = btns[menu.i]; let n = menu.i;
@@ -87,7 +87,7 @@ export class UI {
     if (!this.canPause || this.paused) return;
     this.paused = this.stage.paused = true; duck(true); sfx('back'); let i = 0;
     for (;;) {
-      i = await this.choose({ title: 'Nghỉ chút nha', doc: CAU.tamDung, options: [{ icon: 'play', title: 'Chơi tiếp', color: 'var(--la)' }, { icon: 'cog', title: 'Cài đặt', color: 'var(--tim)' }, { icon: 'retry', title: 'Chơi lại từ đầu', color: 'var(--lam)' }, { icon: 'home', title: 'Về sảnh', color: 'var(--do)' }], back: true, start: i });
+      i = await this.choose({ title: 'Nghỉ chút nha', doc: CAU.tamDung, options: [{ icon: 'play', title: 'Chơi tiếp', color: 'var(--la)' }, { icon: 'cog', title: 'Cài đặt', color: 'var(--tim)' }, { icon: 'retry', title: 'Chơi lại từ đầu', color: 'var(--lam)' }, { icon: 'home', title: 'Về sảnh', color: 'var(--do)' }], back: true, start: i, khoa: 900 }); // đang bấm dồn dập (bắn, đẩy) mà có người tạm dừng thì cú bấm đó không được tính là Chơi tiếp
       if (i !== 1) break; duck(false); await this.settings(); duck(true); // nghe đúng mức thật khi đang chỉnh
     }
     if (i === 2) location.reload(); else if (i === 3) goHome();

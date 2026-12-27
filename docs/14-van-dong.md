@@ -112,6 +112,7 @@ Tính với camera nhìn rộng 60 độ (số em giả định, phải đo came
 | Trò 4 | nâng tạ, squat 0,8 mét; burpee 1,2 × 2 mét | 4 bạn; burpee 2 bạn (em đề xuất). Ba bài và cách tính ở [trò 4](games/em-be-xoai-04-nho-cot-vang.md#vận-động) |
 | Trò 5 | nắm hai tay vẽ đường, 0,8 mét | 4 bạn (em đề xuất). Cách tính ở [trò 5](games/em-be-xoai-05-nhay-bo-bien.md#vận-động) |
 | Trò 6 | anh ra hai kiểu 26/12: nắm hai tay vẽ hình 0,8 mét; tạo dáng bằng cả người 1,8 mét | vẽ hình 4 bạn, tạo dáng 2 bạn. Cách tính ở [trò 6](games/em-be-xoai-06-len-vao-am-phu.md#vận-động) |
+| Trò 7 | anh ra 27/12: tay phải ngắm trước ngực, tay trái vỗ từ dưới lên, 0,8 mét | 4 bạn (anh duyệt kế hoạch 27/12; bài đứng thử có ở `/van-dong`, chưa ai đứng thử). Cách tính ở [trò 7](games/em-be-xoai-07-ban-so-sinh-tu.md#vận-động) |
 
 Người lớn giơ tay cao hơn 2 mét nên đứng 3 mét sẽ bị cụt tay, phải lùi tới 3,5 mét hoặc hơn. Camera đặt trên nóc TV thì hơi chúc xuống.
 

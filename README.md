@@ -8,7 +8,7 @@ Bộ web game chơi chung trong nhà cho trẻ con. TV hoặc máy tính là mà
 |---|---|---|---|
 | [Nón Bay](#nón-bay) | Đấu trường ném nón | 1 đến 8 | Chơi được trọn vẹn |
 | [Xích Lô Thần Tốc](#xích-lô-thần-tốc) | Đua xích lô, chia màn hình | 1 đến 4 | Chơi được trọn vẹn |
-| [Baby Mango: New World Adventure](#baby-mango-new-world-adventure) | 43 mini game theo chuyện Tây Du | 1 đến 4 | Xong trò 1 đến 6, đang làm từng trò |
+| [Baby Mango: New World Adventure](#baby-mango-new-world-adventure) | 43 mini game theo chuyện Tây Du | 1 đến 4 | Xong trò 1 đến 7, đang làm từng trò |
 
 Thiếu người thì máy vào chơi cùng.
 
@@ -85,7 +85,7 @@ Em bé Xoài và các bạn đi thỉnh kinh qua 43 mini game. Trước khi chơ
 - **Phiêu lưu:** đi theo chuyện, 36 trò chia bốn chương.
 - **Tiệc:** chơi theo giờ, tự xếp danh sách trò, hoặc chọn đúng một trò.
 
-Trò nào làm xong thì sáng lên trong menu. Hiện có trò 1 đến 6.
+Trò nào làm xong thì sáng lên trong menu. Hiện có trò 1 đến 7.
 
 ### Trò 1: Chui ra từ trứng đá
 
@@ -174,6 +174,24 @@ Chơi trước camera thì chọn một trong hai kiểu:
 - **Tạo dáng**, tới hai bạn: cả người xếp theo cái lỗ hình người, có chữ T, chữ Y, side squat, lunge ngang và nhiều dáng khác.
 
 ![Kiểu Tạo dáng, hình người màu vàng nhắc dáng cần xếp](docs/anh/baby-mango-am-phu-tao-dang.webp)
+
+### Trò 7: Bắn sổ sinh tử
+
+Trong điện Diêm Vương, trang sổ sinh tử bay khắp nơi. Bốn bạn đứng sau bốn khẩu súng mực hình rồng, ngắm rồi bắn mực vào từng trang. Hết 60 giây, ai nhiều điểm nhất thắng.
+
+![Bốn bạn bắn mực vào những trang sách bay trước ngai Diêm Vương](docs/anh/baby-mango-ban-so.webp)
+
+- Trên điện thoại **gạt cần để ngắm, bấm nút BẮN**. Giữ nút thì súng tự bắn, hợp với bé nhỏ.
+- Trang xanh 150 điểm, trang vàng 300 điểm. Ai bắn trúng trước thì được, bắn trượt không mất điểm.
+- Giữa trận Diêm Vương chui lên che màn hình. Gần cuối hiện ra quyển sách khổng lồ, phát nào trúng cũng có điểm, sách vỡ thì trang vàng văng đầy trời.
+
+| Màn hướng dẫn | Diêm Vương che màn | Sách khổng lồ | Cả nhà ăn mừng |
+|---|---|---|---|
+| ![Cách chơi trò 7 bằng cần gạt và nút BẮN](docs/anh/baby-mango-ban-so-cach-choi.webp) | ![Diêm Vương khổng lồ giơ hai tay trêu, mực bắn tung tóe](docs/anh/baby-mango-ban-so-che-man.webp) | ![Bốn bạn cùng bắn quyển sách khổng lồ khi còn 6 giây](docs/anh/baby-mango-ban-so-sach-to.webp) | ![Bạn số 1 thắng, Diêm Vương dính mực đầy mặt ngồi phía sau](docs/anh/baby-mango-ban-so-an-mung.webp) |
+
+Chơi trước camera, tới bốn bạn: tay phải làm khẩu súng để ngắm, tay trái ngửa rồi vỗ nhẹ từ dưới lên là bắn.
+
+![Màn hướng dẫn trò 7 kiểu vỗ tay](docs/anh/baby-mango-ban-so-vo-tay.webp)
 
 Danh sách 43 trò và tiến độ: [docs/games/em-be-xoai.md](docs/games/em-be-xoai.md).
 

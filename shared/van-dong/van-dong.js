@@ -2,7 +2,7 @@
 import { Mat } from './mat.js';
 import { layCam } from './cam.js';
 import { NhomLai } from './cu-chi.js';
-import { Mau, LanTrung, CoVuon, LaiVo, VungTay, BuocThat, TapTa, VeDuong, VeHinh, TaoDang, GioTay, latNguoc } from './dong-tac.js';
+import { Mau, LanTrung, CoVuon, LaiVo, VungTay, BuocThat, TapTa, VeDuong, VeHinh, TaoDang, VoTay, GioTay, latNguoc } from './dong-tac.js';
 import { CHO, xemCho, boTrung, lechLan, cachXa, bongThat, gomBong } from './cho-dung.js';
 
 const nho = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { /* chế độ riêng tư */ } return null; };
@@ -32,11 +32,11 @@ export class VanDong {
   dong(roi = false) { this.tha(); if (!roi) this.cam.dong(); }
   /** Camera tự lật gương làm trái thành phải: đổi lại rồi nhớ luôn cho lần sau. */
   doiLat() { this.lat = !this.lat; nho('vd.lat', this.lat ? '1' : '0'); this.lan.forEach((l) => { l.mau = l.moi = null; }); }
-  /** Đọc động tác theo trò nào: trung | na | xe | nem | buoc | ta | ve | hinh | dang, null là chỉ xem dáng, không gạt gì vào menu. Trò có nhiều vai thì đưa một dãy, mỗi làn một kiểu. */
+  /** Đọc động tác theo trò nào: trung | na | xe | nem | buoc | ta | ve | hinh | dang | vo, null là chỉ xem dáng, không gạt gì vào menu. Trò có nhiều vai thì đưa một dãy, mỗi làn một kiểu. */
   dung(kieu) {
     // trò chỉ cần vài bạn: các bạn nghỉ bước ra hết thì thôi đọc làn của họ, xem poll()
     this.kieu = kieu; const co = Array.isArray(kieu) ? this.lan.map((l) => l.i).filter((i) => kieu[i]) : []; this.chon = co.length && co.length < this.n ? co : null; this.mat.chon(null);
-    this.lan.forEach((l, i) => { l.kieu = Array.isArray(kieu) ? kieu[i] ?? null : kieu; const K = { trung: LanTrung, na: CoVuon, xe: LaiVo, nem: VungTay, buoc: BuocThat, ta: TapTa, ve: VeDuong }[l.kieu], K6 = { hinh: VeHinh, dang: TaoDang }[l.kieu]; l.may = K6 ? new K6(this.ti) : K ? new K(l.mau, this.ti) : null; l.r = null; }); this.ban.forEach((b) => { b.x = b.y = b.nem = b.demNem = 0; b.lam = 'yen'; b.a = b.b = b.ga = b.tan = false; b.dem = b.demDay = b.vong = 0; b.vuot = []; b.nam = false; b.net = null; b.nets = []; b.goc = null; }); }
+    this.lan.forEach((l, i) => { l.kieu = Array.isArray(kieu) ? kieu[i] ?? null : kieu; const K = { trung: LanTrung, na: CoVuon, xe: LaiVo, nem: VungTay, buoc: BuocThat, ta: TapTa, ve: VeDuong, vo: VoTay }[l.kieu], K6 = { hinh: VeHinh, dang: TaoDang }[l.kieu]; l.may = K6 ? new K6(this.ti) : K ? new K(l.mau, this.ti) : null; l.r = null; }); this.ban.forEach((b) => { b.x = b.y = b.nem = b.demNem = 0; b.lam = 'yen'; b.a = b.b = b.ga = b.tan = false; b.dem = b.demDay = b.vong = 0; b.vuot = []; b.nam = false; b.net = null; b.nets = []; b.goc = null; b.ngam = null; b.vo = []; }); }
   /** Trò âm phủ, kiểu vẽ hình: bỏ nét đang vẽ của làn này để vẽ nét mới. */
   xoaNet(lan) { const L = this.lan[lan]; if (L?.kieu === 'hinh') L.may?.moi(); this.ban[lan].net = null; }
   /** Trò nhảy: tới phần XOAY thì bật đếm vòng, hết thì tắt. */
@@ -48,13 +48,14 @@ export class VanDong {
       if (L.kieu === 'trung') { b.x = r.x; b.y = r.y; b.huong = r.huong; b.lam = r.lam; } else if (L.kieu === 'na') { b.a = r.vuon; if (r.vuon) { b.an++; b.anAt = r.luc * 1000; } }
       else if (L.kieu === 'nem') { if (r.lan > b.demNem) { b.demNem = r.lan; b.nemCho = r.ben; } } else if (L.kieu === 'buoc') { b.x = r.x; b.y = r.y; } else if (L.kieu === 'ta') { if (r.keo) b.tap = r.keo; } else if (L.kieu === 've') { b.x = r.x; b.y = r.y; b.nam = r.nam; b.vong = r.vong; if (r.ve) b.vuot = [...b.vuot, { goc: r.ve.goc, at: r.ve.luc * 1000 }].slice(-6); }
       else if (L.kieu === 'hinh') { b.net = r.but ? { p: r.p, cac: r.cac, dung: r.dung } : null; if (r.xong && r.cac.length) b.nets = [...b.nets, r.cac].slice(-4); } else if (L.kieu === 'dang') { b.goc = r.goc; b.gocLuc = t; }
+      else if (L.kieu === 'vo') { b.ngam = r.cam ? { x: r.x, y: r.y, sung: r.sung } : null; if (r.vuon) b.vo = [...b.vo, { x: r.phat.x, y: r.phat.y, at: r.phat.luc * 1000 }].slice(-4); }
       else { b.x = r.x; b.b = r.drift; b.ga = r.ga; b.tan = r.tan; b.the = r.the; b.lam = r.x ? (r.x < 0 ? 'trai' : 'phai') : r.ga ? 'chay' : 'yen'; if (r.an > b.dem) { b.dem = r.an; b.an++; } if (r.day > b.demDay) { b.demDay = r.day; b.day++; } }
     });
   }
   /** Gọi mỗi khung hình của game, giống Input.poll. */
   poll() {
     const now = performance.now() / 1000; if (this.chon && !this.mat.chi && this.lan.every((L) => this.chon.includes(L.i) || now - L.thay > 1.5)) this.mat.chon(this.lat ? this.chon.map((i) => this.n - 1 - i) : this.chon); this.lan.forEach((L, i) => {
-      const b = this.ban[i], vang = now - L.thay > (L.kieu === 'ta' ? CHO.matNam : CHO.mat); if (vang) { b.x = b.y = 0; b.lam = 'yen'; b.b = b.ga = false; b.net = null; b.goc = null; L.p = null; } b.online = this.song && !vang && (b.online || now - (L.tu ?? now) > 0.3); b.aTaps = b.an - b.anSeen; b.anSeen = b.an; b.aHit = b.aTaps > 0; b.nem = b.nemCho ?? 0; b.nemCho = 0; b.dayHit = b.day > b.daySeen; b.daySeen = b.day;
+      const b = this.ban[i], vang = now - L.thay > (L.kieu === 'ta' ? CHO.matNam : CHO.mat); if (vang) { b.x = b.y = 0; b.lam = 'yen'; b.b = b.ga = false; b.net = null; b.goc = null; b.ngam = null; L.p = null; } b.online = this.song && !vang && (b.online || now - (L.tu ?? now) > 0.3); b.aTaps = b.an - b.anSeen; b.anSeen = b.an; b.aHit = b.aTaps > 0; b.nem = b.nemCho ?? 0; b.nemCho = 0; b.dayHit = b.day > b.daySeen; b.daySeen = b.day;
     });
   }
   /** Bóng người đi mượt theo hình camera. */

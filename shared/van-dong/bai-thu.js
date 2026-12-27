@@ -3,7 +3,7 @@
 import { DANG, HINH, TEN_HINH, chamDang, chamNet } from '../../games/em-be-xoai/tro/am-phu-luat.js';
 import { TaoDang, VeHinh } from './dong-tac.js';
 const X = ['xuong', 'xuong'], L = ['len', 'len'], T = ['len', 'xuong'], P = ['xuong', 'len'];
-export const TRO = { trung: 'Trò 1, trứng đá', xichlo: 'Xích Lô kiểu võ', na: 'Trò 2, bắn ná', nem: 'Trò 3, ném: vung tay', buoc: 'Trò 3, ăn: bước thật', xoay: 'Trò 3, ăn: xoay ngực', ta: 'Trò 4, kéo cột: tạ, squat, burpee', ve: 'Trò 5, nhảy: nắm tay vẽ đường', hinh: 'Trò 6, chui lỗ: vẽ hình', dang: 'Trò 6, chui lỗ: tạo dáng' };
+export const TRO = { trung: 'Trò 1, trứng đá', xichlo: 'Xích Lô kiểu võ', na: 'Trò 2, bắn ná', nem: 'Trò 3, ném: vung tay', buoc: 'Trò 3, ăn: bước thật', xoay: 'Trò 3, ăn: xoay ngực', ta: 'Trò 4, kéo cột: tạ, squat, burpee', ve: 'Trò 5, nhảy: nắm tay vẽ đường', hinh: 'Trò 6, chui lỗ: vẽ hình', dang: 'Trò 6, chui lỗ: tạo dáng', vo: 'Trò 7, bắn sách: vỗ tay' };
 /** Trò nào chỉ đủ chỗ cho hai bạn đứng. */
 export const HAI = new Set(['xichlo', 'nem', 'buoc', 'xoay', 'ta', 'dang']);
 const BON = [['SANG TRÁI', -1, 0], ['SANG PHẢI', 1, 0], ['LÊN TRƯỚC', 0, 1], ['LÙI LẠI', 0, -1]];
@@ -53,6 +53,14 @@ export function kich(tro, rnd = Math.random, that = false) {
   } else if (tro === 'dang') {
     ra.push({ noi: 'ĐỨNG THẲNG', nho: 'nhìn hình ở bên trái rồi xếp người theo, đi chân trần cho khỏi trượt', giay: that ? 3 : 1.5, gia: { tay: X } });
     for (const [d, o] of Object.entries(DANG)) for (const lat of o.lat ? [false, true] : [false]) ra.push({ muc: { tay: 'Xếp hai tay', dang: 'Dang chân', ha: 'Hạ người', mot: 'Đứng một chân' }[o.loai], noi: `${o.ten.toUpperCase()}${lat ? ', ĐỔI BÊN' : ''}`, nho: 'giữ yên một chút', giay: 2.2, dau: 1.4, dang: d, lat, cham: (r) => !!r.goc && chamDang(r.goc, d, { lat }).muc > 0, gia: { dang: d, lat } });
+  } else if (tro === 'vo') {
+    const CHO5 = [['GIỮA', 0.5, 0.5], ['TRÁI', 0.12, 0.5], ['PHẢI', 0.88, 0.5], ['TRÊN', 0.5, 0.14], ['DƯỚI', 0.5, 0.86], ['GIỮA', 0.5, 0.5]], ngam = (x, y, o = {}) => ({ ngam: [x, y, 0], ...o });
+    ra.push({ noi: 'GIƠ TAY PHẢI TRƯỚC NGỰC', nho: 'làm khẩu súng, tay trái hạ thấp', giay: that ? 3 : 1.6, gia: ngam(0.5, 0.5) });
+    for (const [ten, x, y] of CHO5) ra.push({ muc: 'Đưa tâm ngắm tới dấu cộng', noi: `NGẮM ${ten}`, nho: 'đưa tay phải tới khi tâm ngắm trùng dấu cộng', giay: 2.2, dau: 1.4, dich: [x, y], cham: (r) => r.cam && Math.hypot(r.x - x, r.y - y) < 0.2, gia: ngam(x, y) });
+    ra.push({ noi: 'NGỬA BÀN TAY TRÁI', nho: 'chữ hiện VỖ thì vỗ lên dưới tay phải, vỗ nhẹ thôi', giay: that ? 4 : 1.5, gia: ngam(0.5, 0.5) });
+    for (let i = 0; i < (that ? 10 : 12); i++) { const [, x, y] = CHO5[i % 5]; ra.push({ noi: 'Ngắm', nho: 'hạ tay trái', giay: that ? 0.9 : 0.8, nhip: true, dich: [x, y], gia: ngam(x, y) }, { muc: 'Vỗ một cái là một phát, trúng chỗ đang ngắm', noi: 'VỖ!', nho: '', giay: 0.7, dem: true, nhip: true, dich: [x, y], hop: (r) => Math.hypot(r.phat.x - x, r.phat.y - y) < 0.2, so: null, gia: ngam(x, y, { vo: 1 }) }); }
+    ra.push({ noi: 'NGHỈ TAY', nho: 'buông hai tay xuống', giay: 2, gia: { tay: X } }, { muc: 'Buông tay thì không bắn', noi: 'BUÔNG TAY', nho: 'cử động thoải mái', giay: 3, dau: 0.6, cham: (r) => !r.cam && !r.vuon, gia: { tay: X } }, { noi: 'GIƠ SÚNG LÊN', nho: 'sắp vỗ thật nhanh', giay: 1.8, gia: ngam(0.5, 0.5) });
+    ra.push({ muc: 'Vỗ liên tục 15 giây', noi: 'VỖ LIÊN TỤC!', nho: 'nhanh theo sức mình', giay: 15, dau: 0, het: true, lien: true, cham: () => true, so: (r) => r.lan, gia: ngam(0.5, 0.5, { vo: 2 }) });
   } else for (let i = 0; i < 10; i++) ra.push({ muc: 'Co người', noi: 'CO LẠI', nho: 'chụm hai tay trước ngực', giay: 1.8 + rnd() * 0.8, dau: 1.2, cham: (r) => r.co, gia: { tan: i % 2 ? 0.9 : 0, tay: ['chum', 'chum'] } }, { muc: 'Vươn', noi: 'VƯƠN!', nho: 'hai tay lên trời', giay: 1.4, dem: true, gia: { tay: L } });
   return ra.map((b) => (b.phach ? b : b.nhip ? { ...b, giay: b.giay + (that ? 0.35 : 0) } : b.het ? { ...b, dau: b.dau + cham } : { ...b, giay: b.giay + cham, ...(b.dau != null ? { dau: b.dau + cham * 0.9 } : {}) }));
 }

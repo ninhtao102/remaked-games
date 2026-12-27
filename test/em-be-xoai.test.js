@@ -61,6 +61,7 @@ test('tay cầm nghiêng: Android và iPhone cùng chiều, cầm dọc hay ngan
 test('phòng: số tim gửi riêng cho đúng tay cầm, chỉ màn hình lớn mới gửi được', async () => {
   const { Room } = await import('../server/room.js'), room = new Room(), hop = {}, noi = (n) => { hop[n] = []; return room.connect((o) => hop[n].push(o)); }, tv = noi('tv'), a = noi('a'), b = noi('b'); room.message(tv, { t: 'host' }); room.message(a, { t: 'hello', id: 'A1' }); room.message(b, { t: 'hello', id: 'B1' });
   room.message(tv, { t: 'tim', id: 'A1', so: 2, con: 4, loai: false }); assert.deepEqual(hop.a.at(-1), { t: 'tim', so: 2, con: 4, loai: false }); assert.ok(!hop.b.some((m) => m.t === 'tim')); room.message(b, { t: 'tim', id: 'A1', con: 0 }); assert.equal(hop.a.filter((m) => m.t === 'tim').length, 1);
+  room.message(tv, { t: 'tim', id: 'A1', so: 2, con: 1, loai: false, diem: 1350.7 }); assert.deepEqual(hop.a.at(-1), { t: 'tim', so: 2, con: 1, loai: false, diem: 1350 }, 'trò bắn sổ gửi kèm điểm');
 });
 
 /* ---------- Trò 2: Bắn ná lên ngôi vua ---------- */

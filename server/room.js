@@ -73,7 +73,7 @@ export class Room {
         if (conn.host && /^#[0-9a-f]{6}$/i.test(m.color)) this.pads.get(m.id)?.conn?.send({ t: 'color', color: m.color });
         break;
       case 'tim': // số chỗ ngồi và số tim của riêng bạn này, hiện trên tay cầm (Baby Mango). Trò một nút: con 1 là còn bấm được
-        if (conn.host) this.pads.get(m.id)?.conn?.send({ t: 'tim', so: Math.min(4, count(m.so)), con: Math.min(9, count(m.con)), loai: !!m.loai });
+        if (conn.host) this.pads.get(m.id)?.conn?.send({ t: 'tim', so: Math.min(4, count(m.so)), con: Math.min(9, count(m.con)), loai: !!m.loai, ...(m.diem == null ? {} : { diem: count(m.diem) }) }); // diem: điểm đang có (trò bắn sổ)
         break;
       case 'ping': // đo độ trễ: màn hình lớn gửi, tay cầm trả lại ngay, để trò bấm giờ trừ phần đi đường
         if (conn.host) this.pads.get(m.id)?.conn?.send({ t: 'ping', k: count(m.k) });

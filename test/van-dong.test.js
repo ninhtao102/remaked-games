@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SO, gocNguc, goc90, bu, nguoc, LanTrung, LaiVo, CoVuon, Mau, XepNguoi, GioTay, latNguoc, VungTay, BuocThat, TapTa, VeDuong, VeHinh, gocKhuc } from '../shared/van-dong/dong-tac.js';
+import { SO, gocNguc, goc90, bu, nguoc, LanTrung, LaiVo, CoVuon, Mau, XepNguoi, GioTay, latNguoc, VungTay, BuocThat, TapTa, VeDuong, VeHinh, VoTay, gocKhuc } from '../shared/van-dong/dong-tac.js';
 
 /** Người que đứng trước camera. quay: độ, dương là quay sang phải của mình. tay: [trái, phải], mỗi tay { v: hướng cánh tay trên, c: hướng cẳng tay } theo [ra trước, ra ngoài, lên]. */
 const XUONG = { v: [0, 0.1, -1], c: [0, 0, -1] }, LEN = { v: [0, 0.2, 1], c: [0, 0, 1] }, THANG = { v: [1, 0, 0], c: [1, 0, 0] }, CHEO = { v: [0.6, 0.8, 0], c: [0.6, 0.8, 0] }, HONG = { v: [-0.5, 0.4, -0.8], c: [0.8, -0.2, 0.1] }, GAT = { v: [0.4, 0.3, -0.8], c: [0.4, -0.9, 0.3] }, CHUM = { v: [0.3, 0.2, -0.9], c: [0.5, -0.7, 0.6] };
@@ -194,4 +194,23 @@ test('trò 6: tám khúc tay chân ra đúng góc, trái phải tính theo ngư�
     const P = Array.from({ length: 33 }, () => [0.5, 0.5, 0, 1]), dat = (i, a, goc, L) => { const r = goc * Math.PI / 180; P[i] = [P[a][0] - Math.sin(r) * L * 9 / 16, P[a][1] - Math.cos(r) * L, 0, 1]; }; P[11] = [0.53, 0.3, 0, 1]; P[12] = [0.47, 0.3, 0, 1]; P[23] = [0.52, 0.55, 0, 1]; P[24] = [0.48, 0.55, 0, 1]; dat(13, 11, g[0], 0.13); dat(15, 13, g[1], 0.12); dat(14, 12, g[2], 0.13); dat(16, 14, g[3], 0.12); dat(25, 23, g[4], 0.2); dat(27, 25, g[5], 0.2); dat(26, 24, g[6], 0.2); dat(28, 26, g[7], 0.2);
     const r = gocKhuc({ diem: P }); r.forEach((v, i) => assert.ok(lech(v, g[i]) < 0.5, `khúc ${i}: ${v} so với ${g[i]}`)); P[15][3] = 0.1; assert.equal(gocKhuc({ diem: P })[1], null); P[14] = [P[12][0], P[12][1] + 0.01, 0, 1]; assert.equal(gocKhuc({ diem: P })[2], null);
   }
+});
+
+/* ---------- Trò 7: tay phải làm súng, tay trái vỗ lên ---------- */
+/** Hai tay của người vỗ: `a` là chỗ ngắm 0..1, `l` là tay trái đã lên tới đâu, 1 là chạm. */
+const nguoiVo = (a, l, o = {}, trai = false) => { const p = nguoi({ ...o, tay: [XUONG, XUONG] }), k = o.cao ?? 1, dat = (i, sang, len) => { const s = [11, 12].map((j) => p.diem[j]), T = Math.hypot(((s[0][0] + s[1][0]) / 2 - (p.diem[23][0] + p.diem[24][0]) / 2) * 16 / 9, (s[0][1] + s[1][1]) / 2 - (p.diem[23][1] + p.diem[24][1]) / 2); p.diem[i] = [(s[0][0] + s[1][0]) / 2 - sang * T * 9 / 16, (s[0][1] + s[1][1]) / 2 - len * T, 0, 1]; }, x = (a[0] - 0.5) * 0.8, y = -0.16 - (a[1] - 0.5) * 0.52; dat(trai ? 15 : 16, x, y); dat(trai ? 16 : 15, x - 0.03, y - 0.66 + 0.48 * l); return p; };
+/** Vỗ `n` cái, mỗi cái `P` giây. Trả về số phát máy đếm, độ lệch chỗ ngắm lớn nhất. */
+const voThu = ({ n = 10, P = 0.5, hz = 24, rung = 0.012, che = 0, a = () => [0.5, 0.5], o = {}, trai = false, mau = null } = {}) => { const m = new VoTay(mau ?? mauCua(o)); let s = 5, lech = 0; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647) - 0.5, D = 0.6 + (trai ? 1 : 0); for (let t = 0; t < D + n * P + 0.3; t += 1 / hz) { const u = ((t - D) % P) / P, l = t < D || t > D + n * P ? 0 : Math.max(0, Math.sin(u * Math.PI * 2 - Math.PI / 2)) * 1, q = a(t), p = trai && t < 1 ? (() => { const z = nguoiVo(q, 0, o, true); z.diem[16] = nguoi(o).diem[16]; return z; })() : nguoiVo(q, l, o, trai); for (const i of [15, 16]) { p.diem[i][0] += rnd() * rung * 0.3; p.diem[i][1] += rnd() * rung * 0.3 + (l > 0.6 && i === (trai ? 15 : 16) ? che * 0.05 : 0); } const r = m.xem(p, t); if (r.vuon) { const c = a(r.phat.luc); lech = Math.max(lech, Math.hypot(r.phat.x - c[0], r.phat.y - c[1])); } } return { lan: m.lan, lech, m }; };
+test('trò 7: vỗ một cái là một phát, chậm nhanh, to bé, gần xa đều đếm đủ', () => {
+  for (const o of [{}, { P: 0.34 }, { P: 0.9 }, { hz: 15 }, { o: { cao: 0.65 } }, { o: { x: 0.2, xa: 4 } }, { a: () => [0.05, 0.1] }, { a: () => [0.95, 0.9] }, { trai: true }]) { const r = voThu(o); assert.equal(r.lan, 10, JSON.stringify(o)); assert.equal(r.m.sung, o.trai ? 0 : 1); }
+});
+test('trò 7: chỗ ngắm chốt trước lúc vỗ, tay che nhau hay nảy lên cũng không lệch', () => {
+  assert.ok(voThu({ che: 1 }).lech < 0.08, `${voThu({ che: 1 }).lech}`); const di = (t) => [0.5 + Math.sin(t * 1.5) * 0.35, 0.5]; const r = voThu({ a: di, che: 1, n: 14 }); assert.equal(r.lan, 14); assert.ok(r.lech < 0.1, `${r.lech}`); // tay đang đưa theo trang sách: `luc` là đúng giờ của chỗ ngắm đó
+});
+test('trò 7: đưa phải là sang phải, đưa lên là lên. Hai tay dính nhau, buông tay hay ngắm yên đều không bắn', () => {
+  const giuVo = (a, l) => { const m = new VoTay(mauCua({})); let r; for (let t = 0; t < 1.5; t += 1 / 24) r = m.xem(nguoiVo(a, l), t); return r; }; for (const [x, y] of [[0.5, 0.5], [0.1, 0.5], [0.9, 0.5], [0.5, 0.1], [0.5, 0.9]]) { const r = giuVo([x, y], 0); assert.ok(r.cam && Math.hypot(r.x - x, r.y - y) < 0.02, `${x} ${y}: ${r.x} ${r.y}`); assert.equal(r.lan, 0); } assert.equal(giuVo([0.5, 0.5], 1).lan, 0, 'dính nhau từ đầu');
+  const m = new VoTay(mauCua({})); let r = giu(m, nguoi({}), 0, 1); assert.equal(r.cam, false); for (let t = 1; t < 4; t += 1 / 24) r = m.xem(nguoi({ tay: Math.floor(t * 3) % 2 ? [LEN, XUONG] : [XUONG, LEN] }), t); assert.equal(m.lan, 0); const q = voThu({ n: 1 }); for (let t = 3; t < 5; t += 1 / 24) q.m.xem(nguoiVo([0.5, 0.5], 1), t); assert.equal(q.lan, 1);
+});
+test('trò 7: tay ra khỏi khung ngắm thì khung trượt theo, quay lại là ăn ngay', () => {
+  const m = new VoTay(mauCua({})); let r, t = 0; const di = (x, s) => { for (const e = t + s; t < e; t += 1 / 24) r = m.xem(nguoiVo([x, 0.5], 0), t); }; di(0.5, 0.5); di(1.2, 0.6); assert.ok(r.x > 0.98); di(0.9, 0.6); assert.ok(r.x < 0.75, `${r.x}`);
 });

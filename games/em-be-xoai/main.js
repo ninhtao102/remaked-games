@@ -43,7 +43,7 @@ function doSuc() {
 }
 
 /* ---------- Dùng chung cho mọi trò ---------- */
-const M = { /** Nhân vật của các bạn đang chờ lượt. */ cho4: () => cho.map((p) => p.animal), stage, khung, input, ui, ghe: [], nen: null, man: null, v: 3, muc: 'thuong', dang: false, sang, veGhe, tim: (p, so, con, loai) => { if (p?.key?.startsWith('pad:')) input.send({ t: 'tim', id: p.key.slice(4), so, con, loai }); } };
+const M = { /** Nhân vật của các bạn đang chờ lượt. */ cho4: () => cho.map((p) => p.animal), stage, khung, input, ui, ghe: [], nen: null, man: null, v: 3, muc: 'thuong', dang: false, sang, veGhe, tim: (p, so, con, loai, diem) => { if (p?.key?.startsWith('pad:')) input.send({ t: 'tim', id: p.key.slice(4), so, con, loai, diem }); } };
 function sang(kieu) { const NANG = (M.nen?.loai ?? NUI).nang; hemi.color.set(NANG.tren); hemi.groundColor.set(NANG.duoi); sun.color.set(NANG.color); sun.position.set(...NANG.pos); hemi.intensity = kieu === 'dung' ? 1.25 : NANG.nen; sun.intensity = kieu === 'dung' ? 1.5 : NANG.power; }
 /** Đổi sang nền `loai`. Nền dựng rồi thì giữ lại dùng tiếp, đổi version thì dọn bản cũ. */
 function dungNen(loai = NUI) { const v = banHinh(loai); let n = daDung.get(loai.ten); M.v = v; if (M.nen && M.nen === n && n.v === v) return; M.nen?.root.removeFromParent(); if (n && n.v !== v) { free(n.root); n = null; } if (!n) { n = Object.assign(loai.tao(v), { v, loai }); daDung.set(loai.ten, n); } scene.add(n.root); scene.fog = loai.suong?.() ?? null; M.nen = n; }

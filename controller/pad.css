@@ -114,3 +114,14 @@ body{background:var(--giay);color:var(--than);-webkit-user-select:none;user-sele
 #ve{grid-column:1/-1;position:relative;touch-action:none;overflow:hidden}
 #ve[hidden]{display:none}
 #ve canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* trò bắn mực: cần ngắm bên trái, nút BẮN thật to bên phải, giữa là số chỗ ngồi và điểm */
+#pad.ban{--n:min(43vw,53vh,230px)}
+#pad.ban #a{--c:#e8432c;width:var(--n);height:var(--n);right:50%;bottom:50%;margin:0 calc(var(--n)/-2) calc(var(--n)/-2) 0;font-size:clamp(42px,12vmin,60px)}
+#vet{position:absolute;right:50%;bottom:50%;width:calc(var(--n)*1.5);height:calc(var(--n)*1.5);margin:0 calc(var(--n)*-.75) calc(var(--n)*-.75) 0;overflow:visible;opacity:0;pointer-events:none;fill:color-mix(in srgb,var(--mau,#2a86d8),#1a1020 64%);stroke:color-mix(in srgb,var(--mau,#2a86d8),#1a1020 64%)}
+#pad:not(.ban) #vet{display:none}
+#pad.ban #tim{left:50%;right:auto;translate:-50% 0;z-index:2;flex-direction:column;gap:9px}
+#pad.ban #mang{padding:5px 15px 6px;border-radius:99px;background:#2b1a22d9;color:#fff;font:800 21px/1.1 var(--display)}
+#pad.ban #mang:empty{display:none}
+#pad.ban #hint{font-size:16px;padding:0 18px;text-wrap:balance}
+#pad.ban #motion,#pad.ban #center{display:none}
+@media (orientation:portrait){#pad.ban #a,#vet{bottom:42%}#pad.ban #base{top:58%}}

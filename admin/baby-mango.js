@@ -1,4 +1,4 @@
-// Mục Baby Mango trong trang admin, trò 1: trang phục, trứng đá, vách núi, khung cảnh, các bảng. Trò 2 tới 6 ở baby-mango-2.js tới -6.js.
+// Mục Baby Mango trong trang admin, trò 1: trang phục, trứng đá, vách núi, khung cảnh, các bảng. Trò 2 tới 7 ở baby-mango-2.js tới -7.js.
 // `mot: true` là chỉ có một bản, không chia version. `over` là lớp vẽ phẳng phủ lên cảnh 3D.
 import { THREE } from '/shared/stage.js';
 import { atDetail } from '/shared/art/ve.js';
@@ -15,10 +15,12 @@ import { KINDS as K2, studio as studio2 } from '/admin/baby-mango-2.js';
 import { KINDS as K3, studio as studio3 } from '/admin/baby-mango-3.js';
 import { KINDS as K4, studio as studio4 } from '/admin/baby-mango-4.js';
 import { KINDS as K5, studio as studio5 } from '/admin/baby-mango-5.js';
+import { KINDS as K7, studio as studio7 } from '/admin/baby-mango-7.js';
 import { KINDS as K6, studio as studio6 } from '/admin/baby-mango-6.js';
 
 await Promise.allSettled(['800 40px Baloo', '700 20px BVN'].map((f) => document.fonts.load(f, '1ấđA')));
 export const KINDS = {
+  ...K7,
   ...K6,
   ...K5,
   ...K4,
@@ -40,7 +42,7 @@ export function canhChoi(v, { scene, hemi, key }, trung = true) {
 }
 const nhin = (cam, a = 0, k = 1) => { const [x, y, z] = NHIN.pos, q = z * k; cam.fov = NHIN.fov; cam.position.set(Math.sin(a) * q + x, y * k, Math.cos(a) * q); cam.lookAt(...NHIN.look); };
 
-export function studio(kind, item, v, env) { return K6[kind] ? studio6(kind, item, v, env) : K5[kind] ? studio5(kind, item, v, env) : K4[kind] ? studio4(kind, item, v, env) : K3[kind] ? studio3(kind, item, v, env) : K2[kind] ? studio2(kind, item, v, env) : atDetail(v, () => dung(kind, item, v, env)); }
+export function studio(kind, item, v, env) { return K7[kind] ? studio7(kind, item, v, env) : K6[kind] ? studio6(kind, item, v, env) : K5[kind] ? studio5(kind, item, v, env) : K4[kind] ? studio4(kind, item, v, env) : K3[kind] ? studio3(kind, item, v, env) : K2[kind] ? studio2(kind, item, v, env) : atDetail(v, () => dung(kind, item, v, env)); }
 function dung(kind, { id }, v, env) {
   const { scene, cam, small, key } = env, hop = new THREE.Group();
   if (kind === 'phuc') {

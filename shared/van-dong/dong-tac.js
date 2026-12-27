@@ -271,6 +271,41 @@ export function gocKhuc(p, ti = 16 / 9) { const T = than(p, ti); return KHUC.map
 /** Kiểu tạo dáng: chỉ đọc tám góc, chấm thì để luật của trò lo. */
 export class TaoDang { constructor(ti = 16 / 9) { this.ti = ti; } xem(p) { return { goc: gocKhuc(p, this.ti) }; } }
 
+/** Số riêng của trò 7, đo bằng mấy phần thân (vai tới hông, người lớn khoảng nửa mét). */
+const VT = {
+  tam: [0, 0.16], nua: [0.4, 0.26], truot: 0.22, // khung ngắm trước ngực: tâm lệch sang phải và thấp hơn vai bao nhiêu, nửa bề ngang, nửa bề cao. Tay ra khỏi mép thì khung trượt theo, nhiều nhất chừng này
+  xa: 0.4, sat: 0.3, ngang: 0.35, lau: 0.7, // tay vỗ thấp hơn tay súng từ mức này là sẵn sàng, lên tới mức kia là một phát; hai tay lệch ngang quá mức này thì không phải vỗ; đưa lên chậm hơn bấy nhiêu giây thì thôi
+  cao: 0.8, buong: 1.0, // tay súng còn cao hơn mức này là đang ngắm, thấp hơn mức kia là đã buông
+  chot: [0.09, 0.26], muot: [5, 26, 1.2], doi: 0.7, // chỗ ngắm lấy lúc trước khi chạm từ bấy lâu tới bấy lâu; độ mượt lúc yên, lúc đưa nhanh (một giây), và tốc độ coi là nhanh; chỉ giơ một tay bấy lâu thì tay đó là súng
+};
+const giuaDay = (l) => { const q = [...l].sort((a, b) => a - b), n = q.length; return n % 2 ? q[n >> 1] : (q[n / 2 - 1] + q[n / 2]) / 2; };
+/** Trò 7: tay phải làm khẩu súng, tay trái ngửa vỗ từ dưới lên là bắn (cách anh ra). Tâm ngắm theo chỗ cổ tay chứ không theo hướng ngón trỏ. Hai tay chồng nhau thì máy đọc sai, nên chỗ ngắm lấy từ lúc ngay trước cú vỗ.
+ *  Trả { cam: đang giơ súng, x, y: tâm ngắm 0..1, vuon: vừa bắn, phat: { x, y, luc: giờ ngắm, cham: giờ chạm }, lan, sung: 1 tay phải, 0 tay trái, ho: hai tay cách nhau, san: tay vỗ đã hạ xuống }. */
+export class VoTay {
+  constructor(mau, ti = 16 / 9) { this.mau = mau; this.ti = ti; this.sung = mau?.sung ?? 1; this.hoc = true; this.lan = 0; this.luc = -9; this.lai(); }
+  lai() { this.tam = [...VT.tam]; this.vet = []; this.cam = false; this.san = null; this.truoc = null; this.m = null; this.mot = null; this.phat = null; }
+  /** Đổi tay làm súng: 1 là tay phải, 0 là tay trái. */
+  doiTay(s) { if (s === this.sung) return; this.sung = s; if (this.mau) this.mau.sung = s; this.lai(); }
+  xem(p, t) {
+    const T = than(p, this.ti), v = giua(p.diem, VAI), do_ = (i) => { const q = p.diem[CO[i]]; return { x: (v[0] - q[0]) * this.ti / T, y: (q[1] - v[1]) / T, ro: q[3] >= SO.mo }; }, hai = [do_(0), do_(1)];
+    // giơ có một tay, tay kia buông: tay đang giơ là súng
+    if (this.hoc) { const s = [0, 1].find((i) => hai[i].ro && hai[i].y < VT.tam[1] + VT.nua[1] + 0.1 && hai[1 - i].y > 0.9); if (s == null || s === this.sung) this.mot = null; else { this.mot ??= t; if (t - this.mot > VT.doi) this.doiTay(s); } }
+    const s = hai[this.sung], k = hai[1 - this.sung], o = this.truoc, ho = k.y - s.y; let ban = null; if (s.ro) this.cam = this.cam ? s.y < VT.buong : s.y < VT.cao; if (!this.cam) { this.vet = []; this.san = null; this.m = null; this.truoc = null; return this.ra(null, ho); }
+    if (s.ro) { this.vet.push([t, s.x, s.y]); while (this.vet[0][0] < t - 0.5) this.vet.shift(); }
+    if (s.ro && k.ro && Math.abs(k.x - s.x) < VT.ngang + 0.15) {
+      if (ho > VT.xa) this.san = t; // còn ở dưới: nhớ lần cuối
+      else if (ho < VT.sat && this.san != null) { const u = o && o.ho > VT.sat ? o.t + (t - o.t) * (o.ho - VT.sat) / (o.ho - ho) : t; if (Math.abs(k.x - s.x) < VT.ngang && t - this.san < VT.lau) ban = this.chot(u); this.san = null; } this.truoc = { t, ho };
+    }
+    // tay đang vỗ sát lên thì vị trí đọc được không tin được: giữ tâm ngắm chỗ cũ
+    const e = this.khung(s.x, s.y, !(ho < VT.sat + 0.05)), m = this.m; if (!m) this.m = { x: e[0], y: e[1], t }; else if (s.ro && ho >= VT.sat + 0.05) { const dt = Math.max(1e-3, t - m.t), toc = Math.hypot(e[0] - m.x, e[1] - m.y) / dt * 0.12, h = VT.muot[0] + (VT.muot[1] - VT.muot[0]) * kep(toc / VT.muot[2]), a = 1 - Math.exp(-h * dt); m.x += (e[0] - m.x) * a; m.y += (e[1] - m.y) * a; m.t = t; } else m.t = t;
+    return this.ra(ban, ho);
+  }
+  /** Chỗ tay (đơn vị thân) thành chỗ trên màn hình 0..1. */
+  khung(x, y, truot) { const q = [x, y].map((v, i) => { let d = v - this.tam[i]; const n = VT.nua[i]; if (truot && Math.abs(d) > n) { this.tam[i] = kep(this.tam[i] + (Math.abs(d) - n) * Math.sign(d), VT.tam[i] - VT.truot, VT.tam[i] + VT.truot); d = v - this.tam[i]; } return kep(0.5 + d / n / 2); }); return q; }
+  chot(u) { let l = this.vet.filter((q) => u - q[0] >= VT.chot[0] && u - q[0] <= VT.chot[1]); if (!l.length) l = this.vet.filter((q) => q[0] < u).slice(-2); if (!l.length) return null; const [x, y] = this.khung(giuaDay(l.map((q) => q[1])), giuaDay(l.map((q) => q[2])), false); this.lan++; this.luc = u; return (this.phat = { x, y, luc: giuaDay(l.map((q) => q[0])), cham: u }); }
+  ra(ban, ho) { return { cam: this.cam, x: this.m?.x ?? 0.5, y: this.m?.y ?? 0.5, vuon: !!ban, phat: ban ?? this.phat, lan: this.lan, luc: this.luc, sung: this.sung, ho, san: this.san != null }; }
+}
+
 /** Ai là ai: giữ đúng thứ tự người khi máy trả danh sách lộn xộn. Ghép theo chỗ đứng gần nhất. */
 export class XepNguoi {
   constructor(n) { this.cho = Array.from({ length: n }, () => null); }
