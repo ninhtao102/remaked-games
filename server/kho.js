@@ -2,7 +2,7 @@ import { defaults, valid } from '../shared/options.js';
 
 const STATUS = new Set(['cho', 'duyet', 'sua']);
 /** Những loại duyệt được nhiều version cùng lúc, bản nào chạy là theo cấu hình hoặc sức máy. Trò mới của Baby Mango thì thêm mã hình vào đây. */
-const MANY = new Set(['hub', 'xe', 'duong', 'do', 'phuc', 'trung', 'vach', 'canh', 'man', 'na', 'ho', 'man2', 'ot', 'dang', 'san3', 'man3', 'cot4', 'dang4', 'canh4', 'man4', 'san5', 'dang5', 'canh5', 'man5', 'tuong6', 'dang6', 'canh6', 'man6', 'sach7', 'vua7', 'canh7', 'man7', 'trphim', 'trtranh', 'trcho', 'trban', 'trnoi', 'trbang', 'vd']), LOAI = ['hero', 'map', 'item', ...MANY];
+const MANY = new Set(['hub', 'xe', 'duong', 'do', 'phuc', 'trung', 'vach', 'canh', 'man', 'na', 'ho', 'man2', 'ot', 'dang', 'san3', 'man3', 'cot4', 'dang4', 'canh4', 'man4', 'san5', 'dang5', 'canh5', 'man5', 'tuong6', 'dang6', 'canh6', 'man6', 'sach7', 'vua7', 'canh7', 'man7', 'ngua8', 'dang8', 'canh8', 'man8', 'trphim', 'trtranh', 'trcho', 'trban', 'trnoi', 'trbang', 'vd']), LOAI = ['hero', 'map', 'item', ...MANY];
 const MA = new RegExp(`^(?:(${LOAI.join('|')}):[a-z][a-z0-9-]{0,29}|(nhac):(?:sanh|choi|ketqua|nhay5))$`);
 /** Luật của kho duyệt, không biết dữ liệu cất ở đâu. Bản trong nhà cất ra file (admin.js), bản Cloudflare cất trong kho của Cloudflare (cloudflare/kho.js). */
 export class KhoDuyet {

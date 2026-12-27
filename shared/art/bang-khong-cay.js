@@ -23,9 +23,9 @@ export function theHaiDoi(c, { ten, may = [], nghi = [], t = 0, ghe = [0, 1, 3, 
 }
 
 /* ---------- Lúc chơi ---------- */
-/** Đồng hồ tròn. con: giây còn lại, 0..60. Vòng vàng cạn dần, 10 giây cuối đỏ và nhịp. */
-export function dongHoTron(c, con, { x = W / 2, y = 70, t = 0 } = {}) {
-  const gap = con <= 10, s = gap ? 1 + Math.max(0, 1 - (con % 1 ? 1 - con % 1 : 0) * 4) * 0.12 : 1; c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = 'rgba(20,10,20,.35)'; c.beginPath(); c.arc(0, 6, 60, 0, 7); c.fill(); c.fillStyle = MUC; c.beginPath(); c.arc(0, 0, 60, 0, 7); c.fill(); c.lineWidth = 12; c.strokeStyle = '#6b5562'; c.beginPath(); c.arc(0, 0, 49, 0, TAU); c.stroke(); c.strokeStyle = gap ? '#ff4a36' : con < 25 ? '#ff9e2a' : '#ffd23f'; c.beginPath(); c.arc(0, 0, 49, -PI / 2, -PI / 2 + TAU * kep(con / 60)); c.stroke(); const g = c.createLinearGradient(0, -42, 0, 42); g.addColorStop(0, '#fffaf0'); g.addColorStop(1, '#f7e2b6'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 42, 0, 7); c.fill(); c.strokeStyle = MUC; c.lineWidth = 3; c.stroke(); dong(c, String(Math.ceil(con)), 0, 4, 50, { al: 'center', dam: 800, mau: gap ? '#c8241a' : '#3a2027' }); c.restore();
+/** Đồng hồ tròn. con: giây còn lại, 0..dai. Vòng vàng cạn dần, 10 giây cuối đỏ và nhịp. */
+export function dongHoTron(c, con, { x = W / 2, y = 70, t = 0, dai = 60 } = {}) {
+  const gap = con <= 10, s = gap ? 1 + Math.max(0, 1 - (con % 1 ? 1 - con % 1 : 0) * 4) * 0.12 : 1; c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = 'rgba(20,10,20,.35)'; c.beginPath(); c.arc(0, 6, 60, 0, 7); c.fill(); c.fillStyle = MUC; c.beginPath(); c.arc(0, 0, 60, 0, 7); c.fill(); c.lineWidth = 12; c.strokeStyle = '#6b5562'; c.beginPath(); c.arc(0, 0, 49, 0, TAU); c.stroke(); c.strokeStyle = gap ? '#ff4a36' : con < 25 ? '#ff9e2a' : '#ffd23f'; c.beginPath(); c.arc(0, 0, 49, -PI / 2, -PI / 2 + TAU * kep(con / dai)); c.stroke(); const g = c.createLinearGradient(0, -42, 0, 42); g.addColorStop(0, '#fffaf0'); g.addColorStop(1, '#f7e2b6'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 42, 0, 7); c.fill(); c.strokeStyle = MUC; c.lineWidth = 3; c.stroke(); dong(c, String(Math.ceil(con)), 0, 4, 50, { al: 'center', dam: 800, mau: gap ? '#c8241a' : '#3a2027' }); c.restore();
 }
 /** Băng ba món của một đội, món đang cầm lớn nhất và nằm sát chảo. mon: ['ot' | 'da', ...]. k 0..1: băng đang trôi sau khi vừa ném. */
 export function bangBaMon(c, so, mon, { k = 1, y = 372, t = 0 } = {}) {

@@ -13,6 +13,8 @@ export function makeTheBai(hs) {
 export function denNhanVat(scene) {
   const hemi = new THREE.HemisphereLight('#ffffff', '#b79c7a', 1.75), key = new THREE.DirectionalLight('#fff4de', 2.3), rim = new THREE.DirectionalLight('#cfe4ff', 1.1), san = new THREE.Mesh(new THREE.PlaneGeometry(20, 20).rotateX(-TAU / 4), new THREE.ShadowMaterial({ opacity: 0.24 })); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.normalBias = 0.03; key.shadow.radius = 5; Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, far: 24 }); key.position.set(-3, 6, 5); rim.position.set(4, 3, -5); san.receiveShadow = true; scene.add(hemi, key, rim, san); return key;
 }
+/** Dọn đèn và cái sàn hứng bóng mà `denNhanVat` đã thêm, sau khi các bạn đã ra khỏi khung. */
+export function donDen(sc) { sc.traverse((o) => { if (o.isLight) o.dispose(); if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); }
 const nenDoi = (mau) => drawn(900, 760, (c, w, h) => { const g = c.createRadialGradient(w / 2, h * 0.5, 20, w / 2, h * 0.5, w * 0.62), q = new THREE.Color(mau), s = (u, z) => '#' + q.clone().lerp(new THREE.Color(u), z).getHexString(); g.addColorStop(0, s('#ffffff', 0.72)); g.addColorStop(0.5, s('#ffffff', 0.3)); g.addColorStop(1, s('#1a1030', 0.3)); c.fillStyle = g; c.fillRect(0, 0, w, h); c.translate(w / 2, h * 0.5); c.fillStyle = 'rgba(255,255,255,.2)'; for (let j = 0; j < 14; j++) { c.rotate(PI / 7); c.beginPath(); c.moveTo(0, 0); c.lineTo(900, -70); c.lineTo(900, 70); c.fill(); } });
 /** Cảnh sau thẻ hai đội: bốn bạn theo thứ tự trên màn hình từ trái qua phải, hai màu nền. */
 export function makeTheDoi(bon, mau) {

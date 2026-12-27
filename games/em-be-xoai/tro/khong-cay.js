@@ -7,7 +7,7 @@ import { CHO_NGOI } from '../../../shared/art/trung-da.js';
 import { DOI, bangBaMon, daiDoi, diemBat, doiThang, dongHoTron, gatNem, giayCay, huyHieuThu, O_DOI, theHaiDoi } from '../../../shared/art/bang-khong-cay.js';
 import { makeBanCay, makeCham, makeDa, makeMay, makeNat, makeOt, makeVet, makeVong } from '../../../shared/art/ot-da.js';
 import { NANG, NHIN, SAN, makeCanhCay, makeSan } from '../../../shared/art/san-cay.js';
-import { denNhanVat, makeTheDoi } from '../../../shared/art/the-bai.js';
+import { denNhanVat, donDen, makeTheDoi } from '../../../shared/art/the-bai.js';
 import { O_HD, chuLon, ruyBang } from '../../../shared/art/bang-tay-du.js';
 import { makeToMau } from '../../../shared/art/nguoi-mau.js';
 import { HD, O_CHOI, O_MAU, buocNao, giayVanDong, mayChoiHo, oThe } from '../../../shared/art/bang-van-dong.js';
@@ -47,7 +47,7 @@ export function tao(M) {
       tick(dt) { s += dt; const dang = dangNoi(); bs.forEach((b, k) => { if (lan[k] < 0 && !nghi[hang[k]] && (co ? dang === cau[k] : s > 0.7 + thu[k] * 0.6)) { lan[k] = 0; sfx(cua[hang[k]].vai ? 'pop' : 'throw', { x: (k - 1.5) * 0.35, vol: 0.5 }); } if (lan[k] >= 0) lan[k] += dt; const u = lan[k], an = cua[hang[k]].vai; b.dien(dt, an ? (u >= 0 && u < 0.7 ? { viec: 'dop', u: u / 0.7 } : { viec: 'an', chay: 0.3 }) : u >= 0 && u < 0.75 ? { viec: 'nem', u: u / 0.75, huong: k ? -1 : 1, loai: 'ot' } : { viec: 'bung', loai: 'ot' }); }); },
       ve3d() { const R = stage.renderer; the.ve(R, sc, con, (i) => khung.o(O_DOI[i])); R.setViewport(0, 0, innerWidth, innerHeight); },
       ve: (c, o) => theHaiDoi(c, { ten: ghe.map((g) => g.ten), may: ghe.map((_, i) => !nguoi[i]), nghi, ghe: hang, ...o }),
-      don() { bs.forEach((b) => { b.visible = false; b.rotation.set(0, 0, 0); if (b.vong) b.vong.visible = true; root.add(b); }); free(the); sc.traverse((o) => { if (o.isLight) o.dispose(); }); },
+      don() { bs.forEach((b) => { b.visible = false; b.rotation.set(0, 0, 0); if (b.vong) b.vong.visible = true; root.add(b); }); free(the); donDen(sc); },
     };
   }
 

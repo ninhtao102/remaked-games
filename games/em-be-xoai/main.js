@@ -11,7 +11,7 @@ import { makeHero } from '/shared/art/heroes.js';
 import { CHO_NGOI } from '/shared/art/trung-da.js';
 import { NANG, NHIN, makeCanh, makeVach } from '/shared/art/vach-nui.js';
 import { O_THE, theBonBan, theTroChoi } from '/shared/art/bang-tay-du.js';
-import { makeTheBai, denNhanVat } from '/shared/art/the-bai.js';
+import { makeTheBai, denNhanVat, donDen } from '/shared/art/the-bai.js';
 import { Khung } from '/shared/khung.js';
 import { phoiDo, boBua, boCu, boDau } from './phoi-do.js';
 import { CAU, CO_TEN, docHuongDan, noi } from '/shared/doc.js';
@@ -91,7 +91,7 @@ async function choiTro(tro, truyen = false) {
     const d = g.theDoi(); donThe = d.don; await khep(() => { let t = 0; M.man = { tick(dt) { t += dt; d.tick(dt); }, ve3d: d.ve3d }; khung.dat((c) => d.ve(c, { t, duoi: luotSau })); noi(d.doc, { cho: 0.45 }); }); sfx('swipe'); await doi(d.giay);
   } else {
     await khep(() => { sc = new THREE.Scene(); denNhanVat(sc); the = makeTheBai(M.ghe.map((q) => q.h)); sc.add(the); let t = 0; const con = new THREE.PerspectiveCamera(13, 1, 0.1, 60); M.man = { tick(dt) { t += dt; M.ghe.forEach((q, i) => q.h.pose(dt, { cheer: t > 0.5 + i * 0.55 && t < 1.5 + i * 0.55 })); }, ve3d() { the.ve(renderer, sc, con, (i) => khung.o(O_THE[i])); renderer.setViewport(0, 0, innerWidth, innerHeight); } }; khung.dat((c) => theBonBan(c, { ten: M.ghe.map((q) => q.ten), may: M.ghe.map((q) => q.may), t, tieu: luotSau || tro.ten })); });
-    donThe = () => { M.ghe.forEach((q) => q.h.removeFromParent()); the.children.forEach((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map.dispose(); o.material.dispose(); } }); sc.traverse((o) => { if (o.isLight) o.dispose(); }); }; sfx('swipe'); await doi(3.4);
+    donThe = () => { M.ghe.forEach((q) => q.h.removeFromParent()); the.children.forEach((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map.dispose(); o.material.dispose(); } }); the.removeFromParent(); donDen(sc); }; sfx('swipe'); await doi(3.4);
   }
   // có bạn chơi vận động: chưa đủ người trong khung hình thì vào chỗ lại, rồi mới đọc động tác theo trò này
   // trò có nhiều kiểu vận động thì chọn kiểu trước; kiểu phải dang tay thì hai bạn đứng xa nhau hơn

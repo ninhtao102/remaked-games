@@ -122,6 +122,9 @@ body{background:var(--giay);color:var(--than);-webkit-user-select:none;user-sele
 #pad.ban #tim{left:50%;right:auto;translate:-50% 0;z-index:2;flex-direction:column;gap:9px}
 #pad.ban #mang{padding:5px 15px 6px;border-radius:99px;background:#2b1a22d9;color:#fff;font:800 21px/1.1 var(--display)}
 #pad.ban #mang:empty{display:none}
+/* trò giữ ngựa: điểm trên nền màu đội, nút vừa bấm thì tối đi rồi sáng dần lại */
+#pad.lao #mang:not(:empty){box-shadow:0 0 0 3px var(--than)}#pad.lao #tim[data-doi="rong"] #mang{background:#d23a26}#pad.lao #tim[data-doi="ho"] #mang{background:#2a68c4}
+.pbtn .cho{position:absolute;inset:0;width:100%;height:100%;rotate:-90deg;border-radius:50%;pointer-events:none}.cho circle{fill:none;stroke:#2b1a22a6;stroke-width:50;stroke-dasharray:100 100;opacity:0}
 #pad.ban #hint{font-size:16px;padding:0 18px;text-wrap:balance}
 #pad.ban #motion,#pad.ban #center{display:none}
 @media (orientation:portrait){#pad.ban #a,#vet{bottom:42%}#pad.ban #base{top:58%}}

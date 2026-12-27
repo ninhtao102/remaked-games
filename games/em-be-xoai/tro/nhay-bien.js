@@ -11,7 +11,7 @@ import { DOI, O_DOI, doiThang, theHaiDoi } from '../../../shared/art/bang-khong-
 import { O_HD, chuLon, ruyBang } from '../../../shared/art/bang-tay-du.js';
 import { HD, O_CHOI, O_MAU, buocNao, giayVanDong, mayChoiHo, oThe } from '../../../shared/art/bang-van-dong.js';
 import { makeToMau } from '../../../shared/art/nguoi-mau.js';
-import { denNhanVat, makeTheDoi } from '../../../shared/art/the-bai.js';
+import { denNhanVat, donDen, makeTheDoi } from '../../../shared/art/the-bai.js';
 import { ART, versionMac } from '../../../shared/who.js';
 import { ambient, audioOn, baiRieng, music, musicOn, napBai, sfx, veDoTo, voice } from '../../../shared/audio.js';
 import { TRACKS } from '../../../shared/tracks.js';
@@ -71,7 +71,7 @@ export function tao(M) {
       tick(dt) { s += dt; const w = s % (4 * SO.phach); bs.forEach((b, k) => b.dien(dt, w < 0.42 ? { viec: 'gat', huong: k < 2 ? 45 : 315, u: w / 0.42, phach: phachCua(s) } : { phach: phachCua(s) })); },
       ve3d() { const R = stage.renderer; the.ve(R, sc, con, (i) => khung.o(O_DOI[i])); R.setViewport(0, 0, innerWidth, innerHeight); },
       ve: (c, o) => theHaiDoi(c, { ten: ghe.map((g) => g.ten), may: ghe.map((g) => g.may), ghe: lan, vai: false, ...o }),
-      don() { bs.forEach((b) => { b.rotation.set(0, 0, 0); b.removeFromParent(); }); free(the); sc.traverse((o) => { if (o.isLight) o.dispose(); }); } };
+      don() { bs.forEach((b) => { b.rotation.set(0, 0, 0); b.removeFromParent(); }); free(the); donDen(sc); } };
   }
 
   /* ---------- Hướng dẫn: mũi tên trên tờ chạy đúng phách của nhạc, các bạn vuốt theo thì máy đo luôn khoảng chậm của TV ---------- */

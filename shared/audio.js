@@ -172,6 +172,7 @@ const SFX = {
   hutGio: (t) => { noise(t, 2.3, { f: 260, to: 3000, q: 1.5, vol: 0.42, attack: 1.5 }); tone(110, t, 2.2, { to: 520, vol: 0.12, type: 'sine', vib: [7, 22], attack: 1.2 }); },
   chuongDong: (t) => { const f = 146.8; for (const [k, v, l] of [[1, 0.34, 3.4], [2.01, 0.2, 2.6], [2.42, 0.13, 1.9], [3.02, 0.1, 1.4], [4.2, 0.07, 0.8]]) tone(f * k, t, l, { vol: v, type: 'sine' }); noise(t, 0.05, { f: 1900, vol: 0.2 }); },
   /* xích lô */
+  nguaHi: (t) => { tone(1150, t, 0.62, { type: 'sawtooth', mid: 1500, to: 520, trem: 17, vib: [15, 70], bp: [1700, 1.1], vol: 0.6, attack: 0.05 }); noise(t + 0.56, 0.22, { f: 900, to: 420, q: 1.4, vol: 0.2, attack: 0.03 }); },
   bell: (t) => { for (const d of [0, 0.13]) { tone(2100, t + d, 0.34, { vol: 0.13, type: 'sine' }); tone(3150, t + d, 0.2, { vol: 0.07, type: 'sine' }); noise(t + d, 0.012, { f: 5200, vol: 0.14 }); } },
   skid: (t) => { noise(t, 0.26, { f: 1500, to: 900, q: 5, vol: 0.3, attack: 0.03 }); tone(640, t, 0.2, { to: 520, vol: 0.05, type: 'sawtooth', lp: 1500 }); },
   squelch: (t) => { noise(t, 0.2, { f: 700, to: 190, q: 2.6, vol: 0.5 }); tone(210, t, 0.17, { to: 88, vol: 0.32, type: 'sine' }); tone(120, t + 0.13, 0.1, { to: 260, vol: 0.18, type: 'sine' }); },
@@ -365,5 +366,7 @@ export function music(name, old = false) {
   if ((song?.name ?? null) === name) return; clearInterval(timer); if (song?.cur) unload(song.cur, 0.6); song = null; if (!name) return;
   if (!old && listOf(name).length) files(name); else synth(name);
 }
+/** Đang chơi mà sắp hết giờ thì bài đang phát nhanh lên một chút, không đổi cao độ. Sang bài khác thì tự về như cũ. */
+export function nhipNhac(k = 1) { if (song?.cur) song.cur.el.playbackRate = k; }
 /** Đang phát bài nào, để chạy thử. */
 export const playing = () => song && { name: song.name, src: song.cur?.t.src ?? null, at: song.cur?.el.currentTime, vol: song.cur?.g.gain.value };

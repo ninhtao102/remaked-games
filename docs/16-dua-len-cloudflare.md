@@ -114,7 +114,7 @@ Chạy trong thư mục `cloudflare/`, Node 22:
 | `npm run thu -- mo` | thử xong để mở mà xem, địa chỉ và passcode thử hiện trong Terminal |
 | `npm run dua:factory` rồi `npm run dua:crazyon` | đưa bản mới lên, không đụng tới phần duyệt |
 | `npm run passcode` | đổi passcode, mọi thiết bị phải nhập lại (chậm nhất 10 phút) |
-| `npm run keo` | kéo kết quả duyệt về `data/admin.json`, bản cũ giữ ở `data/admin-cu/` |
+| `npm run keo` | kéo kết quả duyệt về `data/admin.json`, bản cũ giữ ở `data/admin-cu/`. **Bản trên mạng đè bản ở máy:** duyệt ghi ở máy mà chưa đưa lên thì mất. Đang có 22 hình trò 8 như vậy (27/12), đưa lên trước rồi mới kéo |
 
 **Sau khi có bản trên mạng, đừng duyệt ở Xưởng trong nhà nữa.** Lần kéo sau sẽ ghi đè. Lệnh kéo có in ra những mục chỉ có ở máy này trước khi ghi.
 

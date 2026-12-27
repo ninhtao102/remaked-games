@@ -232,6 +232,25 @@ Chơi trước camera, tới bốn bạn: tay phải làm khẩu súng để ng�
 
 ![Màn hướng dẫn trò 7 kiểu vỗ tay](docs/anh/baby-mango-ban-so-vo-tay.webp)
 
+### Trò 8: Người giữ ngựa trời
+
+Hai đội thi cho ngựa trời ăn trên sân băng trong 90 giây. Chạy tới máng cỏ đang sáng để lấy một bó, rồi mang về cho ngựa thật nhanh. Cỏ rơi dần dọc đường, tới càng sớm càng nhiều điểm.
+
+![Ba bạn đang ôm cỏ chạy về, ngựa vừa ăn xong một bó](docs/anh/baby-mango-ngua-troi.webp)
+
+- Trên điện thoại **gạt cần để chạy, bấm nút LAO** để vọt tới. Lao trúng bạn đội kia thì bó cỏ của bạn ấy hụt đi 200 điểm.
+- Lao xong nút tối đi, sáng dần lại trong 1,5 giây thì bấm được tiếp.
+- Mười lăm giây máng cỏ đổi chỗ một lần. Từ ba bạn trở lên, chơi lại thì đổi bạn cùng đội.
+- Ở màn hướng dẫn, ai gạt cần thì chạy thử được ngay.
+
+| Vào trận | Màn hướng dẫn | Lao trúng đội bạn | Đội thắng |
+|---|---|---|---|
+| ![Ngựa đói bụng, máy quay sát mặt ngựa](docs/anh/baby-mango-ngua-troi-vao-tran.webp) | ![Cách chơi trò 8 bằng cần gạt và nút LAO](docs/anh/baby-mango-ngua-troi-cach-choi.webp) | ![Hai bạn vừa bị đụng, cỏ văng ra](docs/anh/baby-mango-ngua-troi-lao.webp) | ![Đội Rồng thắng, đứng cạnh con ngựa no bụng](docs/anh/baby-mango-ngua-troi-an-mung.webp) |
+
+![Tay cầm trò 8, nút LAO vừa bấm đang tối đi](docs/anh/baby-mango-ngua-troi-nut-lao.webp)
+
+Trò này chưa chơi trước camera được. Bạn nào đang bật vận động thì máy chơi thay.
+
 Danh sách 43 trò và tiến độ: [docs/games/em-be-xoai.md](docs/games/em-be-xoai.md).
 
 ## Có gì dùng chung cho cả ba game

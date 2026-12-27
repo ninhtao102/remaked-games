@@ -115,8 +115,10 @@ function veVai({ so, con, loai }) {
 }
 /** Trò hai ngón (Nhổ cột vàng): trái đẩy cần lên, phải giữ NẮM. con: 1 là còn đang kéo, 0 là nhổ được rồi. */
 function veKeo({ so, con }) { $('#tim').hidden = !so; if (so) { $('#so').textContent = so; $('#tim').dataset.so = so; } const h = !so ? 'Lượt sau tới bạn nhé' : con ? layout.hint ?? '' : 'Nhổ được rồi! Cổ vũ các bạn nào'; if ($('#hint').textContent !== h) $('#hint').textContent = h; }
-/** Trò bắn mực (Bắn sổ sinh tử): cần bên trái để ngắm, nút BẮN thật to bên phải, giữa là số chỗ ngồi và điểm. con: 1 là đang trong trận, có `diem`. */
-function veBan({ so, con, diem }) { const e = $('#tim'); e.hidden = !so; $('#hint').textContent = so ? layout.hint ?? '' : 'Lượt sau tới bạn nhé'; if (!so) return; $('#so').textContent = so; e.dataset.so = so; $('#mang').textContent = con && diem != null ? diem.toLocaleString('vi-VN') : ''; }
+/** Trò có cần bên trái, một nút thật to bên phải (bắn sổ, giữ ngựa), giữa là số chỗ ngồi và điểm. con: 1 là đang trong trận, có `diem`. Bố cục có `lao` giây thì con 2 là vừa lao xong, nút tối đi rồi sáng dần lại. */
+function veBan({ so, con, diem, loai }) { const e = $('#tim'); e.hidden = !so; $('#hint').textContent = so ? layout.hint ?? '' : 'Lượt sau tới bạn nhé'; if (!so) return; $('#so').textContent = so; e.dataset.so = so; $('#mang').textContent = con && diem != null ? diem.toLocaleString('vi-VN') : ''; if (layout.lao) { e.dataset.doi = loai ? 'ho' : 'rong'; if (con === 2) nguoi(layout.lao); } }
+/** Nút đang chờ: miếng tối quét hết một vòng đúng `giay` giây rồi nút nảy lên. */
+function nguoi(giay) { const c = $('#a .cho circle'); c?.getAnimations().forEach((q) => q.cancel()); const q = c?.animate([{ strokeDashoffset: 0, opacity: 1 }, { strokeDashoffset: -100, opacity: 1 }], { duration: giay * 1000 }); if (q) q.onfinish = () => { if (!calm()) $('#a').animate([{ scale: '1' }, { scale: '1.07' }, { scale: '1' }], { duration: 220, easing: 'ease-out' }); }; }
 /** Bắn trúng thì mực nháy quanh nút, vì iPhone không cho trang web rung. */
 const VET = `<path d="M${Array.from({ length: 22 }, (_, i) => { const a = i / 22 * Math.PI * 2, r = i % 2 ? 60 : 70 + (i * 37 % 20); return `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`; }).join('L')}Z" stroke-linejoin="round" stroke-width="24"/><circle cx="88" cy="-58" r="8"/><circle cx="-90" cy="50" r="10"/><circle cx="66" cy="84" r="6"/>`;
 $('#vet').innerHTML = VET; function nhayMuc() { $('#vet').animate([{ opacity: 1, scale: '.86' }, { opacity: 1, scale: '1.08', offset: 0.35 }, { opacity: 0, scale: '1.12' }], { duration: 420, easing: 'ease-out' }); }
@@ -149,6 +151,7 @@ function setLayout(l) {
   const pad = $('#pad');
   pad.classList.toggle('tap', l.kind === 'tap'); pad.classList.toggle('solo', l.kind === 'tap' && !l.b);
   for (const k of ['a', 'b']) { const e = $('#' + k), t = l[k] ?? ''; e.innerHTML = `${icon(LOOK[t])}<span class="t"></span><i class="wave"></i>`; e.querySelector('.t').textContent = t; e.hidden = !t; }
+  if (l.lao) $('#a').insertAdjacentHTML('beforeend', '<svg class="cho" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="25" pathLength="100"/></svg>'); pad.classList.toggle('lao', !!l.lao); delete $('#tim').dataset.doi;
   khoa = false; pad.classList.remove('khoa'); pad.classList.toggle('nut', !!l.nut); if (l.nut) { $('#a').innerHTML = `${THUT}<i class="wave"></i>`; $('#a').setAttribute('aria-label', l.a); } else $('#a').removeAttribute('aria-label');
   pad.classList.toggle('mot', !!l.tim || !!l.vai); pad.classList.toggle('vai', !!l.vai); pad.classList.toggle('keo', !!l.keo); pad.classList.toggle('vuot', !!l.vuot); vuot.bat(!!l.vuot); if (l.vuot) { st.v ??= 0; st.g ??= 0; st.vt ??= 0; st.q ??= 0; } pad.classList.toggle('ve', !!l.ve); pad.classList.toggle('ban', !!l.ban); $('#vet').toggleAttribute('hidden', !l.ban); bang.bat(!!l.ve); if (l.ve) { st.n ??= 0; st.p = []; st.h = true; } else delete st.p; pad.classList.remove('ngang'); $('#mang').textContent = ''; $('#tim').hidden = true; timCu = null; if (l.motion === 'tilt' || typeof neutral === 'object') neutral = null;
   release(); hint();
