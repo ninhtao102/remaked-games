@@ -164,6 +164,13 @@ const SFX = {
   /* bắn sổ sinh tử */
   phunMuc: (t) => { noise(t, 0.1, { f: 900, to: 2600, q: 1.4, vol: 0.34 }); tone(520, t, 0.09, { to: 190, vol: 0.26, type: 'sine' }); },
   trungMuc: (t) => { noise(t, 0.12, { f: 1300, to: 320, q: 1.8, vol: 0.42 }); tone(300, t, 0.1, { to: 130, vol: 0.28, type: 'sine' }); },
+  /* phim truyện: tiếng giấy và tiếng lớn trong truyện */
+  moSach: (t) => { for (let i = 0; i < 7; i++) { const d = i * 0.13 + Math.random() * 0.04; tone(118 + i * 9, t + d, 0.09, { to: 150 + i * 8, vol: 0.13, type: 'sawtooth', lp: 620 }); noise(t + d, 0.05, { f: 700 + i * 60, q: 3, vol: 0.12 }); } noise(t + 0.35, 0.8, { f: 700, to: 2300, q: 0.8, vol: 0.14, attack: 0.4 }); tone(92, t + 1.42, 0.24, { to: 50, vol: 0.5, type: 'sine' }); noise(t + 1.42, 0.12, { f: 480, vol: 0.32 }); },
+  latTrang: (t) => { noise(t, 0.3, { f: 2100, to: 4300, q: 0.7, vol: 0.24, attack: 0.12 }); for (let i = 0; i < 5; i++) noise(t + 0.05 + i * 0.05 + Math.random() * 0.02, 0.022, { f: 3000 + Math.random() * 2600, q: 1.6, vol: 0.13 }); noise(t + 0.44, 0.09, { f: 850, q: 0.8, vol: 0.3 }); },
+  giayDung: (t) => { for (let i = 0; i < 6; i++) { const d = i * 0.055 + Math.random() * 0.03; noise(t + d, 0.04, { f: 1500 + i * 260, to: 2600 + i * 260, q: 1.8, vol: 0.2 }); tone(330 + i * 55, t + d, 0.045, { to: 460 + i * 60, vol: 0.05, type: 'sine' }); } },
+  khiKeu: (t) => { [[0, 420, 560], [0.17, 430, 590], [0.34, 520, 900], [0.52, 760, 1180]].forEach(([d, a, b]) => tone(a, t + d, 0.13, { to: b, type: 'sawtooth', bp: [1150, 1.5], vol: 0.4, attack: 0.02 })); },
+  hutGio: (t) => { noise(t, 2.3, { f: 260, to: 3000, q: 1.5, vol: 0.42, attack: 1.5 }); tone(110, t, 2.2, { to: 520, vol: 0.12, type: 'sine', vib: [7, 22], attack: 1.2 }); },
+  chuongDong: (t) => { const f = 146.8; for (const [k, v, l] of [[1, 0.34, 3.4], [2.01, 0.2, 2.6], [2.42, 0.13, 1.9], [3.02, 0.1, 1.4], [4.2, 0.07, 0.8]]) tone(f * k, t, l, { vol: v, type: 'sine' }); noise(t, 0.05, { f: 1900, vol: 0.2 }); },
   /* xích lô */
   bell: (t) => { for (const d of [0, 0.13]) { tone(2100, t + d, 0.34, { vol: 0.13, type: 'sine' }); tone(3150, t + d, 0.2, { vol: 0.07, type: 'sine' }); noise(t + d, 0.012, { f: 5200, vol: 0.14 }); } },
   skid: (t) => { noise(t, 0.26, { f: 1500, to: 900, q: 5, vol: 0.3, attack: 0.03 }); tone(640, t, 0.2, { to: 520, vol: 0.05, type: 'sawtooth', lp: 1500 }); },
@@ -213,7 +220,7 @@ const VOICE = {
 const VARY = new Set(['stepGrass', 'stepSnow', 'stepWater', 'stepWood', 'stepStone', 'daHuc', 'daLan', 'keoNa', 'thutBat', 'naBat', 'tom', 'fly', 'throw', 'dash', 'catch', 'clang', 'hit', 'pop', 'land', 'bump', 'knockWood', 'knockStone', 'knockIce', 'knockToy', 'jelly', 'swipe', 'splash', 'crackle', 'nhai', 'otNat', 'daVo', 'namCot', 'hutCot', 'nhoCot', 'phunMuc', 'trungMuc']);
 const GAP = { keoCot: 0.07, fly: 0.06, crackle: 0.1, stepGrass: 0.05, stepSnow: 0.05, stepWood: 0.05, stepStone: 0.05, stepWater: 0.07, crown: 1.5, train: 3, tally: 0.07, plus: 0.1 }, SOFT = new Set(['fly', 'crackle', 'stepGrass', 'stepSnow', 'stepWood', 'stepStone', 'stepWater', 'daLan', 'charge', 'tally', 'hover']);
 /* Cân to nhỏ sau khi đo bằng measure(): tiếng nào nghe chìm thì nâng, giọng nào át bạn khác thì hạ. */
-const EVEN = { open: 2, whoosh: 2.2, whooshIn: 1.6, throw: 1.7, fly: 1.5, recall: 1.5, swipe: 1.3, dash: 1.3, stepGrass: 1.5, stepSnow: 1.4, splash: 1.5, charm_gio: 1.4, crown: 1.4, vay: 2.4, thach: 1.6, cotket: 1.9, phi: 1.9, xoai: 1.4, voc: 1.4, lac: 1.4, bip: 1.4, luclac: 1.4, may: 1.3, nghe: 0.6 };
+const EVEN = { latTrang: 1.7, giayDung: 1.8, open: 2, whoosh: 2.2, whooshIn: 1.6, throw: 1.7, fly: 1.5, recall: 1.5, swipe: 1.3, dash: 1.3, stepGrass: 1.5, stepSnow: 1.4, splash: 1.5, charm_gio: 1.4, crown: 1.4, vay: 2.4, thach: 1.6, cotket: 1.9, phi: 1.9, xoai: 1.4, voc: 1.4, lac: 1.4, bip: 1.4, luclac: 1.4, may: 1.3, nghe: 0.6 };
 const lastPlayed = {}; let busy = [];
 function play(key, make, t, { x = 0, vol = 1, rate: r = 1 } = {}, bus = sfxBus) {
   globalThis.__sfx?.push(key); // kiểm thử ghi lại tiếng nào đã phát

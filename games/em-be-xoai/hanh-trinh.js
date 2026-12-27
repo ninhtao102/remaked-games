@@ -7,6 +7,7 @@ import { chupChay } from '/shared/art/chay.js';
 import { banDo as veBanDo, bangKinh, bangLoi, daiDoan, diemCua, manCho, manChoTrum, napTruyen } from '/shared/art/bang-truyen.js';
 import { TRO, CHUONG } from './danh-sach.js';
 import { CAU_VUI, LOI_KE } from './truyen.js';
+import { taoRap } from './rap-phim.js';
 import { banMoi, daXong, docLuu, ghiKinh, huongDi, keTiep, tongKinh, xepAi } from './luat-truyen.js';
 
 const KHOA = 'bm.truyen', TEN = Object.fromEntries(TRO.map((t) => [t.so, t.ten])), CO = CHUONG[0].tro.filter((t) => t.nap).map((t) => t.so), kep = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), em = (u) => u * u * (3 - 2 * u), nghi = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -48,9 +49,9 @@ export function taoTruyen({ M, khep, xepGhe, mot, datMay, nenMenu, pad }) {
 
   /**
    * Mở bản đồ. `vua`: vừa chơi xong một trò { so, moi, truoc, sau } thì đóng dấu, cộng kinh rồi mới cho đi.
-   * `dau`: mới mở lần đầu thì cho nhìn cả chương trước. Trả về số trò được chọn, hoặc null là thôi.
+   * `dau`: mới mở lần đầu thì cho nhìn cả chương trước. `phim`: vừa chiếu phim xong, dọn đi. Trả về số trò được chọn, hoặc null là thôi.
    */
-  async function moBanDo(vua = null, dau = false) {
+  async function moBanDo(vua = null, dau = false, phim = null) {
     const den = M.VD.den.y; let het, nhan = false, tiep = null, buoc = 0, u0 = 0; const ket = new Promise((r) => { het = r; }), cu = vua ? daXong(luu).filter((n) => n !== vua.so) : daXong(luu);
     const S = { t: 0, gan: dau ? 0 : 1, ganDich: dau ? 0 : 1, vi: diemCua(luu.so), di: 0, chay: null, nguoc: false, coi: null, lac: 0, dau: 0, xong: vua ? (vua.moi ? cu : [...cu, vua.so]) : cu, kinh: [0, 0, 0, 0], nay: [0, 0, 0, 0], ke: null, bang: null };
     const nut = (p) => ({ a: p?.aHit, b: p?.bHit, nav: p?.nav }), mo = (so) => CO.includes(so);
@@ -64,7 +65,7 @@ export function taoTruyen({ M, khep, xepGhe, mot, datMay, nenMenu, pad }) {
       return ai + (p?.vd ? 'chỉ tay để đi, giơ hai tay để chơi, hai tay sau đầu để ' : 'gạt cần để đi, CHỌN để chơi, LẠI để ') + (S.ganDich ? 'xem cả bản đồ' : 'về menu');
     };
     await khep(async () => {
-      xepGhe(true); const tu = xepAi(luu, M.ghe); ghi(); if (vua) { vua.truoc = tu.map((i) => vua.truoc[i]); vua.sau = tu.map((i) => vua.sau[i]); } S.kinh = vua ? vua.truoc : tongKinh(luu); await Promise.all([nap(), chup(), ...M.ghe.map((g) => matCua(g.id).decode().catch(() => {}))]); input.layout({ ...pad, hint: 'Gạt cần để đi trên bản đồ' }); music('hub'); ambient(['breeze', 'bird', 'bien']); ui.canPause = true; if (M.VD.on) M.VD.kieu = 'rieng'; M.VD.den.y = 82; /* đèn báo camera nằm dưới thanh trên, không che số trò */
+      phim?.don(); xepGhe(true); const tu = xepAi(luu, M.ghe); ghi(); if (vua) { vua.truoc = tu.map((i) => vua.truoc[i]); vua.sau = tu.map((i) => vua.sau[i]); } S.kinh = vua ? vua.truoc : tongKinh(luu); await Promise.all([nap(), chup(), ...M.ghe.map((g) => matCua(g.id).decode().catch(() => {}))]); input.layout({ ...pad, hint: 'Gạt cần để đi trên bản đồ' }); music('hub'); ambient(['breeze', 'bird', 'bien']); ui.canPause = true; if (M.VD.on) M.VD.kieu = 'rieng'; M.VD.den.y = 82; /* đèn báo camera nằm dưới thanh trên, không che số trò */
       const d = doi(), ds = () => M.ghe.map((g, i) => ({ kinh: S.kinh[i], mat: matCua(g.id), nay: S.nay[i] > 0 ? 1 - S.nay[i] : 0 }));
       M.man = { ve3d() {}, tick(dt) {
         S.t += dt; S.gan = kep(S.gan + Math.sign(S.ganDich - S.gan) * dt * 1.15, Math.min(S.gan, S.ganDich), Math.max(S.gan, S.ganDich)); S.lac = Math.max(0, S.lac - dt * 2.4); S.di = kep(S.di + (S.chay ? 1 : -1) * dt * 5); S.nay = S.nay.map((v) => Math.max(0, v - dt * 1.8)); if (S.dau) S.dau = Math.min(1, S.dau + dt * 1.5);
@@ -79,7 +80,7 @@ export function taoTruyen({ M, khep, xepGhe, mot, datMay, nenMenu, pad }) {
         veBanDo(c, { t: S.t, A, gan: S.gan, vi: S.vi, xong: S.xong, coi: S.coi, co: CO, ten: TEN, doi: d, ds: ds(), di: S.di, nguoc: S.nguoc, goiY: goiY(), loi: nhan && !S.ke && S.coi ? huongDi(S.coi) : {}, dongDau: S.dau, lac: S.lac });
         if (S.ke) bangLoi(c, { t: S.t, A, so: luu.so, ten: TEN[luu.so], cau: S.ke.cau, u: (S.ke.t - 0.3) / S.ke.giay, k: S.ke.k, trum: TRO[luu.so - 1].trum }); if (S.bang) bangKinh(c, { t: S.t, A, u: Math.min(1, S.bang.u), ds: S.bang.ds, gap: S.bang.gap });
       });
-    });
+    }, phim && !phim.bo ? 'trang' : '');
     if (vua) {
       await ui.sleep(0.45); if (vua.moi) { S.xong = [...cu, vua.so]; S.dau = 0.001; await ui.sleep(0.2); sfx('knockWood', { vol: 1.3 }); await ui.sleep(0.7); }
       const them = vua.sau.map((n, i) => n - vua.truoc[i]);
@@ -89,16 +90,22 @@ export function taoTruyen({ M, khep, xepGhe, mot, datMay, nenMenu, pad }) {
     nhan = true; const k = await ket; ui.canPause = false; M.VD.kieu = null; M.VD.den.y = den; return k;
   }
 
+  /* ---------- Phim ---------- */
+  const rap = taoRap({ M, khep, mayTrong: bo });
+  /** Xem lại phim từ menu. */
+  async function xemPhim(ds) { xepGhe(true); const r = await rap.chieu(ds); await khep(() => { r.don(); nenMenu(); }); music('hub'); ambient(['breeze', 'bird']); }
+
   /* ---------- Cả chương ---------- */
   /** Chơi chương 1 trên bản đồ. Trả về 've' nếu về sảnh. */
   async function chuong() {
     luu = docMay(); const n = daXong(luu).length;
     if (n) { const k = await ui.choose({ title: 'Đi tiếp chuyến trước?', sub: `Lần trước đã chơi ${n} trên ${CHUONG[0].tro.length} trò, đang đứng ở ${TEN[luu.so]}`, options: [{ icon: 'play', title: 'Đi tiếp', color: 'var(--la)' }, { icon: 'retry', title: 'Đi lại từ đầu', color: 'var(--vang)' }] }); if (k < 0) return null; if (k === 1) luu = banMoi(); else if (luu.ai) datMay(luu.ai.filter((g) => g.may).map((g) => ({ ...g, ten: nameOf(g.id) }))); }
+    let phim = null; if (!luu.phim && !daXong(luu).length) { xepGhe(true); phim = await rap.chieu(['mo-dau', 'chuong-1']); luu.phim = 1; ghi(); } // đầu chuyến đi thì chiếu phim, bỏ qua cũng tính là đã chiếu
     for (let vua = null, dau = true; ; dau = false) {
-      const so = await moBanDo(vua, dau); if (!so) { await khep(nenMenu); return null; } let truoc = null, moi = !luu.xong[so];
+      const so = await moBanDo(vua, dau, phim); phim = null; if (!so) { await khep(nenMenu); return null; } let truoc = null, moi = !luu.xong[so];
       const r = await mot(TRO[so - 1], null, (hang) => { const tu = xepAi(luu, M.ghe); truoc = truoc ? tu.map((i) => truoc[i]) : tongKinh(luu); ghiKinh(luu, so, hang); ghi(); });
       if (r === 've') return 've'; if (truoc) { const tu = tongKinh(luu); vua = { so, moi, truoc, sau: tu }; } else vua = null;
     }
   }
-  return { cho, chup, nap, chuong, get luu() { return luu; } };
+  return { cho, chup, nap, chuong, xemPhim, get luu() { return luu; } };
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Đọc sẵn các câu hướng dẫn bằng giọng Trúc Ly của VieNeu (bản mở v3 Turbo, Apache 2.0), chạy trên máy này, không gửi câu nào ra ngoài.
+"""Đọc sẵn các câu hướng dẫn bằng giọng Trúc Ly (lời phim: Thiền Tâm Đức) của VieNeu (bản mở v3 Turbo, Apache 2.0), chạy trên máy này, không gửi câu nào ra ngoài.
 
 Cài một lần (Python 3.12, chừng 600 MB mô hình tải về lần đầu):
     python3.12 -m venv .giong && .giong/bin/pip install vieneu soundfile
@@ -37,13 +37,14 @@ if __name__ == "__main__":
     from vieneu import Vieneu
     phan = [int(x) for x in sys.argv[1].split("/")] if len(sys.argv) > 1 else [0, 1]; ds = json.load(sys.stdin)[phan[0]::phan[1]]; may = Vieneu(); xau = []
     for i, c in enumerate(ds):
+        c, giong = c if isinstance(c, list) else (c, GIONG)  # câu của phim đi kèm tên giọng riêng
         t = cau_noi(c); chu = len(t); it, nhieu = chu / 24, chu / 8 + 0.75; ban = []
         for lan in range(6):
-            a = got(np.asarray(may.infer(t, voice=GIONG, temperature=0.9)).ravel().astype(np.float32)); g = len(a) / SR
+            a = got(np.asarray(may.infer(t, voice=giong, temperature=0.9)).ravel().astype(np.float32)); g = len(a) / SR
             if it <= g <= nhieu: ban.append(a)
             if len(ban) == 3: break
         if not ban: xau.append(c); print("CHƯA ĐƯỢC", c, round(g, 2), flush=True); continue
-        a = sorted(ban, key=len)[len(ban) // 2]; ma = hashlib.sha1((GIONG + c).encode()).hexdigest()[:12]
+        a = sorted(ban, key=len)[len(ban) // 2]; ma = hashlib.sha1((giong + c).encode()).hexdigest()[:12]
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-ar", "44100", "-b:a", "80k", "-map_metadata", "-1", str(GOC / f"{ma}.mp3")], input=a.tobytes(), check=True)
         ghi(c, ma, round(len(a) / SR, 2)); print(f"{i + 1}/{len(ds)} {len(a) / SR:.2f}s {c}", flush=True)
     print("xong", len(ds) - len(xau), "chưa được", xau, flush=True)

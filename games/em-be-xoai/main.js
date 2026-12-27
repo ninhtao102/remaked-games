@@ -18,6 +18,7 @@ import { CAU, CO_TEN, docHuongDan, noi } from '/shared/doc.js';
 import { buocNao } from '/shared/art/bang-van-dong.js';
 import { taoVanDong } from '/shared/van-dong/man.js';
 import { taoTruyen } from './hanh-trinh.js';
+import { PHIM } from './loi-phim.js';
 import { TRO, CHUONG, LAM_ROI, LAM_DO, cong, xep, tuiTro } from './danh-sach.js';
 
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/games/em-be-xoai/bm.css' }));
@@ -70,9 +71,9 @@ function ve() { const t0 = performance.now(), m = M.man; if (m?.ve3d) m.ve3d(); 
 let boQua = null; stage.loop((dt) => { input.poll(); VD.nhip(dt); ui.update(dt); if (boQua && !ui.paused && !ui.menu && input.players.some((p) => p.aHit)) boQua(); if (!ui.paused && stage.render === ve) { M.man?.tick(dt); doSuc(); } });
 /** Đợi `s` giây, bấm A thì qua luôn. */
 const doi = (s) => new Promise((r) => { let x = false; const het = () => { if (x) return; x = true; boQua = null; r(); }; ui.sleep(0.5).then(() => { if (!x) boQua = het; }); ui.sleep(s).then(het); });
-/** Chuyển màn: mây tím khép vào, đổi cảnh, rồi mở ra. */
+/** Chuyển màn: mây tím khép vào, đổi cảnh, rồi mở ra. `mau` là 'trang' thì lóe trắng thay cho mây tím. */
 const man = document.createElement('div'); man.className = 'bm-man'; document.querySelector('#ui').append(man);
-const khep = async (f) => { const nhanh = calm(); man.classList.add('dong'); await new Promise((r) => setTimeout(r, nhanh ? 60 : 260)); await f(); ve(); await new Promise((r) => setTimeout(r, 40)); man.classList.remove('dong'); };
+const khep = async (f, mau = '') => { const nhanh = calm(); man.classList.toggle('trang', mau === 'trang'); man.classList.add('dong'); await new Promise((r) => setTimeout(r, nhanh ? 60 : 260)); await f(); ve(); await new Promise((r) => setTimeout(r, 40)); man.classList.remove('dong'); };
 
 const nenMenu = () => { dungNen(); sang('san'); M.nen.vach.lai(); khung.dat(null); let t = 0; M.man = { tick(dt) { t += dt; M.nen.tick(dt, t); }, cam() { cam.fov = 44; const a = Math.sin(t * 0.09) * 0.5; cam.position.set(Math.sin(a) * 25, 8 + Math.sin(t * 0.13), Math.cos(a) * 25); cam.lookAt(0, 0.4, -2); khung.ong(cam); } }; stage.render = ve; };
 
@@ -136,7 +137,8 @@ const the = (t) => ({ art: t.nap ? `<img alt="" src="/games/em-be-xoai/anh/${t.s
 /** Phiêu lưu: chọn chương rồi đi trên bản đồ. Chương nào chưa có trò thì chưa mở. */
 async function phieuLuu() {
   for (;;) {
-    const c = await ui.choose({ title: 'Phiêu lưu', sub: 'Xoài và Be chui qua hốc cây rồi lạc vào thế giới Tây Du Ký', options: CHUONG.map((q) => { const n = q.tro.filter((t) => t.nap).length; return { art: `<b class="bm-so">${q.so}</b>`, title: q.ten, text: n ? `Đi được ${n} trên ${q.tro.length} nơi` : 'Chưa làm', color: q.color, off: !n }; }) }); if (c < 0) return;
+    const c = await ui.choose({ title: 'Phiêu lưu', sub: 'Xoài và Be chui qua hốc cây rồi lạc vào thế giới Tây Du Ký', options: [...CHUONG.map((q) => { const n = q.tro.filter((t) => t.nap).length; return { art: `<b class="bm-so">${q.so}</b>`, title: q.ten, text: n ? `Đi được ${n} trên ${q.tro.length} nơi` : 'Chưa làm', color: q.color, off: !n }; }), { art: icon('play'), title: 'Xem phim', text: 'Xem lại truyện mở đầu', color: '#9a5be0' }] }); if (c < 0) return;
+    if (c === CHUONG.length) { const DS = Object.entries(PHIM), k = await ui.choose({ title: 'Xem phim', options: DS.map(([, p], i) => ({ art: `<b class="bm-so">${i + 1}</b>`, title: p.ten, text: p.canh[0][1], color: ['#9a5be0', '#ff9f1c'][i % 2] })) }); if (k >= 0) { await TR.xemPhim([DS[k][0]]); input.layout(PAD.menu); } continue; }
     if (await TR.chuong() === 've') return 've';
   }
 }

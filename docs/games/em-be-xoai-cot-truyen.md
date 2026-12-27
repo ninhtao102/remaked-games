@@ -1,6 +1,6 @@
 # Màn chờ và phần kể truyện của Baby Mango
 
-Em viết 27/12/2026 theo câu anh hỏi. **Anh chọn làm đợt 1 trước trò 8. Anh duyệt hết 20 hình ngày 27/12, chỉ dời bảng kinh sang trái. Đợt 1 đã gắn vào game và anh duyệt 27/12.** Đợt 2, phim mở đầu và phim vào chương 1, đang làm. Đợt 3 và 4 chưa làm. Số có dấu * là em đặt tạm.
+Em viết 27/12/2026 theo câu anh hỏi. **Anh chọn làm đợt 1 trước trò 8. Anh duyệt hết 20 hình ngày 27/12, chỉ dời bảng kinh sang trái. Đợt 1 đã gắn vào game và anh duyệt 27/12.** Đợt 2, phim mở đầu và phim vào chương 1: anh chọn kiểu A sách nổi, giọng Thiền Tâm Đức, đủ 16 cảnh, anh duyệt hình và nhạc 27/12, đã gắn vào Phiêu lưu kèm tiếng động, chờ anh xem trong game. Đợt 3 và 4 chưa làm. Số có dấu * là em đặt tạm.
 
 ## Game gốc có gì
 Em xem hai video: [đủ các đoạn phim](https://www.youtube.com/watch?v=7SVuJxBQ-vo) và [bản chơi trọn game](https://www.youtube.com/watch?v=ORNBzj47QoE). Chương 1 xem kỹ từng đoạn chuyển cảnh, chương 2 tới 4 mới xem lướt.
@@ -88,13 +88,7 @@ Giữ đủ sáu đoạn và đúng mạch, thay phần lũ thỏ và máy giặ
 - **Vào chương 1:** rơi giữa trời, từng bạn hóa thành thầy trò, đâm trúng trứng đá.
 - **Kết:** trả đủ kinh, chuông mở ra, Xoài và Be về lại gốc cây. Quyển sách trong tay có thêm trang vẽ chính mình.
 
-**Hai cách làm hình:**
-| | A. Sách nổi (em đề xuất) | B. Tranh vẽ động |
-|---|---|---|
-| Nhìn ra sao | cảnh giấy nhiều lớp dựng lên từ trang sách, nhân vật 3D của mình đứng diễn | tranh phẳng, từng lớp trôi nhẹ, sát bản gốc hơn |
-| Nhân vật | **đúng bốn bạn đang chơi, đúng đồ đã phối** | cố định, phải vẽ riêng từng dáng |
-| Hình phải vẽ | nền và đồ vật, dùng lại được cảnh các trò đã làm | mọi thứ vẽ mới |
-| Điểm yếu | phần kể lại Tây Du Ký phải làm nhân vật bằng giấy cắt | nhân vật vẽ tay bằng code khó đẹp bằng 3D |
+Kịch bản từng cảnh, hai kiểu hình và giọng đọc: [Phim của Baby Mango](em-be-xoai-phim.md).
 
 Mở đầu rút còn khoảng 75 giây*, các đoạn khác 25 tới 35 giây*. Có giọng dẫn và phụ đề, bấm giữ để bỏ qua. Chỉ tự chiếu lần đầu, muốn xem lại thì có mục *Xem phim*.
 
@@ -104,13 +98,13 @@ Mở đầu rút còn khoảng 75 giây*, các đoạn khác 25 tới 35 giây*.
 - Bảo vật: xong trò thì nhặt một món vẽ lại từ trò đó, xếp vào kệ. **Để sau cùng**, thiếu cũng không ảnh hưởng truyện.
 
 ## Giọng đọc
-Một người dẫn chuyện là giọng Trúc Ly đang dùng. Đọc xong lời kể mới sang màn chờ, nên không đè lên giọng đọc tên trò. Bấm qua thì tắt tiếng ngay.
+Lời kể trên bản đồ là giọng Trúc Ly đang dùng. Phim dùng giọng nam Thiền Tâm Đức, anh chọn 27/12. Đọc xong lời kể mới sang màn chờ, nên không đè lên giọng đọc tên trò. Bấm qua thì tắt tiếng ngay.
 
 ## Làm theo đợt
 | Đợt | Gồm | Vì sao |
 |---|---|---|
 | **1** | màn chờ, bản đồ chương 1, lời kể trò 1 tới 7, cộng kinh trên bản đồ | dùng cho mọi trò sau, thấy khác ngay |
-| **2** | phim mở đầu và phim vào chương 1 | cần chốt cách làm hình |
+| **2** | phim mở đầu và phim vào chương 1 | đã chốt kiểu A sách nổi, giữ B bằng công tắc |
 | **3** | sáu trạm của chương 1, màn hết chương | màn hết chương phải có trò 11 mới dùng tới |
 | **4** | bản đồ và phim chương 2, 3, 4, phim kết, bảo vật | chương nào xong trò thì làm chương đó |
 

@@ -9,13 +9,13 @@ export function huongDi(so) {
 }
 
 /* ---------- Bản lưu ---------- */
-/** so: đang đứng ở trò nào. ai: bốn ghế [{ id, may, bo }]. xong: { [trò]: [kinh của từng ghế] }. */
+/** so: đang đứng ở trò nào. ai: bốn ghế [{ id, may, bo }]. xong: { [trò]: [kinh của từng ghế] }. phim: đã chiếu phim mở đầu cho chuyến này. */
 export const banMoi = () => ({ v: 1, so: 1, ai: null, xong: {} });
 /** Đọc bản lưu, hỏng chỗ nào thì coi như chơi mới. */
 export function docLuu(s) {
   let q; try { q = JSON.parse(s); } catch { return banMoi(); } if (q?.v !== 1) return banMoi(); const bon = (l) => Array.isArray(l) && l.length === 4;
   const xong = {}; for (const [k, l] of Object.entries(q.xong ?? {})) if (NOI.some((d) => d.so === Number(k)) && bon(l) && l.every((n) => Number.isInteger(n) && n >= 0 && n <= 10)) xong[k] = l;
-  return { v: 1, so: NOI.some((d) => d.so === q.so) ? q.so : 1, ai: bon(q.ai) && q.ai.every((g) => typeof g?.id === 'string') ? q.ai.map((g) => ({ id: g.id, may: !!g.may, bo: g.bo ?? null })) : null, xong };
+  return { v: 1, so: NOI.some((d) => d.so === q.so) ? q.so : 1, ai: bon(q.ai) && q.ai.every((g) => typeof g?.id === 'string') ? q.ai.map((g) => ({ id: g.id, may: !!g.may, bo: g.bo ?? null })) : null, xong, ...(q.phim ? { phim: 1 } : {}) };
 }
 export const daXong = (luu) => Object.keys(luu.xong).map(Number).sort((a, b) => a - b);
 /** Kinh của từng ghế, cộng mọi trò đã chơi. */
