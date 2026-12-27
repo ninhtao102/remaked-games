@@ -1,6 +1,6 @@
 # Đưa web lên Cloudflare
 
-> **Anh chốt 27/12/2026: "Chốt, làm luôn".** **Cả hai web đã lên mạng 18 giờ 14 phút ngày 27/12/2026.** Còn bước thử thật với TV và điện thoại, xem [Các bước](#các-bước).
+> **Anh chốt 27/12/2026: "Chốt, làm luôn".** **Cả hai web đã lên mạng 18 giờ 14 phút ngày 27/12/2026.** Cập nhật lần 2 lúc 21 giờ 40 cùng ngày: thêm trò 8 và trò 9, kho duyệt trên mạng đủ 343 mục, khớp với máy nhà. Còn bước thử thật với TV và điện thoại, xem [Các bước](#các-bước).
 
 ## Em hiểu thế này
 | Kênh | Là web nào | Địa chỉ |
@@ -51,7 +51,7 @@ Nếu anh muốn hub không dính chút nào thì mở một tài khoản Cloudf
 Bây giờ kết quả duyệt nằm trong một file ở máy anh. Đưa lên mạng thì phải chọn một nơi làm gốc, không thì hai bên lệch nhau.
 
 - **Bản trên mạng làm gốc.*** Anh duyệt từ điện thoại hay từ máy khác thì game trên mạng đổi ngay.
-- Lần đầu em chép 296 mục đã duyệt lên.
+- Lần đầu em chép 296 mục đã duyệt lên. Lần cập nhật sau thêm 47 mục của trò 8 và 9.
 - Ở máy có lệnh kéo kết quả về trước khi em làm việc, giữ bản cũ phòng khi hỏng.
 - Đưa code mới lên thì mục nào **đã có trên mạng được giữ nguyên**, chỉ thêm những mục mới có ở máy này.
 

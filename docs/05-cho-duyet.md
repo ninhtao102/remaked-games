@@ -8,9 +8,9 @@ Cập nhật 27/12/2026. **Đã duyệt: mọi hình (bản đồ, vật phẩm,
 
 **Phim của Baby Mango**, [kịch bản và luật chiếu](games/em-be-xoai-phim.md): anh duyệt hình 16 cảnh của cả hai kiểu và nhạc 27/12, giọng Thiền Tâm Đức, đang dùng kiểu A sách nổi. Đã gắn vào Phiêu lưu cùng tiếng động, kinh thư vẽ lại liền gáy theo ý anh. **Chờ anh xem trong game.**
 
-**Trò 9 của Baby Mango**, [Hội bàn đào](games/em-be-xoai-09-hoi-ban-dao.md): anh duyệt 25 hình 27/12, ảnh đại diện số 1 Xoài. Màn hướng dẫn và màn chơi xong cùng ngày, đã có trong menu, vào thẳng bằng `?thu=9`. **Anh duyệt trò 9 ngày 27/12.** Vận động làm sau.
+**Trò 9 của Baby Mango**, [Hội bàn đào](games/em-be-xoai-09-hoi-ban-dao.md): anh duyệt 25 hình 27/12, ảnh đại diện số 1 Xoài. Màn hướng dẫn và màn chơi xong cùng ngày, đã có trong menu, vào thẳng bằng `?thu=9`. **Anh duyệt trò 9 ngày 27/12.** Đã đưa lên hai web trên mạng cùng ngày. Vận động làm sau.
 
-**Trò 8 của Baby Mango**, [Người giữ ngựa trời](games/em-be-xoai-08-nguoi-giu-ngua-troi.md): anh duyệt 22 hình rồi duyệt cả trò ngày 27/12, ảnh đại diện Xoài. Vận động làm sau. Chưa đưa lên hai web trên mạng.
+**Trò 8 của Baby Mango**, [Người giữ ngựa trời](games/em-be-xoai-08-nguoi-giu-ngua-troi.md): anh duyệt 22 hình rồi duyệt cả trò ngày 27/12, ảnh đại diện Xoài. Vận động làm sau. Đã đưa lên hai web trên mạng 27/12.
 
 **Kế hoạch trò 7 của Baby Mango**, [Bắn sổ sinh tử](games/em-be-xoai-07-ban-so-sinh-tu.md): anh duyệt kế hoạch và hết 24 hình 27/12, ảnh đại diện Xoài. Màn hướng dẫn và màn chơi xong cùng ngày, đã có trong menu, vào thẳng bằng `?thu=7`. **Anh duyệt trò 7 ngày 27/12.** Còn chờ anh đứng thử bài vỗ tay ở `/van-dong`.
 
