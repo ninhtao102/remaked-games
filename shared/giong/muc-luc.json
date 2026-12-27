@@ -833,6 +833,10 @@
 "d3ebf7d48ebc",
 1.09
 ],
+"Có gậy vàng rồi! Đốt lửa lên, nhảy ăn mừng thôi!": [
+"72f858606bef",
+2.41
+],
 "Cót Két": [
 "a0b598a89a61",
 0.49
@@ -1304,6 +1308,10 @@
 "Len đã có chủ!": [
 "7f38f2ec607b",
 0.91
+],
+"Long Vương khoe cây cột vàng giữ yên biển cả. Ai nhổ lên được thì cho luôn!": [
+"66298bb902ec",
+3.53
 ],
 "Lunge chân phải: cua phải": [
 "bd866a29cac6",
@@ -2025,6 +2033,10 @@
 "e1f4dfc7dd5e",
 1.14
 ],
+"Phán Quan đi ăn trưa, bỏ quên quyển sổ. Mình tự viết lại chuyện của mình nào!": [
+"3eb9761a243a",
+3.53
+],
 "Phòng Ngủ Khổng Lồ": [
 "c0596e908405",
 0.9
@@ -2060,6 +2072,10 @@
 "Sa Pa": [
 "2184ed3d009e",
 0.59
+],
+"Sau thác nước có một cái hang. Ai bay vào đầu tiên thì được làm vua!": [
+"6b196075fcb6",
+3.22
 ],
 "Sau đầu": [
 "5f1980735b4c",
@@ -2237,6 +2253,10 @@
 "0c3aa68f0b38",
 0.72
 ],
+"Thầy dạy cưỡi mây, nhưng cả bọn thích cách khác: ăn ớt cho bốc lửa mà bay!": [
+"d3ea24f1725c",
+3.59
+],
 "Thử lại": [
 "793297485bba",
 0.49
@@ -2268,6 +2288,10 @@
 "Trái phải bị ngược": [
 "a9a88e32ca5f",
 0.87
+],
+"Trên đỉnh Hoa Quả Sơn có bốn quả trứng đá. Nứt rồi kìa, ai sẽ ra trước?": [
+"258b4744aa87",
+3.6
 ],
 "Trò biến hình": [
 "e32081541280",
@@ -2853,6 +2877,10 @@
 "33b861ae9565",
 0.54
 ],
+"Về tới nhà thì nghe tin một người bạn bị bắt xuống âm phủ. Đi cứu ngay!": [
+"eec77cc993a3",
+3.22
+],
 "Vệt vàng": [
 "f6aeaa0bc9cd",
 0.56
@@ -3065,9 +3093,21 @@
 "e1de29948000",
 1.65
 ],
+"Đi lại từ đầu": [
+"0404654ecdd7",
+0.88
+],
 "Đi thôi!": [
 "f5876c879a43",
 0.51
+],
+"Đi tiếp": [
+"7e257f3717ac",
+0.49
+],
+"Đi tiếp chuyến trước?": [
+"70a8f0fe07e6",
+0.93
 ],
 "Đua lại cúp": [
 "c3d7f15db04c",

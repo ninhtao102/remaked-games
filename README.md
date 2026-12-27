@@ -82,10 +82,24 @@ Em bé Xoài và các bạn đi thỉnh kinh qua 43 mini game. Trước khi chơ
 
 ![Chọn đồ thầy trò cho bốn nhân vật](docs/anh/baby-mango-phoi-do.webp)
 
-- **Phiêu lưu:** đi theo chuyện, 36 trò chia bốn chương.
+- **Phiêu lưu:** đi theo chuyện trên bản đồ, 36 trò chia bốn chương.
 - **Tiệc:** chơi theo giờ, tự xếp danh sách trò, hoặc chọn đúng một trò.
 
 Trò nào làm xong thì sáng lên trong menu. Hiện có trò 1 đến 7.
+
+### Phiêu lưu trên bản đồ
+
+Bốn bạn nối đuôi nhau đi trên bản đồ, mỗi trò là một nơi. Hiện có bản đồ chương 1, đi tới nơi nào cũng được, không khóa trò.
+
+![Bản đồ chương 1, bốn bạn đang đứng ở Long Cung](docs/anh/baby-mango-ban-do.webp)
+
+- Một bạn dẫn đường: gạt cần để đi, nút A để chơi, nút B để xem cả bản đồ. Tới nơi thì có giọng đọc kể chuyện trước khi vào trò.
+- Chơi xong thì kinh cộng dồn vào bảng của bốn bạn. Chơi lại một trò thì lấy lần nhiều kinh nhất.
+- Tắt máy, lần sau mở lại vẫn đi tiếp được từ chỗ cũ.
+
+| Màn chờ, chạy đúng bốn bạn đang chơi | Cộng kinh sau mỗi trò |
+|---|---|
+| ![Bốn bạn chạy trên nền núi trong lúc chờ](docs/anh/baby-mango-man-cho.webp) | ![Bảng kinh thỉnh được của bốn bạn](docs/anh/baby-mango-cong-kinh.webp) |
 
 ### Trò 1: Chui ra từ trứng đá
 

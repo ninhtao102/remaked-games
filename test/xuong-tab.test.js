@@ -6,11 +6,11 @@ import { OPTIONS } from '../shared/options.js';
 const h = (id, them = {}) => ({ id, ...them }), W = { lang: 'Làng', vutru: 'Vũ trụ' };
 const K = { hub: { label: 'Sảnh', list: [h('dao', { world: 'lang' })] }, hero: { label: 'Nhân vật', list: [h('xoai', { world: 'lang' }), h('meo', { world: 'vutru' })] }, map: { label: 'Bản đồ', list: [h('ao', { world: 'lang' })] }, item: { label: 'Vật phẩm', list: [h('non', { world: 'lang' })] },
   xe: { label: 'Ba kiểu xe', list: [h('mui')] }, duong: { label: 'Đường đua', sets: [{ set: 'vn', label: 'Việt Nam' }, { set: 'goc', label: 'Gốc' }], list: [h('hn', { set: 'vn' }), h('lang', { set: 'goc' })] },
-  man12: { label: 'Trò 12: Các màn', list: [h('a')] }, phuc: { label: 'Trang phục', list: [h('mu')] }, da: { label: 'Trò 2: Đá', list: [h('b'), h('c')] }, man2: { label: 'Trò 2: Các màn', list: [h('d')] }, vd: { label: 'Vận động', list: [h('e')] } };
-const cay = chiaNhom(K, { WORLDS: W, OPTIONS, xichlo: ['xe', 'duong'], mango: ['man12', 'phuc', 'da', 'man2'], vandong: ['vd'], tenTro: { 2: 'Bắn ná' } }), nhom = (id) => cay.find((g) => g.id === id);
+  man12: { label: 'Trò 12: Các màn', list: [h('a')] }, phuc: { label: 'Trang phục', list: [h('mu')] }, cho: { label: 'Truyện: Màn chờ', list: [h('t1')] }, ban: { label: 'Truyện: Bản đồ', list: [h('t2')] }, da: { label: 'Trò 2: Đá', list: [h('b'), h('c')] }, man2: { label: 'Trò 2: Các màn', list: [h('d')] }, vd: { label: 'Vận động', list: [h('e')] } };
+const cay = chiaNhom(K, { WORLDS: W, OPTIONS, xichlo: ['xe', 'duong'], mango: ['man12', 'cho', 'phuc', 'da', 'man2', 'ban'], vandong: ['vd'], tenTro: { 2: 'Bắn ná' } }), nhom = (id) => cay.find((g) => g.id === id);
 
 test('xưởng: hình nào cũng nằm đúng một chỗ, trò mới tự thành tab, xếp theo số', () => {
-  assert.deepEqual(nhom('mango').tab.map((t) => t.label), ['2. Bắn ná', 'Trò 12', 'Trang phục']); assert.deepEqual(nhom('mango').tab[0].muc.map((m) => m.label), ['Đá', 'Các màn']);
+  assert.deepEqual(nhom('mango').tab.map((t) => t.label), ['2. Bắn ná', 'Trò 12', 'Phần truyện', 'Trang phục']); assert.deepEqual(nhom('mango').tab[2].muc.map((m) => m.label), ['Màn chờ', 'Bản đồ']); assert.deepEqual(nhom('mango').tab[0].muc.map((m) => m.label), ['Đá', 'Các màn']);
   const co = cay.flatMap((g) => g.tab.flatMap((t) => (t.muc ?? []).flatMap((m) => m.list.map((i) => `${m.kind}:${i.id}`)))).sort(); assert.deepEqual(co, Object.entries(K).flatMap(([k, q]) => q.list.map((i) => `${k}:${i.id}`)).sort());
   const id = cay.flatMap((g) => g.tab.map((t) => t.id)); assert.equal(new Set(id).size, id.length);
 });

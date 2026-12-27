@@ -29,7 +29,7 @@ export function taoVanDong({ M, khep, xepGhe, xe = false, cau = 'Đứng trướ
   VD.nhip = (dt) => {
     VD.vd?.poll(); /* đọc dáng dưới 20 hình một giây quá 1,5 giây thì game vẽ thưa lại, giữ vậy tới khi tắt vận động */ const f = VD.mo ? VD.vd.mat.so.fps : 0; cham = f > 2 && f < 20 ? cham + dt : 0; if (!VD.mo) stage.thua = false; else if (cham > 1.5) stage.thua = true;
     VD.hit = lai.nhip(dt, { vd: VD.vd, menu: ui.menu, kieu: ui.menu ? 'menu' : VD.kieu ?? (ui.canPause && !ui.paused ? 'tran' : null), den: VD.den, tam: () => ui.pause() });
-    VD.vd?.ban.forEach((b) => { b.nav = null; }); for (const e of VD.hit) if (VD.kieu === 'rieng') { const b = VD.vd.ban[e.i]; if (e.bam === 'chon') b.aHit = true; else if (e.bam === 've') b.bHit = true; else b.nav = e.bam; }
+    VD.vd?.ban.forEach((b) => { b.nav = null; b.bHit = false; }); for (const e of VD.hit) if (VD.kieu === 'rieng') { const b = VD.vd.ban[e.i]; if (e.bam === 'chon') b.aHit = true; else if (e.bam === 've') b.bHit = true; else b.nav = e.bam; }
   };
   const pad = () => input.players.filter((p) => p.online && !p.key.startsWith('kb'));
 

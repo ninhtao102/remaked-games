@@ -3,7 +3,7 @@ import { THREE, createStage } from '/shared/stage.js';
 import { Input } from '/shared/input.js';
 import { UI, esc, lineup, goHome, addStars } from '/shared/ui.js';
 import { sfx, music, ambient } from '/shared/audio.js';
-import { OPT, ART, versionMac } from '/shared/who.js';
+import { OPT, ART, WHO, nameOf, versionMac } from '/shared/who.js';
 import { icon } from '/shared/icons.js';
 import { calm } from '/shared/fx.js';
 import { atDetail, free } from '/shared/art/ve.js';
@@ -17,6 +17,7 @@ import { phoiDo, boBua, boCu, boDau } from './phoi-do.js';
 import { CAU, CO_TEN, docHuongDan, noi } from '/shared/doc.js';
 import { buocNao } from '/shared/art/bang-van-dong.js';
 import { taoVanDong } from '/shared/van-dong/man.js';
+import { taoTruyen } from './hanh-trinh.js';
 import { TRO, CHUONG, LAM_ROI, LAM_DO, cong, xep, tuiTro } from './danh-sach.js';
 
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/games/em-be-xoai/bm.css' }));
@@ -76,11 +77,14 @@ const khep = async (f) => { const nhanh = calm(); man.classList.add('dong'); awa
 const nenMenu = () => { dungNen(); sang('san'); M.nen.vach.lai(); khung.dat(null); let t = 0; M.man = { tick(dt) { t += dt; M.nen.tick(dt, t); }, cam() { cam.fov = 44; const a = Math.sin(t * 0.09) * 0.5; cam.position.set(Math.sin(a) * 25, 8 + Math.sin(t * 0.13), Math.cos(a) * 25); cam.lookAt(0, 0.4, -2); khung.ong(cam); } }; stage.render = ve; };
 
 const VD = M.VD = taoVanDong({ M, khep, xepGhe });
+/** Màn chờ, bản đồ, lời kể. Chơi tiếp chuyến trước thì máy vẫn là các bạn cũ. */
+const TR = taoTruyen({ M, khep, xepGhe, nenMenu, pad: PAD.menu, mot: (...a) => mot(...a), datMay: (l) => { may = l.filter((g) => WHO.includes(g.id)).map((g) => ({ bot: true, key: 'may:' + g.id, idx: 0, name: nameOf(g.id), animal: g.id, x: 0, y: 0, a: false, b: false, boMay: g.bo ?? boBua() })); } });
 
 /* ---------- Một trò, từ thẻ trò chơi tới lúc có hạng ---------- */
-async function choiTro(tro) {
-  let g, the, sc; if (VD.hong) await VD.moLai(); input.layout(PAD.qua); xepGhe();
-  await khep(async () => { const mod = await (tro.nap ?? tro.thu)(); dungNen(mod.nen); sang('san'); g = M.tro = mod.tao(M); let t = 0; M.man = { tick(dt) { t += dt; g.the.tick(dt); }, cam: g.the.cam }; khung.dat((c) => theTroChoi(c, { t, ten: tro.ten, cau: tro.cau, so: tro.so, tong: TRO.length })); stage.render = ve; noi([tro.ten, tro.cau + '!'], { cho: 0.5 }); await renderer.compileAsync?.(scene, cam).catch(() => {}); });
+async function choiTro(tro, truyen = false) {
+  let g, the, sc, mod; if (VD.hong) await VD.moLai(); input.layout(PAD.qua); xepGhe();
+  await TR.cho([async () => { mod = await (tro.nap ?? tro.thu)(); }, () => { dungNen(mod.nen); sang('san'); }, () => { g = M.tro = mod.tao(M); }, () => renderer.compileAsync?.(scene, cam).catch(() => {})], { trum: tro.trum ? tro : null, truyen });
+  await khep(() => { let t = 0; M.man = { tick(dt) { t += dt; g.the.tick(dt); }, cam: g.the.cam }; khung.dat((c) => theTroChoi(c, { t, ten: tro.ten, cau: tro.cau, so: tro.so, tong: TRO.length })); stage.render = ve; noi([tro.ten, tro.cau + '!'], { cho: 0.5 }); });
   music('hub'); sfx('whoosh'); sfx('gate', { vol: 0.8 }); await doi(3.2); const luotSau = cho.length ? `Lượt sau: ${cho.map((p) => p.name).join(', ')}` : ''; let donThe;
   if (g.theDoi) { // trò chia đội: thẻ hai đội, giọng đọc nói ai làm gì
     const d = g.theDoi(); donThe = d.don; await khep(() => { let t = 0; M.man = { tick(dt) { t += dt; d.tick(dt); }, ve3d: d.ve3d }; khung.dat((c) => d.ve(c, { t, duoi: luotSau })); noi(d.doc, { cho: 0.45 }); }); sfx('swipe'); await doi(d.giay);
@@ -96,7 +100,7 @@ async function choiTro(tro) {
   const phan = g.phan ?? [{ ai: [0, 1, 2, 3], hd: g.hd, vd, loi: g.loi, thu: g.thu, lau: g.lau }]; if (vd) VD.kieu = 'cho'; let lui; for (const [k, p] of phan.entries()) { lui = await huongDan(p, !!vd, k ? null : donThe); if (lui) break; } VD.kieu = null;
   if (lui) { await khep(() => { VD.vd?.dung(null); if (!g.phan) vd.don(); g.dong(); nenMenu(); }); return null; } noi(CAU.duoc);
   if (!g.choi) { await ui.sleep(1.2); await khep(() => { VD.vd?.dung(null); g.dong(); nenMenu(); }); return null; } // trò đang làm dở, mới có tới hướng dẫn
-  await khep(() => { if (!phan.length) donThe?.(); }); const hang = await g.choi(M.muc); M.dang = false; VD.vd?.dung(null); g.ket = () => { g.dong(); }; qua(tro.so); return { hang, dong: g.ket };
+  await khep(() => { if (!phan.length) donThe?.(); }); const hang = await g.choi(M.muc); M.dang = false; VD.vd?.dung(null); g.ket = () => { g.dong(); }; return { hang, dong: g.ket };
 }
 /** Một tờ hướng dẫn: các bạn `p.ai` làm thử, đủ dấu tích thì xong; bỏ máy đi chỗ khác thì 25 giây sau tự xong. `lui`: hai tay sau đầu là thôi. Trả về 'lui' nếu bỏ trò. */
 async function huongDan(p, lui, truoc) {
@@ -105,7 +109,6 @@ async function huongDan(p, lui, truoc) {
   await khep(() => { truoc?.(); const hd = vd?.hd ?? p.hd; M.man = { cam: hd.cam, ve3d: hd.ve3d, tick(dt) { t += dt; hd.tick(dt); if (t > 0.3) dh?.buoc(buocNao(vd.bang, vd.t).i); if (lui && !ui.menu && VD.hit.some((e) => e.bam === 've')) { sfx('back'); het('lui'); } for (const s of thu) { const { i, q } = s; if (s.xong) { xong[i] = Math.min(1, xong[i] + dt * 5); continue; } s.cho -= dt; if (s.cho <= 0 || (q.p.online === false && !q.p.vd) || (!q.may && (q.p.vd ? !vd || vd.thu(q.p, s, dt, i) : p.thu(q.p, s, dt, i)))) { s.xong = true; sfx('ok', { x: (i - 1.5) * 0.4, rate: 1 + i * 0.12 }); if (!q.may) input.buzz(q.p, 60, { fx: 'point', text: 'Được rồi!' }); if (thu.every((k) => k.xong)) ui.sleep(1).then(() => het()); } } } }; khung.dat((c) => hd.ve(c, { t, xong })); });
   return ket;
 }
-const daQua = () => { try { return new Set(JSON.parse(localStorage.getItem('bm.qua')) ?? []); } catch { return new Set(); } }, qua = (so) => { try { localStorage.setItem('bm.qua', JSON.stringify([...daQua().add(so)])); } catch { /* bộ nhớ đầy */ } };
 
 /** Bảng hạng. `rows`: [{ i, hang, diem }]. */
 async function bang({ title, doc, rows, stars = 0, options, dong }) {
@@ -116,9 +119,9 @@ const ten = (l) => l.map((i) => esc(M.ghe[i].ten)).join(', '), nhat = (rows) => 
 /** Câu đọc kết quả: hòa thì đọc tên từng bạn. */
 const docNhat = (rows, cau) => { const l = rows.filter((r) => r.hang === 1).map((r) => M.ghe[r.i].ten); return l.length > 1 ? [...l, CAU.cungNhat] : [cau(l[0]), CAU.voTay]; };
 const HOME = { icon: 'home', title: 'Về sảnh', color: 'var(--do)' }, LAI = { icon: 'retry', title: 'Chơi lại', color: 'var(--la)' };
-/** Chơi lẻ một trò, chơi lại bao nhiêu lần cũng được. Trả về 'chon' hoặc 'ke'. */
-async function mot(tro, ke = null) {
-  for (;;) { const r = await choiTro(tro); if (!r) return 'chon'; const rows = r.hang.map((h) => ({ i: h.i, hang: h.hang, diem: h.thuong })), o = [...(ke ? [{ icon: 'play', title: 'Trò tiếp theo', color: 'var(--la)', k: 'ke' }] : []), { ...LAI, k: 'lai', color: ke ? 'var(--lam)' : 'var(--la)' }, { icon: 'may', title: `Máy: ${MUC.find((m) => m[0] === M.muc)[1]}`, color: 'var(--tim)', k: 'muc' }, { icon: 'map', title: 'Chọn trò khác', color: 'var(--vang)', k: 'chon' }, { ...HOME, k: 've' }].filter((q) => q.k !== 'muc' || M.tro.coMay || M.ghe.some((g) => g.may));
+/** Chơi lẻ một trò, chơi lại bao nhiêu lần cũng được. Trả về 'chon' hoặc 'ke'. `nhan`: đang đi Phiêu lưu, đưa kết quả cho bản đồ cộng; trận cuối chương thưởng gấp đôi. */
+async function mot(tro, ke = null, nhan = null) {
+  for (;;) { const r = await choiTro(tro, !!nhan); if (!r) return 'chon'; if (nhan) { if (tro.trum) r.hang.forEach((h) => { h.thuong *= 2; }); nhan(r.hang); } const rows = r.hang.map((h) => ({ i: h.i, hang: h.hang, diem: h.thuong })), o = [...(nhan ? [{ icon: 'map', title: 'Đi tiếp', color: 'var(--la)', k: 'chon' }] : ke ? [{ icon: 'play', title: 'Trò tiếp theo', color: 'var(--la)', k: 'ke' }] : []), { ...LAI, k: 'lai', color: ke || nhan ? 'var(--lam)' : 'var(--la)' }, { icon: 'may', title: `Máy: ${MUC.find((m) => m[0] === M.muc)[1]}`, color: 'var(--tim)', k: 'muc' }, ...(nhan ? [] : [{ icon: 'map', title: 'Chọn trò khác', color: 'var(--vang)', k: 'chon' }]), { ...HOME, k: 've' }].filter((q) => q.k !== 'muc' || M.tro.coMay || M.ghe.some((g) => g.may));
     let k = o[await bang({ ...(M.tro.ketQua?.() ?? { title: nhat(rows), doc: docNhat(rows, CO_TEN.nhat) }), rows, stars: 2, options: o, dong: r.dong })].k; if (k === 'muc') { await chonMuc(); k = 'lai'; } if (k === 've') { goHome(); return 've'; } if (k !== 'lai') return k; }
 }
 /** Tiệc: chơi nhiều trò liền nhau, gom kinh thư. `lay(n)` trả về trò thứ n, null là hết. */
@@ -129,18 +132,21 @@ async function tiec(lay, nhan) {
 
 /* ---------- Các màn chọn ---------- */
 async function chonMuc() { if (laNguoi() >= 4) return true; const k = await ui.choose({ title: 'Máy chơi giỏi cỡ nào?', start: Math.max(0, MUC.findIndex((m) => m[0] === M.muc)), options: MUC.map(([, title, text, color], i) => ({ art: `<span class="bm-may">${icon('may').repeat(i + 1)}</span>`, title, text, color })) }); if (k < 0) return false; M.muc = MUC[k][0]; try { localStorage.setItem('bm.muc', M.muc); } catch { /* bộ nhớ đầy */ } return true; }
-const the = (t, xong) => ({ art: t.nap ? `<img alt="" src="/games/em-be-xoai/anh/${t.so}.webp">` : `<b class="bm-so">${t.so}</b>`, title: t.ten, text: t.nap ? (xong.has(t.so) ? 'Đã chơi' : t.cau) : 'Chưa làm', color: t.trum ? '#ee4b33' : '#2f9be6', off: !t.nap });
+const the = (t) => ({ art: t.nap ? `<img alt="" src="/games/em-be-xoai/anh/${t.so}.webp">` : `<b class="bm-so">${t.so}</b>`, title: t.ten, text: t.nap ? t.cau : 'Chưa làm', color: t.trum ? '#ee4b33' : '#2f9be6', off: !t.nap });
+/** Phiêu lưu: chọn chương rồi đi trên bản đồ. Chương nào chưa có trò thì chưa mở. */
 async function phieuLuu() {
-  for (;;) { const xong = daQua(), c = await ui.choose({ title: 'Phiêu lưu', sub: 'Xoài và Be chui qua hốc cây rồi lạc vào thế giới Tây Du Ký', options: CHUONG.map((q) => ({ art: `<b class="bm-so">${q.so}</b>`, title: q.ten, text: `${q.tro.length} trò, đã làm xong ${q.tro.filter((t) => t.nap).length}`, color: q.color })) }); if (c < 0) return;
-    for (;;) { const q = CHUONG[c], k = await ui.choose({ title: `Chương ${q.so}: ${q.ten}`, dense: true, options: q.tro.map((t) => the(t, xong)) }); if (k < 0) break; let tro = q.tro[k]; for (;;) { const ke = TRO.slice(tro.so, 36).find((t) => t.nap) ?? null, r = await mot(tro, ke); if (r === 've') return 've'; if (r !== 'ke') break; tro = ke; } } }
+  for (;;) {
+    const c = await ui.choose({ title: 'Phiêu lưu', sub: 'Xoài và Be chui qua hốc cây rồi lạc vào thế giới Tây Du Ký', options: CHUONG.map((q) => { const n = q.tro.filter((t) => t.nap).length; return { art: `<b class="bm-so">${q.so}</b>`, title: q.ten, text: n ? `Đi được ${n} trên ${q.tro.length} nơi` : 'Chưa làm', color: q.color, off: !n }; }) }); if (c < 0) return;
+    if (await TR.chuong() === 've') return 've';
+  }
 }
 async function choiTiec() {
   for (;;) { const k = await ui.choose({ title: 'Tiệc', sub: `Chơi nhiều trò liền nhau, ai gom nhiều ${icon('kinh')} nhất thì thắng`, options: [{ art: icon('gio'), title: 'Chơi theo giờ', text: 'Máy bốc trò, hết giờ thì tổng kết', color: '#ff9f1c' }, { art: icon('sach'), title: 'Tự chọn danh sách', text: 'Mình xếp những trò muốn chơi', color: '#9a5be0' }, { art: icon('trung'), title: 'Chơi một trò', text: 'Chọn một trò rồi vào luôn', color: '#43b649' }] }); if (k < 0) return;
     if (k === 0) { const P = [5, 10, 15, 30], p = await ui.choose({ title: 'Chơi bao lâu?', options: P.map((n, i) => ({ art: `<b class="bm-so">${n}</b>`, title: `${n} phút`, color: ['#43b649', '#2f9be6', '#ff9f1c', '#ee4b33'][i] })) }); if (p < 0) continue; const het = performance.now() + P[p] * 60000, boc = tuiTro(LAM_ROI); if (await tiec((n, hoi) => (n && performance.now() > het ? null : hoi ? true : boc()), () => `, còn ${Math.max(0, Math.ceil((het - performance.now()) / 60000))} phút`) === 've') return 've'; continue; }
-    if (k === 1) { const ds = []; let o = 0; for (;;) { const l = LAM_ROI, p = await ui.choose({ title: 'Xếp danh sách trò', doc: ds.length ? '' : 'Xếp danh sách trò', sub: ds.length ? ds.map((t, i) => `${i + 1}. ${t.ten}`).slice(-4).join(' &nbsp; ') : 'Chọn trò nào thì trò đó vào cuối danh sách, chọn lại được nhiều lần', dense: true, start: Math.min(o, l.length - 1), options: [...l.map((t) => ({ ...the(t, new Set()), text: ds.filter((q) => q === t).length ? `Có ${ds.filter((q) => q === t).length} lượt` : 'Chưa chọn' })), { icon: 'play', title: `Chơi ${ds.length} trò`, color: 'var(--la)', off: !ds.length }, { icon: 'back', title: 'Bỏ trò cuối', color: 'var(--do)', off: !ds.length }] }); if (p < 0) break; if (p < l.length) { if (ds.length < 20) ds.push(l[p]); o = p; continue; } if (p === l.length + 1) { ds.pop(); continue; } if (await tiec((n) => ds[n] ?? null, (n) => `/${ds.length}`) === 've') return 've'; break; } continue; }
-    const p = await ui.choose({ title: 'Chơi một trò', sub: `Đã làm xong ${LAM_ROI.length} trong ${TRO.length} trò`, dense: LAM_ROI.length > 4, options: LAM_ROI.map((t) => the(t, new Set())) }); if (p >= 0 && await mot(LAM_ROI[p]) === 've') return 've'; }
+    if (k === 1) { const ds = []; let o = 0; for (;;) { const l = LAM_ROI, p = await ui.choose({ title: 'Xếp danh sách trò', doc: ds.length ? '' : 'Xếp danh sách trò', sub: ds.length ? ds.map((t, i) => `${i + 1}. ${t.ten}`).slice(-4).join(' &nbsp; ') : 'Chọn trò nào thì trò đó vào cuối danh sách, chọn lại được nhiều lần', dense: true, start: Math.min(o, l.length - 1), options: [...l.map((t) => ({ ...the(t), text: ds.filter((q) => q === t).length ? `Có ${ds.filter((q) => q === t).length} lượt` : 'Chưa chọn' })), { icon: 'play', title: `Chơi ${ds.length} trò`, color: 'var(--la)', off: !ds.length }, { icon: 'back', title: 'Bỏ trò cuối', color: 'var(--do)', off: !ds.length }] }); if (p < 0) break; if (p < l.length) { if (ds.length < 20) ds.push(l[p]); o = p; continue; } if (p === l.length + 1) { ds.pop(); continue; } if (await tiec((n) => ds[n] ?? null, (n) => `/${ds.length}`) === 've') return 've'; break; } continue; }
+    const p = await ui.choose({ title: 'Chơi một trò', sub: `Đã làm xong ${LAM_ROI.length} trong ${TRO.length} trò`, dense: LAM_ROI.length > 4, options: LAM_ROI.map((t) => the(t)) }); if (p >= 0 && await mot(LAM_ROI[p]) === 've') return 've'; }
 }
-const thayDo = async () => { input.layout(PAD.phoi); xepGhe(true); await khep(() => { let r; r = phoiDo(M); M.cho = r; stage.render = ve; }); ui.canPause = true; if (VD.on) VD.kieu = 'rieng'; await M.cho; VD.kieu = null; ui.canPause = false; await khep(nenMenu); };
+const thayDo = async () => { input.layout(PAD.phoi); xepGhe(true); await khep(() => { let r; r = phoiDo(M); M.cho = r; stage.render = ve; }); ui.canPause = true; if (VD.on) VD.kieu = 'rieng'; await M.cho; VD.kieu = null; ui.canPause = false; await khep(nenMenu); TR.chup(); };
 
 /** ?thu=3: vào thẳng trò số 3. Trò đang làm dở, chưa có trong menu, cũng xem trước được bằng cách này. */
 const soThu = Number(new URLSearchParams(location.search).get('thu')), dangLam = LAM_DO.find((t) => t.so === soThu), vaoThang = LAM_ROI.find((t) => t.so === soThu);
@@ -156,5 +162,5 @@ async function main() {
     if (k < 0) { goHome(); return; } if (k === 2) { await thayDo(); continue; } if (k === 3) { await VD.menu(); nenMenu(); continue; } if (!await chonMuc()) continue; if (await (k === 0 ? phieuLuu() : choiTiec()) === 've') return;
   }
 }
-window.__game = { M, VD, ui, input, stage, khung, suc: do_, choiTro, mot, tiec, TRO, LAM_DO, xepGhe, get may() { return may; } };
+window.__game = { M, VD, TR, ui, input, stage, khung, suc: do_, choiTro, mot, tiec, TRO, LAM_DO, xepGhe, get may() { return may; } };
 main();
